@@ -1,6 +1,6 @@
 # Defender Of The Crown Improvements — English translation
 
-English translation of the CPCrulez forum thread [Améliorations Defender Of The Crown](https://cpcrulez.fr/forum/viewtopic.php?f=4&t=4830) (pages 1–3, saved in the three `Améliorations_Defender_Of_The_Crown_p*.pdf` files). Times are as shown in the saved pages (UTC+10). Translator's notes are in [square brackets].
+English translation of the CPCrulez forum thread [Améliorations Defender Of The Crown](https://cpcrulez.fr/forum/viewtopic.php?f=4&t=4830) as of Sun 29/Nov/2026. Times are as shown in the saved pages (UTC+10). Translator's notes are in [square brackets].
 
 ---
 
