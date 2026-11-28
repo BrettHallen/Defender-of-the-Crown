@@ -19,7 +19,8 @@ The game's source code was made available by Brice Rive through the CPCrulez for
 - [`CPC_Improved_FR/`](CPC_Improved_FR): Megachur's 2012 version of the source, the one to build on (see below), with the pictures (`DEF/`), sprites (`SPR/`), music (`MUS/`) and disk images (`DSK/`, `DOTC_CPC_FACE0`–`FACE03` for sides 0–3). The disk images are the ones Megachur attached to the forum thread [2] as `DOTC_optim_DSK.7z`.
 - [`CPC_Improved_EN/`](CPC_Improved_EN): the English version of `CPC_Improved_FR`. All the game's text (`ASM/TEXTE_*.ASM` and a few strings in the code) and all the source comments are translated; the code is otherwise unchanged. Its `DSK/` is empty until the English version is built.
 - [`Megachurch_tools/`](Megachurch_tools): Megachur's `.def` picture and `.spr` sprite decompressors, with the file load and save routines they use, posted in the first forum thread [1] in February 2017.
-- [`CPCRULEZ.FR_Forum_Posts/`](CPCRULEZ.FR_Forum_Posts): the three pages of the forum thread [2], saved as PDFs, with an [English translation](CPCRULEZ.FR_Forum_Posts/Améliorations_Defender_Of_The_Crown_EN.md).
+- [`CPCRULEZ.FR_Forum_Posts/`](CPCRULEZ.FR_Forum_Posts): the three pages of the forum thread [2], saved as PDFs, with an [English translation](CPCRULEZ.FR_Forum_Posts/Améliorations_Defender_Of_The_Crown_EN.md). It also has an [English translation of thread [1]](CPCRULEZ.FR_Forum_Posts/Defender_Of_The_Crown_CPC_Plus_EN.md), all 181 posts, as of Sun 29/Nov/2026.
+- [`tools/`](tools): scripts to build the game into disk images (see Building).
 
 ## Megachur's version (CPC_Improved_FR)
 
@@ -33,6 +34,29 @@ Megachur's reworked version of Brice Rive's source, from the [amstradz80code](ht
 
 The game's own credits now include "Optimisation : Megachur". Everything that changed, and what to watch for, is in [CPC_Improved_CHANGES.md](CPC_Improved_CHANGES.md).
 
+## Building
+
+The source is written for WinAPE's built-in assembler. The scripts in [`tools/`](tools) build it with [rasm](https://github.com/EdouardBERGE/rasm) instead, so it can be built on a Mac (or Linux) and changed by anyone.
+
+1. Install rasm. With the Xcode command-line tools installed (`xcode-select --install`):
+   ```
+   git clone https://github.com/EdouardBERGE/rasm.git
+   cd rasm
+   make -f makefile.MacOS
+   sudo cp rasm /usr/local/bin/
+   ```
+   If that doesn't work, see rasm's own README. You can also point the build at it with `RASM=/path/to/rasm`.
+2. From this folder, run `tools/build.sh` to build the English version, or `tools/build.sh CPC_Improved_FR` for the French one.
+3. The four disk images are written to the game folder's `DSK/`: `CPC_Improved_EN/DSK/DOTC_EN_SIDE0.dsk` to `SIDE3.dsk` for the English version (`DOTC_FR_FACE0.dsk` to `FACE3.dsk` for the French one). Work files go in its `build/` folder, which git ignores.
+
+To play, start an emulator such as Retro Virtual Machine or ACE-DL as a CPC 6128, insert side 0 in drive A and type `RUN"-DEFEND`. When the game asks for another side, insert that disk image in drive A, or keep a second side in drive B.
+
+What the scripts do:
+
+- [`winape2rasm.py`](tools/winape2rasm.py) copies the source and converts the WinAPE-only parts for rasm: `READ` becomes `INCLUDE`, macro parameters are written in braces, and each `WRITE DIRECT` line becomes a small `build_*.asm` file that saves that program. The source in `ASM/` is not changed, so it still builds in WinAPE.
+- rasm assembles the main program, the eight overlays, the sound effects and the loader. It runs with `-m`, because WinAPE works out expressions left to right (the code relies on this).
+- [`make_dsk.py`](tools/make_dsk.py) checks that each program fits its memory area, then puts the programs and the pictures, sprites and music from `DEF/`, `SPR/` and `MUS/` onto the four sides, laid out like Megachur's disks.
+
 ## Goals
 
 - English translation of the CPC version, in `CPC_Improved_EN` (the text is in its `ASM/TEXTE_*.ASM` files)
@@ -40,7 +64,7 @@ The game's own credits now include "Optimisation : Megachur". Everything that ch
 
 ## Sources
 
-[1] [Defender of the Crown CPC+](https://cpcrulez.fr/forum/viewtopic.php?f=4&t=4796)
+[1] [Defender of the Crown CPC+](https://cpcrulez.fr/forum/viewtopic.php?f=4&t=4796) ([English translation](CPCRULEZ.FR_Forum_Posts/Defender_Of_The_Crown_CPC_Plus_EN.md))
 
 [2] [Defender Of The Crown Improvements](https://cpcrulez.fr/forum/viewtopic.php?f=4&t=4830)
 
