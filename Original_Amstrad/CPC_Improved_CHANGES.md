@@ -1,10 +1,10 @@
-# CPC_Improved: Megachur's changes to the CPC source
+# CPC_Improved_FR: Megachur's changes to the CPC source
 
 What Megachur changed in Brice Rive's 1988–89 source between April and May 2012. This summary comes from three things:
 
-- a line-by-line comparison of [`ASM_Original/`](ASM_Original) with [`CPC_Improved/ASM/`](CPC_Improved/ASM)
-- Megachur's [`changelog.txt`](CPC_Improved/ASM/changelog.txt) and build notes ([`Asm1.asm`](CPC_Improved/ASM/Asm1.asm))
-- the CPCrulez thread [Améliorations Defender Of The Crown](https://cpcrulez.fr/forum/viewtopic.php?f=4&t=4830) (saved in [`CPCRULEZ.FR_Forum_Posts/`](CPCRULEZ.FR_Forum_Posts)) and the project's commit log on Google Code
+- a line-by-line comparison of [`ASM_Original_FR/`](ASM_Original_FR) with [`CPC_Improved_FR/ASM/`](CPC_Improved_FR/ASM)
+- Megachur's [`changelog.txt`](CPC_Improved_FR/ASM/changelog.txt) and build notes ([`Asm1.asm`](CPC_Improved_FR/ASM/Asm1.asm))
+- the CPCrulez thread [Améliorations Defender Of The Crown](https://cpcrulez.fr/forum/viewtopic.php?f=4&t=4830) (saved in [`CPCRULEZ.FR_Forum_Posts/`](CPCRULEZ.FR_Forum_Posts), with an [English translation](CPCRULEZ.FR_Forum_Posts/Améliorations_Defender_Of_The_Crown_EN.md)) and the project's commit log on Google Code
 
 This is not a version for the CPC Plus range (464 Plus, 6128 Plus, GX4000), even though the CPCrulez thread [Defender of the Crown CPC+](https://cpcrulez.fr/forum/viewtopic.php?f=4&t=4796) carries that name. There is no code for the Plus hardware: no ASIC unlock, no hardware sprites, no extended palette. It runs on an ordinary 64 KB CPC like the 1989 game. A Plus version was only discussed in the thread, and Megachur said he would do the ordinary CPC first.
 
@@ -31,6 +31,8 @@ In the code, the fix is in `LORDRLAD` in `SQUELET.ASM`. A lady can only be kidna
 
 If the lord is married, the 1989 code jumps to `LORDRLAD`, and that routine first rolled another 1-in-3 chance (`LD A,3 / CALL RND / CP 1 / RET NZ`). When that roll failed, the routine simply returned. The lady wasn't kidnapped, and no gold was stolen either: a married lord's successful raids came to nothing two times in three. Megachur commented those four lines out, so every successful raid on a married lord now becomes a kidnapping.
 
+That is only part of the fix. When he announced it (7 April 2012, in the [first thread](https://cpcrulez.fr/forum/viewtopic.php?p=19867#p19867)), Megachur said there were several bugs, and that some things were missing too, for example the lord withdrawing when he marries. Now that the complete `SQUELET.ASM` and `DIVERS.ASM` can be compared, the 1-in-3 roll is the only gameplay change in either file. The rest of the fix must be in `EVENT.ASM` or `RAID.ASM`, which can't be compared yet (see below).
+
 In his last post (6 May 2012) Megachur noted that kidnappings are still uncommon: they need a Norman lord to raid a Saxon castle, and the dice to fall on the lady rather than the gold.
 
 ### Random numbers (changed, not in the changelog)
@@ -47,6 +49,10 @@ This change affects play:
 
 For the Mac and Spectrum Next remakes, follow the 1989 routine or the PC versions' own logic. Don't copy this one.
 
+### Map display registers (fixed)
+
+`AFFMAP` in `DIVERS.ASM` redraws the whole map. In the 1989 code it saved BC and then DE, but restored them in the same order, so it returned with the caller's BC and DE swapped. `SETMAP` in `SQUELET.ASM` protects itself by saving both registers around the call. `EVENT.ASM` and `JOUTE.ASM` call `AFFMAP` directly, and those files can't be compared, so whether the swap caused visible bugs is unknown. Megachur's `AFFMAP` doesn't save BC or DE at all; it leaves that to its callers.
+
 ### Other changes
 
 These were raised in the thread but **not** changed. Megachur said in May that he had kept the original gameplay apart from the princesses.
@@ -55,7 +61,7 @@ These were raised in the thread but **not** changed. Megachur said in May that h
 - One of the Saxon lords has one more skill point in total than the others.
 - The sword fight is still hard to win.
 
-The thread also says two things changed that can't be checked here, because `JOUTE.ASM` isn't in `ASM_Original/`:
+The thread also says two things changed that can't be checked here, because `JOUTE.ASM` isn't in `ASM_Original_FR/`:
 
 - **Joust animation:** Brice Rive said the joust sprite animation was too choppy. Megachur marked it fixed, apart from the last animation, which would need much more rewriting and perhaps new graphics.
 - **Two "odd things":** on 11 April Megachur said he had deliberately removed two odd things along with the princess fix, but didn't say what they were.
@@ -76,12 +82,12 @@ Megachur replaced all of it with a 180-line `DISC.ASM` that reads ordinary AMSDO
 
 - **Starting the game:** with `RUN"-DEFEND`. That runs a small loader (`new_loader.asm`), which turns off AMSDOS's own error messages and loads `MAIN.BIN` at &4000.
 - **Disk sides:** each file name still starts with its disk side (`0`–`3`). The game remembers which side is in drive A and which in drive B, and tries the other drive before asking. So with two drives you swap disks less often. If neither drive has the side, it shows "Insérez la face *n*" and waits for a key or the joystick. Megachur added the drive handling on 2 April 2012.
-- **Disk images:** the game is now on four standard data-format sides (`CPC_Improved/DSK/`).
+- **Disk images:** the game is now on four standard data-format sides (`CPC_Improved_FR/DSK/`).
 - **Leftovers:** the old driver is kept, partly commented out, as `NEW_DISC.ASM` (not used). `INIT.ASM` no longer sets up the disk motor timer.
 
 ## Code optimisations
 
-Most of these are listed in [`changelog.txt`](CPC_Improved/ASM/changelog.txt). They don't change what the game does.
+Most of these are listed in [`changelog.txt`](CPC_Improved_FR/ASM/changelog.txt). They don't change what the game does.
 
 - **Dead code removed:**
   - `SAVESCR`, `RESTSCR`, `AFFIMA`, `RGETVASS`
@@ -99,6 +105,9 @@ Most of these are listed in [`changelog.txt`](CPC_Improved/ASM/changelog.txt). T
   - The font routine (`POLICE.ASM`) writes through HL instead of IY and has its own copies of the firmware's SCR CHAR POSITION and TXT SET CURSOR (`_lbc1a`, `_lbb75`).
   - The menu frame fills its background directly.
 - **Constant-time lookups:** `GETLORD` and `GETREG` now find a lord's or region's record with a multiply by 16 instead of a loop. These are the two routines Megachur posted in the thread on 11 April 2012.
+- **Names by table:** lord and region names (`GETLNAME`, `GETRNAME`), and the region prepositions shown on the map, now come from tables of addresses (`CHARACTERS_NAMES_IDX`, `LANDS_IDX`, `LANDS_PREPOSI_IDX` in `TEXTE_MAIN.ASM`). The old code counted through the strings with `GETSTR`. Several places in `SQUELET.ASM` that used `GETSTR` directly now call these routines.
+- **Text positioning:** the map's text is positioned with a `TXT_LOCATE` macro instead of printing control codes through `AFFMESS`.
+- **Named constants:** the region count is now `NB_REGIONS` instead of the literal 18.
 - **Calls followed by RET:** replaced with JP where safe. Megachur noted in the thread that `PLACARD` and similar routines read their parameters from the stack, so not every CALL/RET pair can be changed.
 - **Character choice:** `CHOOSEB` in `INTRO.ASM` is replaced by `CHOOSE` in `DIVERS.ASM`. The changelog calls `LD HL,(LORD) / LD (HL),A` in the old routine a bug. It wasn't one: `INTRO` is a separate overlay, and there `LORD` is the link table entry holding the variable's *address*, so the two instructions set the right variable. In `DIVERS.ASM` (part of `MAIN.BIN`) `LD (LORD),A` is right, so nothing changes in play.
 - **Loading pictures:**
@@ -121,11 +130,11 @@ Most of these are listed in [`changelog.txt`](CPC_Improved/ASM/changelog.txt). T
 - **Credits:** the credits screen (`TEXTE_INTRO.ASM`) adds "Optimisation : Megachur".
 - **Debug option:** a `_DEBUG` assembly flag skips the introduction and shows registers.
 - **Graphics files:** the build notes say `GKNIGHT.SPR` and `GALLERY.DEF` were taken from another copy of the game ("CACH"). Their data matches the files on the disk images; they just keep their AMSDOS headers.
-- **Sound:** `SON.ASM` now assembles `DEFENDER.SON`, the sound effects, which Megachur had to recreate as source first. The result is identical to the 1989 file in `ASM_Original/`.
+- **Sound:** `SON.ASM` now assembles `DEFENDER.SON`, the sound effects, which Megachur had to recreate as source first. The result is identical to the 1989 file in `ASM_Original_FR/`.
 
 ## What the disk images contain
 
-`CPC_Improved/DSK/` and [`DOTC_optim_DSK/`](DOTC_optim_DSK) hold the same four images under different names. Megachur attached them to the thread as `DOTC_optim_DSK.7z`, and the files are dated 31 March 2012.
+The four images in `CPC_Improved_FR/DSK/` (`DOTC_CPC_FACE0`, `FACE1`, `FACE2` and `FACE03`, for sides 0–3) are the ones Megachur attached to the thread as `DOTC_optim_DSK.7z`. The files are dated 31 March 2012. The same images, under other names, are in the Google Code project.
 
 They are an **early build**. They already load AMSDOS files, but their `MAIN.BIN` still has:
 
@@ -133,20 +142,31 @@ They are an **early build**. They already load AMSDOS files, but their `MAIN.BIN
 - the loop version of `GETLORD`
 - no "Optimisation : Megachur" credit
 
-To play the final version (r484), the source has to be assembled and written to new disk images. The pictures, sprites, music and `DEFENDER.SON` in `CPC_Improved/DEF`, `SPR` and `MUS` are byte-for-byte the files on those images.
+To play the final version (r484), the source has to be assembled and written to new disk images. The pictures, sprites, music and `DEFENDER.SON` in `CPC_Improved_FR/DEF`, `SPR` and `MUS` are byte-for-byte the files on those images.
 
 ## What can't be compared
 
-`ASM_Original/` is not the complete 1989 source:
+`ASM_Original_FR/` now has `DIVERS.ASM` and the complete `SQUELET.ASM`, which Brice Rive posted in the first forum thread. `SQUELET.AS1` is his first, corrupted upload: it stops at line 720, at the end of the joust code (`EXEJOUT2`).
 
-- **Truncated:** `SQUELET.AS1` stops at line 720, at the end of the joust code (`EXEJOUT2`), where Megachur's `SQUELET.ASM` carries on for another 870 lines.
-- **Missing:** `DIVERS.ASM`, `EVENT.ASM`, `JOUTE.ASM` and `RAID.ASM` aren't there at all, though `MAIN.ASM` and `LINK.ASM` refer to them.
+| Post | Date | What Brice Rive posted |
+|---|---|---|
+| [#14](https://cpcrulez.fr/forum/viewtopic.php?p=19180#p19180) | 27 Feb 2012 | A zip of the whole source as text files (46 KB zipped, per hERMOL). It had no `DIVERS.ASM`, and its `SQUELET.ASM` was corrupted. |
+| [#115](https://cpcrulez.fr/forum/viewtopic.php?p=19346#p19346) | 5 Mar 2012 | `DIVERS.ASM`, recovered through CPC++'s printer-port emulation. |
+| [#131](https://cpcrulez.fr/forum/viewtopic.php?p=19721#p19721) | 27 Mar 2012 | Says he re-transferred `SQUELET.ASM`. The corrupted upload was missing `EXECARTE` and `EXEINTRO`. |
 
-So changes in those parts (the joust animation, the single-use routines merged into `DIVERS.ASM`) come from the changelog and the thread, not from a comparison. Megachur's copies of those files still carry Brice Rive's copyright headers, so the complete source must exist somewhere, probably in that [CPCrulez thread](https://cpcrulez.fr/forum/viewtopic.php?f=4&t=4796) or Google Code commits r479/r480.
+**Still missing:** `EVENT.ASM`, `JOUTE.ASM` and `RAID.ASM` aren't in the zip or anywhere else in the thread, though `MAIN.ASM` loads all three. Megachur's copies carry Brice Rive's own headers and comments, so he must have had the originals; perhaps Brice sent them to him directly.
+
+Until they turn up, these come from the changelog and the forum threads, not from a comparison:
+
+- the rest of the princess fix
+- the joust animation
+- the single-use routines merged into `JOUTE` and `RAID`
+
+The disk images may help. They were built on 31 March 2012, before the princess fix, and their `EVENT.BIN`, `RAID.BIN` and `JOUTE.BIN` could be disassembled and compared with Megachur's final source.
 
 ## Commit history
 
-From the [Google Code Archive](https://code.google.com/archive/p/amstradz80code/source/default/commits). The `svn/` folder is only Subversion's working-copy record: it shows `trunk/DefenderOfTheCrown` checked out at r484 (5 May 2012, UTC) and holds no commit messages.
+From the [Google Code Archive](https://code.google.com/archive/p/amstradz80code/source/default/commits). The project's Subversion working copy holds no commit messages, only the revision it was checked out at: r484, 5 May 2012 (UTC).
 
 | Rev | Date | Message |
 |---|---|---|

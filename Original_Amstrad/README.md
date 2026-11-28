@@ -15,20 +15,19 @@ The game's source code was made available by Brice Rive through the CPCrulez for
 
 ## Folders
 
-- [`ASM_Original/`](ASM_Original): Brice Rive's 1988–89 Z80 source as released. It is incomplete: `SQUELET.AS1` stops part-way, and `DIVERS.ASM`, `EVENT.ASM`, `JOUTE.ASM` and `RAID.ASM` are missing.
-- [`CPC_Improved/`](CPC_Improved): Megachur's 2012 version of the source, the one to build on (see below), with the pictures (`DEF/`), sprites (`SPR/`), music (`MUS/`) and disk images (`DSK/`). `svn/` is the Subversion record of the checkout (revision 484, May 2012).
-- [`DOTC_optim_DSK/`](DOTC_optim_DSK): the disk images Megachur attached to the forum thread [2]. They're the same images as `CPC_Improved/DSK/`, under different names.
-- [`Megachurch_tools/`](Megachurch_tools): Megachur's `.def` picture and `.spr` sprite decompressors, with the file load and save routines they use.
-- `Original_Screen_DEF.7z`, `Original_Screen_SPR.7z`: the pictures (`DEF`) and sprites (`SPR`) as screens.
-- [`CPCRULEZ.FR_Forum_Posts/`](CPCRULEZ.FR_Forum_Posts): the three pages of the forum thread [2], saved as PDFs.
+- [`ASM_Original_FR/`](ASM_Original_FR): Brice Rive's 1988–89 Z80 source as he posted it in the first forum thread [1], with `DIVERS.ASM` and the complete `SQUELET.ASM` from his later posts. `SQUELET.AS1` is his first, corrupted upload. `EVENT.ASM`, `JOUTE.ASM` and `RAID.ASM` were never posted. [CPC_Improved_CHANGES.md](CPC_Improved_CHANGES.md) lists the posts.
+- [`CPC_Improved_FR/`](CPC_Improved_FR): Megachur's 2012 version of the source, the one to build on (see below), with the pictures (`DEF/`), sprites (`SPR/`), music (`MUS/`) and disk images (`DSK/`, `DOTC_CPC_FACE0`–`FACE03` for sides 0–3). The disk images are the ones Megachur attached to the forum thread [2] as `DOTC_optim_DSK.7z`.
+- [`CPC_Improved_EN/`](CPC_Improved_EN): a copy of `CPC_Improved_FR` to be translated into English. Its `DSK/` is empty until the English version is built.
+- [`Megachurch_tools/`](Megachurch_tools): Megachur's `.def` picture and `.spr` sprite decompressors, with the file load and save routines they use, posted in the first forum thread [1] in February 2017.
+- [`CPCRULEZ.FR_Forum_Posts/`](CPCRULEZ.FR_Forum_Posts): the three pages of the forum thread [2], saved as PDFs, with an [English translation](CPCRULEZ.FR_Forum_Posts/Améliorations_Defender_Of_The_Crown_EN.md).
 
-## Megachur's version (CPC_Improved)
+## Megachur's version (CPC_Improved_FR)
 
 Megachur's reworked version of Brice Rive's source, from the [amstradz80code](https://code.google.com/archive/p/amstradz80code/) project on Google Code [3], released under the GNU GPL v3. It runs on any 64 KB CPC, like the 1989 game; despite the name of the forum thread [1], it isn't a version for the CPC Plus machines. It:
 
 - fixes the princess bug, so ladies are kidnapped (and can be rescued) as often as intended
 - loads ordinary AMSDOS files from drive A or B instead of using the copy-protected disk format
-- optimises and tidies the code (see [`ASM/changelog.txt`](CPC_Improved/ASM/changelog.txt))
+- optimises and tidies the code (see [`ASM/changelog.txt`](CPC_Improved_FR/ASM/changelog.txt))
 - moves all the game's text into `TEXTE_*.ASM` files
 - builds with WinAPE's assembler
 
@@ -36,7 +35,7 @@ The game's own credits now include "Optimisation : Megachur". Everything that ch
 
 ## Goals
 
-- English translation of the CPC version
+- English translation of the CPC version, in `CPC_Improved_EN` (the text is in its `ASM/TEXTE_*.ASM` files)
 - Re-use the CPC source as the basis for the ZX Spectrum Next remake (both machines are Z80-based)
 
 ## Sources
