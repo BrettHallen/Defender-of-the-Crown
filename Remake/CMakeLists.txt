@@ -35,11 +35,11 @@ endif()
 # The app icon is drawn at build time from your own copy of the game (the
 # title picture), so no original artwork is kept in the repository. Set
 # DOTC_GAME_DIR to the folder with GAME.DAT (or with ega/GAME.DAT), or keep the
-# files in ../Original. Without them the app has no icon in Finder (the game
+# files in ../Original_IBM. Without them the app has no icon in Finder (the game
 # still sets its window icon when it runs).
 set(DOTC_GAME_DIR "" CACHE PATH "Folder with your original game files (for the app icon)")
-if(NOT DOTC_GAME_DIR AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../Original/ega/GAME.DAT")
-    set(DOTC_GAME_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../Original")
+if(NOT DOTC_GAME_DIR AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../Original_IBM/ega/GAME.DAT")
+    set(DOTC_GAME_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../Original_IBM")
 endif()
 if(APPLE AND DOTC_GAME_DIR)
     add_executable(make_icon tools/make_icon.c src/icon.c src/assets.c src/dat.c)

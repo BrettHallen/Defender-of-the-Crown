@@ -13,7 +13,7 @@ A C compiler is all it needs:
 cd test/ref
 ./build.sh
 mkdir -p ../../build/ref
-GAME=../../../Original/ega        # the folder with your GAME.DAT
+GAME=../../../Original_IBM/ega        # the folder with your GAME.DAT
 ./ref $GAME ../../build/ref/opening.rec 80                         # no keys
 ./ref $GAME ../../build/ref/skip.rec 72 5:1F                       # S at 5 s
 ./ref $GAME ../../build/ref/sherwood.rec 140 70:4D 71:50 72:1C     # right, down, Enter

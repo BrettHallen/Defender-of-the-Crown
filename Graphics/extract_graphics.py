@@ -2,7 +2,7 @@
 """Extract the graphics of both PC versions of Defender of the Crown.
 
 Usage: python3 extract_graphics.py [ORIGINAL_DIR] [OUT_DIR]
-  ORIGINAL_DIR defaults to ../Original (with cga/*.LIB and ega/GAME.DAT), OUT_DIR to here.
+  ORIGINAL_DIR defaults to ../Original_IBM (with cga/*.LIB and ega/GAME.DAT), OUT_DIR to here.
 Writes:
   CGA_DOS/      DOC.EXE's .LIB files: every COMPRESS picture (LIB_nn.png) and a sheet of
                 each file's sprites (LIB_sprites.png, numbered by item)
@@ -19,7 +19,7 @@ import doclib, gamedat
 from PIL import Image, ImageDraw
 
 RGB16 = doclib.RGB16
-src = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, '..', 'Original')
+src = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, '..', 'Original_IBM')
 out = sys.argv[2] if len(sys.argv) > 2 else here
 PAL = '0lo'
 

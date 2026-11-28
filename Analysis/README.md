@@ -1,6 +1,6 @@
 ﻿# Defender of the Crown (PC): analysis
 
-Analysis of the files in `Original/`, started 14 Nov 2026 with the method used for The Ancient Art of War (decode the formats, disassemble, name routines as they are understood, then port).
+Analysis of the files in `Original_IBM/`, started 14 Nov 2026 with the method used for The Ancient Art of War (decode the formats, disassemble, name routines as they are understood, then port).
 
 **State:** complete enough to have ported the whole game (`../Remake`). Every file is decoded (`DOTC_file_reference.md`); the booter's three game programs are disassembled with every routine named; the game's rules are written down from the EGA program, routine by routine, with every flaw found (`GAME_LOGIC.md`); the 1987 DOS version's DOC.EXE is disassembled with its game routines paired with the booter's and named, and every difference in its logic, timing, texts and graphics listed (`DOC_vs_AB.md`); the music of both kinds is ported (`../Sound`). What was checked against the originals running in DOSBox, and what was not, is at the end of this file.
 
@@ -123,7 +123,7 @@ Driver quirks a faithful remake keeps: a note word FFFAh turns vibrato off but t
 - `dotc_cga.conf`: the DOS version (DOC.EXE) on a CGA.
 - `dotc_ega.conf`: the booter on an EGA (press a key other than F1 at the prompt). DEFENDER.COM needs `cputype=386`.
 - `dotc_boot_cga.conf`: the booter on a CGA.
-- `dotc_tandy.conf`: the booter on a Tandy 1000. DEFENDER.COM gives a garbled screen in DOSBox's Tandy mode (it puts its code and stack at 8000h-9FFFFh, near where a Tandy keeps its video memory), so this one boots the two floppy images instead: make them once with `python3 Graphics/gamedat.py Original/ega/GAME.DAT --disks Original/ega`. Ctrl-F4 swaps the disks when the game asks.
+- `dotc_tandy.conf`: the booter on a Tandy 1000. DEFENDER.COM gives a garbled screen in DOSBox's Tandy mode (it puts its code and stack at 8000h-9FFFFh, near where a Tandy keeps its video memory), so this one boots the two floppy images instead: make them once with `python3 Graphics/gamedat.py Original_IBM/ega/GAME.DAT --disks Original_IBM/ega`. Ctrl-F4 swaps the disks when the game asks.
 
 Checked in DOSBox 0.74-3 on 14 Nov 2026: both versions start and show their titles; the Tandy title is pixel-identical to the EGA one (CB).
 

@@ -1,6 +1,6 @@
 ﻿# Defender of the Crown (PC): file reference
 
-Source: `Original/` in the repo (all files dated 24 Dec 1996, from the archive `Defender_of_the_Crown_1987.zip`). First analysed 14 Nov 2026. The findings and the method are in `README.md`; the graphics are extracted by `../Graphics/extract_graphics.py`.
+Source: `Original_IBM/` in the repo (all files dated 24 Dec 1996, from the archive `Defender_of_the_Crown_1987.zip`). First analysed 14 Nov 2026. The findings and the method are in `README.md`; the graphics are extracted by `../Graphics/extract_graphics.py`.
 
 **The folder holds two different PC versions of the game**, not one game with two graphics modes:
 

@@ -109,7 +109,7 @@ python3 -m pip install --user zxbasic
 Then:
 ```sh
 cd Remake_Spectrum_Next
-./build.sh                 # uses ../Original/ega/GAME.DAT
+./build.sh                 # uses ../Original_IBM/ega/GAME.DAT
 ./build.sh /path/to/GAME.DAT
 ```
 This writes `build/sd/DOTC/`, the game's folder: `DOTC.NEX`, with the pictures in `DOTC_GFX/`.

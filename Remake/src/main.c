@@ -84,7 +84,7 @@ static const char DEFAULT_SETTINGS[] =
     "\n"
     "[game]\n"
     "; The folder with your GAME.DAT (and the 1987 version's .LIB files). Empty: look\n"
-    "; next to the app (game/, ../Original), else ask for it. The remake fills it in\n"
+    "; next to the app (game/, ../Original_IBM), else ask for it. The remake fills it in\n"
     "; when you choose a folder, or give one on the command line.\n"
     "folder =\n"
     "\n"
@@ -188,15 +188,15 @@ static bool saved_game_dir(const char *setting, char *out, size_t n)
     return true;
 }
 
-/* the command line, then the remembered folder, then next to the app (game/, ../Original), then the current folder */
+/* the command line, then the remembered folder, then next to the app (game/, ../Original_IBM), then the current folder */
 static bool find_game_dir(const char *arg, const char *setting, char *out, size_t n)
 {
     if (arg) { SDL_strlcpy(out, arg, n); return assets_dir_ok(out); }
     if (saved_game_dir(setting, out, n)) return true;
     const char *base = SDL_GetBasePath();
     if (base) {
-        static const char *const TRY[] = { "game", "", "../Original", "../../Original", "../../../Original", "../../../../Original",
-                                          "../../../../../Original", "../../../../../../Original" };
+        static const char *const TRY[] = { "game", "", "../Original_IBM", "../../Original_IBM", "../../../Original_IBM", "../../../../Original_IBM",
+                                          "../../../../../Original_IBM", "../../../../../../Original_IBM" };
         for (size_t i = 0; i < SDL_arraysize(TRY); i++) {
             SDL_snprintf(out, n, "%s%s", base, TRY[i]);
             if (assets_dir_ok(out)) return true;
@@ -204,7 +204,7 @@ static bool find_game_dir(const char *arg, const char *setting, char *out, size_
     }
     SDL_strlcpy(out, ".", n);
     if (assets_dir_ok(out)) return true;
-    SDL_strlcpy(out, "../Original", n);
+    SDL_strlcpy(out, "../Original_IBM", n);
     return assets_dir_ok(out);
 }
 

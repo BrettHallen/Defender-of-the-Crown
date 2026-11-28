@@ -94,14 +94,14 @@ s += table(None, [
      "For the CGA (1987) mode, add the 1987 DOS version’s " + c("DOC.EXE") + ", " + c("TITLE.LIB") + ", " + c("RAID.LIB") + ", " +
      c("JOUST1.LIB") + ", " + c("JOUST2.LIB") + ", " + c("DOCCHARS.LIB") + ", " + c("SIEGE.LIB") + ", " + c("LOVE1.LIB") + " and " +
      c("LOVE2.LIB") + ". They can be in one folder, or in its " + c("ega/") + " and " + c("cga/") + " subfolders (as in the "
-     "repository’s " + c("Original/") + "). Upper or lower case doesn’t matter."],
+     "repository’s " + c("Original_IBM/") + "). Upper or lower case doesn’t matter."],
 ], [30, 144])
 
 s.append(P("Compiling", h1))
 s.append(P("macOS", h2))
 s += codeblock("cd Remake\ncmake -S . -B build -DCMAKE_BUILD_TYPE=Release\ncmake --build build")
 s.append(P("This makes " + c("build/DefenderOfTheCrown.app") + ". The app icon (the title picture on the stone wall) is drawn during "
-           "the build from your game files, found in " + c("../Original") + ". If they are elsewhere, add " +
+           "the build from your game files, found in " + c("../Original_IBM") + ". If they are elsewhere, add " +
            c("-DDOTC_GAME_DIR=/path/to/your/game") + " to the first cmake command. Without them the app still builds; it just has no "
            "icon in Finder. If Finder shows an old icon, run " + c("touch build/DefenderOfTheCrown.app") + "."))
 s.append(P("Windows and Linux", h2))
@@ -114,9 +114,9 @@ s.append(P("The test programs are in " + c("Remake/test") + ". Build one with " 
            c("SDL_AUDIODRIVER=dummy") + ". The remake’s README lists each one and its arguments."))
 
 s.append(P("Running", h1))
-s += codeblock("open build/DefenderOfTheCrown.app                 # macOS, from Finder or the terminal\n" + APP + " ../Original")
+s += codeblock("open build/DefenderOfTheCrown.app                 # macOS, from Finder or the terminal\n" + APP + " ../Original_IBM")
 s.append(P("The app looks for your game files in the folder given on the command line, then the one it remembers, then " +
-           c("game/") + " or " + c("../Original") + " next to the app, then the current folder. If it finds none it asks for the "
+           c("game/") + " or " + c("../Original_IBM") + " next to the app, then the current folder. If it finds none it asks for the "
            "folder (press <b>O</b> to choose it again) and remembers it in the settings file. Command-line options need the "
            "program inside the app bundle (" + c("…/Contents/MacOS/DefenderOfTheCrown") + ")."))
 

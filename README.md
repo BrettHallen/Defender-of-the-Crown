@@ -4,7 +4,7 @@ Analysis of Cinemaware's Defender of the Crown for the IBM PC, and a modern rema
 The remake could also be compiled for Linux and Windows but this hasn't been tested.<br>
 
 ## Versions
-The [original files](/Original) hold two different PC versions:
+The [original files](/Original_IBM) hold two different PC versions:
 - `cga/`: the 1987 DOS release (DOC.EXE + .LIB graphics), CGA only.
 - `ega/`: a later self-booting release (GameSYS 4.0 by Interactive Designs) with CGA, EGA and Tandy 1000 16-colour graphics, kept as one disk image file (GAME.DAT) and started from DOS with DEFENDER.COM.
 
@@ -25,6 +25,9 @@ The remake is completed:
 - the tournaments with the joust
 
 Build and run as in its [README](/Remake/README.md), or the [Quick Reference](/Remake/DOTC_Remake_Quick_Reference.pdf).
+
+## [Amstrad CPC](/Original_Amstrad)
+Brice Rive's Z80 source for Ubi Soft's 1989 Amstrad CPC port, which was only released in French, and Megachur's optimised CPC+ version of it. The goals are an English translation and re-using the Z80 code for the Spectrum Next remake. Credits and sources are in its [README](/Original_Amstrad/README.md).
 
 ## [Spectrum Next remake](/Remake_Spectrum_Next)
 A version for the ZX Spectrum Next from the booter's Tandy 1000 program: its pictures on Layer 2 (320×256) and its music on the AY chips, converted at build time from your own GAME.DAT. So far the opening: the credits, the title with its sparkles, the cast, the choice of character and Sherwood, checked screen by screen against the Mac remake.

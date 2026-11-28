@@ -1,6 +1,6 @@
 #!/bin/sh
 # Defender of the Crown - Spectrum Next remake: builds build/sd/ from your own
-# GAME.DAT (default: ../Original/ega/GAME.DAT): the game's folder DOTC, with
+# GAME.DAT (default: ../Original_IBM/ega/GAME.DAT): the game's folder DOTC, with
 # DOTC.NEX and the pictures in DOTC_GFX beside it, to copy to the SD card as it is.
 #
 #   ./build.sh [path/to/GAME.DAT]
@@ -8,7 +8,7 @@
 # Needs Python 3 and Boriel's zxbasm assembler:  pip3 install zxbasic
 set -e
 cd "$(dirname "$0")"
-GAME_DAT="${1:-../Original/ega/GAME.DAT}"
+GAME_DAT="${1:-../Original_IBM/ega/GAME.DAT}"
 if [ ! -f "$GAME_DAT" ]; then
     echo "No GAME.DAT at $GAME_DAT: give its path, e.g. ./build.sh /path/to/GAME.DAT" >&2
     exit 1

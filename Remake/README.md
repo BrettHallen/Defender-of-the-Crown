@@ -10,7 +10,7 @@ The remake is a port of the booter version's EGA program (`AB` in GAME.DAT, `../
 | EGA | `ega` | the booter's EGA program (AB) |
 | Tandy | `tandy` | the booter's Tandy 1000 program (AC), with its three-voice music |
 
-**No original game files are included.** The remake loads everything from your own copy: `GAME.DAT` (the booter version), plus the 1987 version's `TITLE.LIB`, `RAID.LIB`, `JOUST1.LIB`, `JOUST2.LIB`, `DOCCHARS.LIB`, `SIEGE.LIB`, `LOVE1.LIB` and `LOVE2.LIB` for the CGA (1987) pictures. They can be in one folder, or in its `ega/` and `cga/` subfolders (as in the repository's `Original/`).
+**No original game files are included.** The remake loads everything from your own copy: `GAME.DAT` (the booter version), plus the 1987 version's `TITLE.LIB`, `RAID.LIB`, `JOUST1.LIB`, `JOUST2.LIB`, `DOCCHARS.LIB`, `SIEGE.LIB`, `LOVE1.LIB` and `LOVE2.LIB` for the CGA (1987) pictures. They can be in one folder, or in its `ega/` and `cga/` subfolders (as in the repository's `Original_IBM/`).
 
 ## Status
 Ported and checked against DOSBox (pixel for pixel in EGA where noted):
@@ -46,15 +46,15 @@ cmake --build build
 ```
 This makes `build/DefenderOfTheCrown.app`.
 
-The app's icon is the title picture ("Defender of the Crown" on the stone wall, from the EGA program), drawn during the build from your own game files, so no original artwork is kept in the repository. CMake finds them in `../Original`; if they are somewhere else, add `-DDOTC_GAME_DIR=/path/to/your/game` to the first `cmake` command. Without them the app builds with no icon in Finder, and the program still shows the icon in the Dock once it has loaded your files. If Finder keeps showing an old icon, run `touch build/DefenderOfTheCrown.app`.
+The app's icon is the title picture ("Defender of the Crown" on the stone wall, from the EGA program), drawn during the build from your own game files, so no original artwork is kept in the repository. CMake finds them in `../Original_IBM`; if they are somewhere else, add `-DDOTC_GAME_DIR=/path/to/your/game` to the first `cmake` command. Without them the app builds with no icon in Finder, and the program still shows the icon in the Dock once it has loaded your files. If Finder keeps showing an old icon, run `touch build/DefenderOfTheCrown.app`.
 
 ## Running
 ```sh
 open build/DefenderOfTheCrown.app
 ```
-The app looks for your game files in the folder given on the command line, then the one it remembers (the settings file's `folder`, below), then `game/` or `../Original` next to the app (so the repository's `Original/` folder is found when you run it from `Remake/build`), then the current folder. If it finds none it asks for the folder, and remembers it.
+The app looks for your game files in the folder given on the command line, then the one it remembers (the settings file's `folder`, below), then `game/` or `../Original_IBM` next to the app (so the repository's `Original_IBM/` folder is found when you run it from `Remake/build`), then the current folder. If it finds none it asks for the folder, and remembers it.
 ```sh
-open build/DefenderOfTheCrown.app --args --video=cga1 ../Original
+open build/DefenderOfTheCrown.app --args --video=cga1 ../Original_IBM
 ```
 
 **The settings file:** every option below can also be set in `DefenderOfTheCrown.ini`, so you don't have to give it each time. The remake reads it at every start and writes it with the defaults (and a comment for each setting) if it isn't there: on macOS it is `~/Library/Application Support/DefenderOfTheCrown/Remake/DefenderOfTheCrown.ini`, beside `Logs/`. An option given on the command line wins over the file for that run only; delete the file to get the defaults back. The game folder you choose (or give on the command line) is remembered in it; earlier builds kept it in `gamedir.txt`, which is read once and moved over.
