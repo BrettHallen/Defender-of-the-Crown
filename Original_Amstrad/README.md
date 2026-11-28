@@ -17,7 +17,7 @@ The game's source code was made available by Brice Rive through the CPCrulez for
 
 - [`ASM_Original_FR/`](ASM_Original_FR): Brice Rive's 1988–89 Z80 source as he posted it in the first forum thread [1], with `DIVERS.ASM` and the complete `SQUELET.ASM` from his later posts. `SQUELET.AS1` is his first, corrupted upload. `EVENT.ASM`, `JOUTE.ASM` and `RAID.ASM` were never posted. [CPC_Improved_CHANGES.md](CPC_Improved_CHANGES.md) lists the posts.
 - [`CPC_Improved_FR/`](CPC_Improved_FR): Megachur's 2012 version of the source, the one to build on (see below), with the pictures (`DEF/`), sprites (`SPR/`), music (`MUS/`) and disk images (`DSK/`, `DOTC_CPC_FACE0`–`FACE03` for sides 0–3). The disk images are the ones Megachur attached to the forum thread [2] as `DOTC_optim_DSK.7z`.
-- [`CPC_Improved_EN/`](CPC_Improved_EN): a copy of `CPC_Improved_FR` to be translated into English. Its `DSK/` is empty until the English version is built.
+- [`CPC_Improved_EN/`](CPC_Improved_EN): the English version of `CPC_Improved_FR`. All the game's text (`ASM/TEXTE_*.ASM` and a few strings in the code) and all the source comments are translated; the code is otherwise unchanged. Its `DSK/` is empty until the English version is built.
 - [`Megachurch_tools/`](Megachurch_tools): Megachur's `.def` picture and `.spr` sprite decompressors, with the file load and save routines they use, posted in the first forum thread [1] in February 2017.
 - [`CPCRULEZ.FR_Forum_Posts/`](CPCRULEZ.FR_Forum_Posts): the three pages of the forum thread [2], saved as PDFs, with an [English translation](CPCRULEZ.FR_Forum_Posts/Améliorations_Defender_Of_The_Crown_EN.md).
 

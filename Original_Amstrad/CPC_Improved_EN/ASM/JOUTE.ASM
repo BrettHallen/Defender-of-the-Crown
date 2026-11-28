@@ -22,7 +22,7 @@ LORDSOUT DEFS 9
 NBLORDS  DEFS 1
 INDIC    DEFB 0
 ;
-;Constantes
+;Constants
 ;
 YTOOLOW  EQU  39
 XBULL    EQU  48
@@ -50,7 +50,7 @@ SIDEWON  DEFB JOUTE_SIDE,"SIDEWON .SPR"
 SIDELOST DEFB JOUTE_SIDE,"SIDELOST.SPR"
 SONS     DEFB JOUTE_SIDE,"DEFENDER.SON"
 ;
-;JOUTE(A-LORD) -> CARRY=1 si interdit de joute
+;JOUTE(A-LORD) -> CARRY=1 if banned from jousting
 ;
 JOUTE
 ;
@@ -101,7 +101,7 @@ TESTBCL  LD   A,(HL)
          LD   A,10
          CALL PLACARD
          XOR  A
-         RET    ; FIN JOUTE
+         RET    ; END OF JOUST
 TESTFIN_END
          CALL CASENLOR
          CALL NC,SELADV

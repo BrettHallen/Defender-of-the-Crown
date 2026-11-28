@@ -56,4 +56,4 @@ RAID.ASM.VUFILL() -> used 1 time -> integrated in RAID.ASM.VUMETRE()
 POLICE.ASM._lbb75() added to avoid some time to call this function with firmware
 TXT.ASM.RGHT() -> used 1 time -> integrated in TXT.ASM.TXTAFF()
 
-bug : quand un lord se rend dans une région en nouveau maître et qu'on est dans une région avec un chateau -> l'armée se place en garnison automatiquement !
+bug : when a lord goes into a region as its new master while you are in a region with a castle -> the army goes into the garrison automatically !

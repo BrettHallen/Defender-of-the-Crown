@@ -1,5 +1,5 @@
 ;
-;Noms des personnages
+;Character names
 ;
 CHARACTERS_NAMES_IDX
 	dw saxon1, saxon2, saxon3, saxon4
@@ -7,7 +7,7 @@ CHARACTERS_NAMES_IDX
 	dw lady1,lady2,lady3,lady4
 CHARACTERS_NAMES
 saxon1
-	db "Wilfried of Hivanoe",EOL
+	db "Wilfred of Ivanhoe",EOL
 saxon2
 	db "Cedric of Rotherwood",EOL
 saxon3
@@ -19,7 +19,7 @@ normand1
 normand2
 	db "Phillip Malvoisin",EOL
 normand3
-	db "Reginald Font-de-Boeuf",EOL
+	db "Reginald Front-de-Boeuf",EOL
 normand4
 	db "Edmund the Grim",EOL
 normand5
@@ -33,15 +33,15 @@ lady3
 lady4
 	db "Rosalind of Bedford",EOL
 ;
-;Prenoms des saxons
+;First names of the Saxons
 ;
 PRENOMS
-         DEFB "Wilfried",#FF
+         DEFB "Wilfred",#FF
          DEFB "Cedric",#FF
          DEFB "Geoffrey",#FF
          DEFB "Wolfric",#FF
 ;
-;Noms des territoires
+;Region names
 ;
 LANDS_IDX
 	dw land1,land2,land3,land4,land5,land6,land7,land8,land9,land10
@@ -83,7 +83,7 @@ land17
 land18
 	db "Cornwall",EOL
 ;
-;Preposition pour chaque region
+;Preposition for each region
 ;
 ; used by DIVERS.AFFLAND() only
 ;
@@ -92,64 +92,64 @@ LANDS_PREPOSI_IDX
 	dw landp11,landp12,landp13,landp14,landp15,landp16,landp17,landp18
 
 landp1
-	db "au",EOL
+	db "in",EOL
 landp2
-	db "au",EOL
+	db "in",EOL
 landp3
-	db "au",EOL
+	db "in",EOL
 landp4
-	db "au",EOL
+	db "in",EOL
 landp5
-	db "^ ",EOL
+	db "in",EOL
 landp6
-	db "en",EOL
+	db "in",EOL
 landp7
-	db "^ ",EOL
+	db "in",EOL
 landp8
-	db "au",EOL
+	db "in",EOL
 landp9
-	db "en",EOL
+	db "in",EOL
 landp10
-	db "^ ",EOL
+	db "in",EOL
 landp11
-	db "au",EOL
+	db "in",EOL
 landp12
-	db "^ ",EOL
+	db "in",EOL
 landp13
-	db "^ ",EOL
+	db "in",EOL
 landp14
-	db "en",EOL
+	db "in",EOL
 landp15
-	db "au",EOL
+	db "in",EOL
 landp16
-	db "au",EOL
+	db "in",EOL
 landp17
-	db "au",EOL
+	db "in",EOL
 landp18
-	db "en",EOL
+	db "in",EOL
 ;
-;Noms des mois
+;Month names
 ;
 MOIS
          DEFB "JAN ",#FF
-         DEFB "FEV ",#FF
-         DEFB "MARS",#FF
-         DEFB "AVR ",#FF
-         DEFB "MAI ",#FF
-         DEFB "JUIN",#FF
-         DEFB "JUIL",#FF
-         DEFB "AOUT",#FF
+         DEFB "FEB ",#FF
+         DEFB "MAR ",#FF
+         DEFB "APR ",#FF
+         DEFB "MAY ",#FF
+         DEFB "JUNE",#FF
+         DEFB "JULY",#FF
+         DEFB "AUG ",#FF
          DEFB "SEPT",#FF
          DEFB "OCT ",#FF
          DEFB "NOV ",#FF
          DEFB "DEC ",#FF
 ;
-;Noms des niveaux
+;Level names
 ;
 LEVEL
-         DEFB "FAIBLE",#FF
-         DEFB "MOYEN",#FF
-         DEFB "BON",#FF
-         DEFB "FORT",#FF
+         DEFB "WEAK",#FF
+         DEFB "FAIR",#FF
+         DEFB "GOOD",#FF
+         DEFB "STRONG",#FF
 
 ;	read "TEXTE_MENUS.ASM"

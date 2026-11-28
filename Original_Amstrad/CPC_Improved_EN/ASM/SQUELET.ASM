@@ -1,10 +1,10 @@
 ;
 ;
 ;SQUELET.ASM
-;   Squelette du jeu
+;   Game skeleton
 ;*******************************************************************************
 ;
-;Programme principal
+;Main program
 ;
 MAIN
          LD   SP,#C000
@@ -25,7 +25,7 @@ MENURES  DEFW EXEVICT
 ;*******************************************************************************
 ;
 ;SETMAP
-;   Affichage de la carte et chargement de EVENT et .SON
+;   Draw the map and load EVENT and .SON
 ;
 SETMAP
          PUSH AF
@@ -46,9 +46,9 @@ SETMAP
 PNT_RET  RET
 ;
 ;UN_MOIS
-;   Execution d'un tour de jeu
-;   Renvoie CARRY en fin de partie
-;   et A = 1,2,3 pour Gagne,Perdu,Abandon
+;   Run one game turn
+;   Return CARRY at the end of the game
+;   and A = 1,2,3 for Won,Lost,Gave up
 ;Modifies - AF
 ;
 UN_MOIS
@@ -68,7 +68,7 @@ UN_MOIS0
          RET
 ;
 ;EXEINTRO
-;   Introduction complete ou choix simple du Lord
+;   Full introduction or just the choice of Lord
 ;Modifies- AF
 ;
     IF _DEBUG
@@ -88,7 +88,7 @@ EXEINTRO
          RET
 ;
 ;EXEVICT
-;   Lancement OVL VICTOIRE
+;   Run the VICTOIRE overlay
 ;
 EXEVICT
          CALL RUNFILE
@@ -96,7 +96,7 @@ EXEVICT
          RET
 ;
 ;EXELOST
-;   Lancement OVL DEFAITE
+;   Run the DEFAITE overlay
 ;
 EXELOST
          CALL RUNFILE
@@ -106,7 +106,7 @@ EXELOST
 ;
 ;
 ;EVENMT
-;   Creation de l'actualite
+;   Create the news
 ;
 EVENMT
          PUSH AF
@@ -120,9 +120,9 @@ EVENMT
          RET
 ;
 ;PLAY
-;   Tour de jeu d'un Lord
-;   B- Numero du Lord
-;   Renvoie CARRY si fin de partie et A- 1->Gagne 2->Perdu
+;   A Lord's turn
+;   B- Lord number
+;   Return CARRY if the game is over and A- 1->Won 2->Lost
 ;Modifies - AF
 ;
 PLAY
@@ -144,7 +144,7 @@ PLAYWHO
          DEFW PLAY_JO
 ;
 ;ACTVAR
-;   Actualisation des variables en fin de mois
+;   Update the variables at the end of the month
 ;
 ACTVAR
          CALL ACTJOUT
@@ -174,14 +174,14 @@ ACTJOUT
 ;*******************************************************************************
 ;
 ;PLAY_LO
-;   Tour de jeu d'un Lord
-;   B- Numero du Lord
-;   Renvoie CARRY si fin de partie et A- 1->Gagne 2->Perdu 3->Abandon
+;   A Lord's turn
+;   B- Lord number
+;   Return CARRY if the game is over and A- 1->Won 2->Lost 3->Gave up
 ;
 PLAY_LO
-         CALL DEFENSIF       ;->DE armee a laisser dans HOME
+         CALL DEFENSIF       ;->DE army to leave at HOME
          RET  NC
-         CALL OBJECTIF       ;Recherche le meilleur objectif
+         CALL OBJECTIF       ;Find the best target
          OR   A
          JR   Z,PLO_NOAT
          LD   C,A
@@ -189,7 +189,7 @@ PLAY_LO
          LD   L,(IY+01)
          LD   H,(IY+02)
          PUSH BC
-         CALL BUFOVL+6       ;Execute une attaque->Carry si joueur tue
+         CALL BUFOVL+6       ;Make an attack->Carry if player killed
          POP  BC
          INC  A
          JR   Z,PLO_NOAT
@@ -214,8 +214,8 @@ PLO_NOJ  CALL LORDRAID
 ;
 ;
 ;PLAY_JO
-;   Tour de jeu du joueur
-;   Renvois CARRY si fin de partie et A- 1->Gagne 2->Perdu 3->Abandon
+;   The player's turn
+;   Return CARRY if the game is over and A- 1->Won 2->Lost 3->Gave up
 ;Modifies - AF
 ;
 PLAY_JO
@@ -237,7 +237,7 @@ TMENU1   DEFW EXEJOUTE
 ;
 ;-------------------------------------------------------------------------------
 ;
-;DEFENSIF(B-Lord) -> Carry si achat effectue, DE=armee a laisser dans home
+;DEFENSIF(B-Lord) -> Carry if a purchase was made, DE=army to leave at home
 ;
 DEFENSIF
          PUSH BC
@@ -287,8 +287,8 @@ DEFENSIR
          CCF
          RET
 ;
-;OBJECTIF(B-Lord) -> A=Region choisie
-;   Calcule la table des objectifs
+;OBJECTIF(B-Lord) -> A=Chosen region
+;   Work out the table of targets
 ;
 OBJECTIF
          PUSH DE
@@ -407,7 +407,7 @@ OBJNOTA  LD   A,E
          INC  D
          RET
 ;
-;Valeur = 2*classment+hate
+;Value = 2*ranking+hate
 ;
 OBJVALUE
          LD   A,B
@@ -648,7 +648,7 @@ RAIDRESC LD   A,C
          CALL SETMAP
          RET
 ;
-;ABANDON
+;GIVE UP
 ;   Option RESTART GAME
 ;Modifies - AF,HL
 ;
@@ -663,7 +663,7 @@ ABANDON
          RET
 ;
 ;
-;SUITE
+;MORE
 ;   Option END TURN
 ;Modifies - AF
 ;
@@ -672,7 +672,7 @@ SUITE
          RET
 ;
 ;
-;EXEJOUTE B=JOUEUR
+;EXEJOUTE B=PLAYER
 ;   Option HOLD JOUST
 ;Modifies - AF,HL
 ;
@@ -680,14 +680,14 @@ EXEJOUTE
          LD   A,(OUTJOUT)
          OR   A
          JR   Z,EXEJOUT1
-         LD   HL,INTJOUT          ;Joueur interdit de joute
+         LD   HL,INTJOUT          ;Player banned from jousting
          LD   A,5
          CALL PLACARD
          JP   PLAY_JO0
 EXEJOUT1 LD   A,(LASTJOUT)
          OR   A
          JR   Z,EXEJOUT0
-         LD   HL,TOOEARLY         ;Derniere joute trop recente
+         LD   HL,TOOEARLY         ;Last joust too recent
          LD   A,5
          CALL PLACARD
          JP   PLAY_JO0
@@ -695,7 +695,7 @@ EXEJOUT0 LD   A,B
          LD   HL,5
          CALL PAYE
          JR   C,EXEJOUT2
-         LD   HL,POORJOUT         ;Pas assez d'argent
+         LD   HL,POORJOUT         ;Not enough money
          LD   A,5
          CALL PLACARD
          JP   PLAY_JO0
@@ -712,7 +712,7 @@ EXEJOUT2 LD   A,2
          RET
 ;
 ;
-;CONQUETE B=JOUEUR
+;CONQUETE B=PLAYER
 ;   Option SEEK CONQUEST
 ;
 CONQUETE
@@ -753,7 +753,7 @@ EXERAID
          LD   C,A
          OR   A
          JR   NZ,RAID2
-         LD   HL,RAIDABB          ;Abandon du raid
+         LD   HL,RAIDABB          ;Raid abandoned
          LD   A,5
          CALL PLACARD
          JP   PLAY_JO0
@@ -761,7 +761,7 @@ RAID2    CP   19
          JR   NZ,RAID3
          LD   A,1
          LD   HL,ROB_HELP
-         CALL RUNFILE             ;Voir ROBIN
+         CALL RUNFILE             ;See ROBIN
          DEFW ROBIN
          CALL SETMAP
          JP   EXERAID
@@ -770,7 +770,7 @@ RAID3    CALL RGETBUIL
          JR   Z,RAID4
          CP   3
          JR   NZ,RAID5
-RAID4    LD   HL,RAIDNOCA         ;raid sans chateau
+RAID4    LD   HL,RAIDNOCA         ;raid with no castle
          LD   A,5
          CALL PLACARD
          JP   EXERAID
@@ -795,7 +795,7 @@ RAID7    XOR  A
          RET
 ;
 ;
-;ACHAT  B=JOUEUR
+;ACHAT  B=PLAYER
 ;   Option BUY ARMY
 ;
 ACHAT
@@ -837,8 +837,8 @@ MENUACH1
          DEFW ACHCHAT
          DEFW ACHCONT
 ;
-ACHSENS  DEFB "Achat",#FF
-         DEFB "Vente",#FF
+ACHSENS  DEFB "Buy  ",#FF
+         DEFB "Sell ",#FF
 ;
 ;-------------------------------------------------------------------------------
 ;
@@ -1003,7 +1003,7 @@ ACHCONT
          RET
 ;
 TRANSFERT
-         LD   A,(LORD)            ;Test region bien au lord
+         LD   A,(LORD)            ;Test region belongs to the lord
          LD   B,A
          CALL LGETREG
          LD   C,A
@@ -1081,7 +1081,7 @@ MOVE
          OR   A
          CALL Z,CHOIXREG
 
-         OR   A                   ;Test region valide
+         OR   A                   ;Test region valid
          JR   Z,MOVE0
          CP   19
          JR   NZ,MOVE1
@@ -1090,7 +1090,7 @@ MOVE0    LD   HL,ATTABORT
          CALL PLACARD
          JP   CONQUETE
 
-MOVE1    LD   (REGION2),A         ;Mise en place variables
+MOVE1    LD   (REGION2),A         ;Set up the variables
          LD   C,A
          CALL RGETPROP
          LD   (LORD2),A
@@ -1103,7 +1103,7 @@ MOVE1    LD   (REGION2),A         ;Mise en place variables
          JP   Z,CONQUETE
 
          PUSH BC
-         LD   BC,(REGION1)        ;Test region adjacente
+         LD   BC,(REGION1)        ;Test region adjacent
          CALL ADJACENT
          POP  BC
          JR   C,MVOKADJA
@@ -1128,7 +1128,7 @@ MOVEOK
          RET
 
 MVNOTMY
-         LD   A,(LORD2)           ;Test lord ami
+         LD   A,(LORD2)           ;Test friendly lord
          OR   A
          JR   Z,MVNOTAMI
          CALL LGETHATE
@@ -1144,7 +1144,7 @@ MVNOTMY
          JP   Z,MOVEOK
 
 MVNOTAMI
-         LD   A,B                 ;Test armee vide
+         LD   A,B                 ;Test army empty
          CALL LGETSOLD
          LD   A,H
          OR   L
@@ -1163,12 +1163,12 @@ LTESTAR0 JR   NZ,MVYARM
          JP   CONQUETE
 
 MVYARM
-         LD   A,C                 ;Test chateau
+         LD   A,C                 ;Test castle
          CALL RGETBUIL
          OR   A
          JR   Z,MVNCAST
 
-         LD   A,B                 ;Test catapultes
+         LD   A,B                 ;Test catapults
          CALL LGETCATA
          LD   A,H
          OR   L
@@ -1351,7 +1351,7 @@ SEETERR
          RET  Z
          LD   C,A
 SEETER1  CALL GETREG
-         LD   L,(IX+09)      ;Vasseaux
+         LD   L,(IX+09)      ;Vassals
          LD   H,0
          PUSH HL
          LD   L,(IX+08)      ;Taxes
@@ -1374,7 +1374,7 @@ SEETER0  PUSH HL
          OR   A
          RET
 ;
-NOPROP   DEFB "Sans d[fenseur",#FF
+NOPROP   DEFB "Undefended",#FF
 NOPROP2  DEFB #FF
 YESPROP  DEFB "Lord : ",#FF
 ;
@@ -1405,7 +1405,7 @@ SPYOK    LD   (REGION1),A
          OR   A
          JR   NZ,SPYLORD
 
-         LD   H,0                 ;Region sans Lord
+         LD   H,0                 ;Region without a Lord
          LD   L,(IX+09)
          PUSH HL
          LD   L,(IX+08)

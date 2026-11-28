@@ -2,58 +2,58 @@
 ;DIVERS.ASM
 ;   (c)1988 B.RIVE
 ;-------------------------------------------------------------------------------
-;   Routines du jeu par type-
-;        A_Fonctions de manipulation de donnees du jeu
-;        B_Fonctions affichant sur la carte
-;        C_Tests sur les donnees du jeu
-;        D_Fonctions de dialogue
-;        E_Fonctions de deroulement du programme
+;   Game routines by type-
+;        A_Functions that handle game data
+;        B_Functions that draw on the map
+;        C_Tests on game data
+;        D_Dialogue functions
+;        E_Program flow functions
 ;-------------------------------------------------------------------------------
-;A_Fonctions de manipulation de donnees du jeu
+;A_Functions that handle game data
 ;TRANSFER(A-Reg)
 ;KILL([A]LORD)
-;GETREG([A]REGION)-> IX-Buffer de donnees.
-;GETLORD([A]LORD)-> IY-Buffer de donnees.
+;GETREG([A]REGION)-> IX-Data buffer.
+;GETLORD([A]LORD)-> IY-Data buffer.
 ;LGETHOME([A]LORD)-> A-Region.
-;LGETPREF(A-Lord)-> HL-Table de preferences
-;LGETYPE([A]LORD)-> A-Type (0=out,1=Saxon,2=Normand,3=Joueur)
+;LGETPREF(A-Lord)-> HL-Preferences table
+;LGETYPE([A]LORD)-> A-Type (0=out,1=Saxon,2=Norman,3=Player)
 ;LGETREG([A]LORD)-> A-Region.
 ;LGETHATE([A]LORD)-> A-Hate
-;LGETSOLD([A]LORD)-> HL-Soldats
-;LPUTSOLD([A]LORD,[HL]SOLDATS)
-;LGETCHEV([A]LORD)-> HL-Chevaliers.
-;LPUTCHEV([A]LORD,[HL]CHEVALIERS)
-;LGETCATA([A]LORD)-> HL-Catapultes.
-;LPUTCATA([A]LORD,[HL]CATAPULTES)
-;LGETGOLD([A]LORD)-> HL-Pieces d'or.
+;LGETSOLD([A]LORD)-> HL-Soldiers
+;LPUTSOLD([A]LORD,[HL]SOLDIERS)
+;LGETCHEV([A]LORD)-> HL-Knights.
+;LPUTCHEV([A]LORD,[HL]KNIGHTS)
+;LGETCATA([A]LORD)-> HL-Catapults.
+;LPUTCATA([A]LORD,[HL]CATAPULTS)
+;LGETGOLD([A]LORD)-> HL-Gold pieces.
 ;LPUTGOLD([A]LORD,[HL]GOLD)
-;LGETWIFE(A-Lord)-> Z si celibataire A-Wife
-;RGETSOLD([A]REGION)-> HL-soldats.
-;RPUTSOLD([A]REGION,[HL]SOLDATS)
-;RGETCHEV([A]REGION)-> HL-Chevaliers
-;RPUTCHEV([A]REGION,[HL]CHEVALIERS)
-;RGETCATA([A]REGION)-> HL-catapultes
-;RPUTCATA([A]REGION,[HL]CATAPULTES)
+;LGETWIFE(A-Lord)-> Z if unmarried, A-Wife
+;RGETSOLD([A]REGION)-> HL-soldiers.
+;RPUTSOLD([A]REGION,[HL]SOLDIERS)
+;RGETCHEV([A]REGION)-> HL-Knights
+;RPUTCHEV([A]REGION,[HL]KNIGHTS)
+;RGETCATA([A]REGION)-> HL-catapults
+;RPUTCATA([A]REGION,[HL]CATAPULTS)
 ;RGETPROP([A]REGION)-> A-Lord
-;RGETBUIL([A]REGION)-> A-Building (0=rien,1=Scastle,2=Ncastle,3=garnison)
-;RGETVASS([A]REGION)-> A-Vassaux
-;LGETINC([A]LORD)-> HL-Incom
-;LGETARM([A]LORD)-> HL-effectif
-;ENCAISSE(A-Lord,HL-Montant)
-;PAYE(A-Lord,HL-Montant)-> C si bien paye
-;TST_MONY(A-Lord,HL-Montant)-> C si assez d'argent
-;PAYE_PC(A-Lord,B-Pour_256,HL-Min)-> C si paye et HL-montant paye.
-;RETIRE(B-Lord,C-Beneficiaire)
+;RGETBUIL([A]REGION)-> A-Building (0=none,1=Scastle,2=Ncastle,3=garrison)
+;RGETVASS([A]REGION)-> A-Vassals
+;LGETINC([A]LORD)-> HL-Income
+;LGETARM([A]LORD)-> HL-strength
+;ENCAISSE(A-Lord,HL-Amount)
+;PAYE(A-Lord,HL-Amount)-> C if paid
+;TST_MONY(A-Lord,HL-Amount)-> C if enough money
+;PAYE_PC(A-Lord,B-Per_256,HL-Min)-> C if paid and HL-amount paid.
+;RETIRE(B-Lord,C-Beneficiary)
 ;GOHOME(A-Lord)
 ;GO(A-Lord,C-Region)
 ;KADO(B-Lord,C-Region)
 ;LINCHATE(A-Lord)
-;CHEMIN(A-Lord,B-Region1,C-Region2)-> C si accessible, A=distance, B=Next reg
-;R_DIST(A-Lord,B-Region1,C-Region2)-> C si accessible, A=distance
+;CHEMIN(A-Lord,B-Region1,C-Region2)-> C if reachable, A=distance, B=Next reg
+;R_DIST(A-Lord,B-Region1,C-Region2)-> C if reachable, A=distance
 ;LPOWER(A-Lord)->HL-Army power
 ;RPOWER(A-Reg)->HL-Reg defensive power
 ;-------------------------------------------------------------------------------
-;B_Fonctions affichant sur la carte
+;B_Functions that draw on the map
 ;RAMENE(A-Reg)
 ;RAPATRIE(A-Lord)
 ;REG_REG()
@@ -76,32 +76,32 @@
 ;AFFJOU()
 ;AFFSWO()
 ;-------------------------------------------------------------------------------
-;C_Tests sur les donnees du jeu
+;C_Tests on game data
 ;LORDHERE(A-Region)
 ;LORDNEAR(A-Region)
 ;ISDEAD(A-Lord)-> Z
 ;ISNORM(A-Lord)-> Z
 ;ISJOUEUR(A-Lord)-> Z
 ;BELONG(B-Lord,C-Region)-> Z
-;LANDFREE(A-Lord)-> C A=Region (La preferee du Lord)
+;LANDFREE(A-Lord)-> C A=Region (the Lord's preferred one)
 ;ADJACENT([B]REGION1,[C]REGION2)-> C
 ;-------------------------------------------------------------------------------
-;D_Fonctions de dialogue
-;PLACARD([HL]TEXT,[A]DUREE)
+;D_Dialogue functions
+;PLACARD([HL]TEXT,[A]DURATION)
 ;CHOIREG()
 ;-------------------------------------------------------------------------------
-;E_Fonctions de deroulement du programme
+;E_Program flow functions
 ;CHOOSE()
 ;SETVAR()
 ;AFFMAP()
 ;-------------------------------------------------------------------------------
 
 ;-------------------------------------------------------------------------------
-;A_Fonctions de manipulation de donnees du jeu
+;A_Functions that handle game data
 ;-------------------------------------------------------------------------------
 ;
 ;KILL([A]LORD)
-;   Supprime un Lord de la partie.
+;   Remove a Lord from the game.
 KILL
          PUSH IY
          CALL GETLORD
@@ -109,8 +109,8 @@ KILL
          POP  IY
          RET
 ;
-;GETREG([A]REGION)-> IX-Buffer de donnees.
-;   Fait pointer IX sur les donnees de la region.
+;GETREG([A]REGION)-> IX-Data buffer.
+;   Point IX to the region's data.
 GETREG
 ; 35 (1->13) 1160
 	push af
@@ -148,8 +148,8 @@ GETREG
 ;         POP  AF
          RET
 ;
-;GETLORD([A]LORD)-> IY-Buffer de donnees.
-;   Fait pointer IY sur les donnees du Lord.
+;GETLORD([A]LORD)-> IY-Data buffer.
+;   Point IY to the Lord's data.
 ; 23
 GETLORD
 	push af
@@ -181,7 +181,7 @@ GETLORD
          RET
 ;
 ;LGETHOME([A]LORD)-> A-Region.
-;   Renvoie la region domicile du Lord.
+;   Return the Lord's home region.
 LGETHOME
          PUSH IY
          CALL GETLORD
@@ -197,7 +197,7 @@ LGETHOME
          POP  IY
          RET
 ;
-;LGETPREF(A-Lord)-> HL-Table de preferences
+;LGETPREF(A-Lord)-> HL-Preferences table
 ;
 LGETPREF
          PUSH IY
@@ -217,8 +217,8 @@ LGETPREF
          POP  IY
          RET
 ;
-;LGETYPE([A]LORD)-> A-Type (0=out,1=Saxon,2=Normand,3=Joueur)
-;   Renvoie le type du Lord.
+;LGETYPE([A]LORD)-> A-Type (0=out,1=Saxon,2=Norman,3=Player)
+;   Return the Lord's type.
 LGETYPE
          PUSH IY
          CALL GETLORD
@@ -227,7 +227,7 @@ LGETYPE
          RET
 ;
 ;LGETREG([A]LORD)-> A-Region.
-;   Renvoie la region courante du Lord.
+;   Return the Lord's current region.
 LGETREG
          PUSH IY
          CALL GETLORD
@@ -236,7 +236,7 @@ LGETREG
          RET
 ;
 ;LGETHATE([A]LORD)-> A-Hate
-;   Renvoie la haine du Lord.
+;   Return the Lord's hate.
 LGETHATE
          PUSH IY
          CALL GETLORD
@@ -244,8 +244,8 @@ LGETHATE
          POP  IY
          RET
 ;
-;LGETSOLD([A]LORD)-> HL-Soldats
-;   Renvoie le nombre de soldats de l'armee du Lord.
+;LGETSOLD([A]LORD)-> HL-Soldiers
+;   Return the number of soldiers in the Lord's army.
 LGETSOLD
          PUSH IY
          CALL GETLORD
@@ -254,8 +254,8 @@ LGETSOLD
          POP  IY
          RET
 ;
-;LPUTSOLD([A]LORD,[HL]SOLDATS)
-;   Change les soldats de l'armee du Lord.
+;LPUTSOLD([A]LORD,[HL]SOLDIERS)
+;   Change the soldiers in the Lord's army.
 LPUTSOLD
          PUSH IY
          CALL GETLORD
@@ -264,8 +264,8 @@ LPUTSOLD
          POP  IY
          RET
 ;
-;LGETCHEV([A]LORD)-> HL-Chevaliers.
-;   Renvoie le nombre de chevaliers de l'armee du Lord.
+;LGETCHEV([A]LORD)-> HL-Knights.
+;   Return the number of knights in the Lord's army.
 LGETCHEV
          PUSH IY
          CALL GETLORD
@@ -274,8 +274,8 @@ LGETCHEV
          POP  IY
          RET
 ;
-;LPUTCHEV([A]LORD,[HL]CHEVALIERS)
-;   Change le nombre de chevaliers de l'armee du Lord.
+;LPUTCHEV([A]LORD,[HL]KNIGHTS)
+;   Change the number of knights in the Lord's army.
 LPUTCHEV
          PUSH IY
          CALL GETLORD
@@ -284,8 +284,8 @@ LPUTCHEV
          POP  IY
          RET
 ;
-;LGETCATA([A]LORD)-> HL-Catapultes.
-;   Renvoie le nombre de catapultes de l'armee du Lord.
+;LGETCATA([A]LORD)-> HL-Catapults.
+;   Return the number of catapults in the Lord's army.
 LGETCATA
          PUSH IY
          CALL GETLORD
@@ -294,8 +294,8 @@ LGETCATA
          POP  IY
          RET
 ;
-;LPUTCATA([A]LORD,[HL]CATAPULTES)
-;   Change le nombre de catapultes de l'armee du Lord.
+;LPUTCATA([A]LORD,[HL]CATAPULTS)
+;   Change the number of catapults in the Lord's army.
 LPUTCATA
          PUSH IY
          CALL GETLORD
@@ -304,8 +304,8 @@ LPUTCATA
          POP  IY
          RET
 ;
-;LGETGOLD([A]LORD)-> HL-Pieces d'or.
-;   Renvoie le montant du tresor du Lord.
+;LGETGOLD([A]LORD)-> HL-Gold pieces.
+;   Return the size of the Lord's treasury.
 LGETGOLD
          PUSH IY
          CALL GETLORD
@@ -315,7 +315,7 @@ LGETGOLD
          RET
 ;
 ;LPUTGOLD([A]LORD,[HL]GOLD)
-;   Change le montant du tresor du Lord.
+;   Change the size of the Lord's treasury.
 LPUTGOLD
          PUSH IY
          CALL GETLORD
@@ -324,8 +324,8 @@ LPUTGOLD
          POP  IY
          RET
 ;
-;LGETWIFE(A-Lord)-> Z si celibataire A-Wife
-;   Renvoie la Lady du Lord.
+;LGETWIFE(A-Lord)-> Z if unmarried, A-Wife
+;   Return the Lord's Lady.
 LGETWIFE
          PUSH IY
          CALL GETLORD
@@ -336,8 +336,8 @@ LGETWIFE
          POP  IY
          RET
 ;
-;RGETSOLD([A]REGION)-> HL-soldats.
-;   Renvoie le nombre de soldats dans la region.
+;RGETSOLD([A]REGION)-> HL-soldiers.
+;   Return the number of soldiers in the region.
 RGETSOLD
          PUSH IX
          CALL GETREG
@@ -346,8 +346,8 @@ RGETSOLD
          POP  IX
          RET
 ;
-;RPUTSOLD([A]REGION,[HL]SOLDATS)
-;   Change le nombre de soldats dans la region.
+;RPUTSOLD([A]REGION,[HL]SOLDIERS)
+;   Change the number of soldiers in the region.
 RPUTSOLD
          PUSH IX
          CALL GETREG
@@ -356,8 +356,8 @@ RPUTSOLD
          POP  IX
          RET
 ;
-;RGETCHEV([A]REGION)-> HL-Chevaliers
-;   Renvoie le nombre de chevaliers dans la region.
+;RGETCHEV([A]REGION)-> HL-Knights
+;   Return the number of knights in the region.
 RGETCHEV
          PUSH IX
          CALL GETREG
@@ -366,8 +366,8 @@ RGETCHEV
          POP  IX
          RET
 ;
-;RPUTCHEV([A]REGION,[HL]CHEVALIERS)
-;   Change le nombre de chevaliers dans la region.
+;RPUTCHEV([A]REGION,[HL]KNIGHTS)
+;   Change the number of knights in the region.
 RPUTCHEV
          PUSH IX
          CALL GETREG
@@ -376,8 +376,8 @@ RPUTCHEV
          POP  IX
          RET
 ;
-;RGETCATA([A]REGION)-> HL-catapultes
-;   Renvoie le nombre de catapultes dans la region.
+;RGETCATA([A]REGION)-> HL-catapults
+;   Return the number of catapults in the region.
 RGETCATA
          PUSH IX
          CALL GETREG
@@ -386,8 +386,8 @@ RGETCATA
          POP  IX
          RET
 ;
-;RPUTCATA([A]REGION,[HL]CATAPULTES)
-;   Change le nombre de catapultes dans la region.
+;RPUTCATA([A]REGION,[HL]CATAPULTS)
+;   Change the number of catapults in the region.
 RPUTCATA
          PUSH IX
          CALL GETREG
@@ -397,7 +397,7 @@ RPUTCATA
          RET
 ;
 ;RGETPROP([A]REGION)-> A-Lord
-;   Renvoie le proprietaire de la region.
+;   Return the owner of the region.
 RGETPROP
          PUSH IX
          CALL GETREG
@@ -405,8 +405,8 @@ RGETPROP
          POP  IX
          RET
 ;
-;RGETBUIL([A]REGION)-> A-Building (0=rien,1=Scastle,2=Ncastle,3=garnison)
-;   Renvoie la construction presente sur la region.
+;RGETBUIL([A]REGION)-> A-Building (0=none,1=Scastle,2=Ncastle,3=garrison)
+;   Return the building on the region.
 RGETBUIL
          PUSH IX
          CALL GETREG
@@ -414,8 +414,8 @@ RGETBUIL
          POP  IX
          RET
 ;
-;LGETINC([A]LORD)-> HL-Incom
-;   Renvoie le revenu global du Lord.
+;LGETINC([A]LORD)-> HL-Income
+;   Return the Lord's total income.
 LGETINC
          PUSH BC
          PUSH DE
@@ -437,8 +437,8 @@ LGETINC1 DJNZ LGETINC0
          POP  BC
          RET
 ;
-;LGETARM([A]LORD)-> HL-effectif
-;   Renvoie l'armee totale du Lord (soldats+chevaliers armee et regions)
+;LGETARM([A]LORD)-> HL-strength
+;   Return the Lord's total army (soldiers+knights in the army and the regions)
 LGETARM
          PUSH BC
          PUSH DE
@@ -472,8 +472,8 @@ LGETARM1 DJNZ LGETARM0
          POP  BC
          RET
 ;
-;ENCAISSE(A-Lord,HL-Montant)
-;   Encaisse un montant.
+;ENCAISSE(A-Lord,HL-Amount)
+;   Collect an amount.
 ENCAISSE
          PUSH DE
          PUSH HL
@@ -485,8 +485,8 @@ ENCAISSE
          POP  DE
          RET
 ;
-;PAYE(A-Lord,HL-Montant)-> C si bien paye
-;   Paye un montant fixe
+;PAYE(A-Lord,HL-Amount)-> C if paid
+;   Pay a fixed amount
 PAYE
          PUSH DE
          PUSH HL
@@ -502,8 +502,8 @@ PAYE0    CCF
          POP  DE
          RET
 ;
-;TST_MONY(A-Lord,HL-Montant)-> C si assez d'argent
-;   Verifie que Lord peut payer
+;TST_MONY(A-Lord,HL-Amount)-> C if enough money
+;   Check that the Lord can pay
 TST_MONY
          PUSH HL
          PUSH DE
@@ -516,8 +516,8 @@ TST_MONY
          POP  HL
          RET
 ;
-;PAYE_PC(A-Lord,B-Pour_256,HL-Min)-> C si paye et HL-montant paye.
-;   Paye un pourcentage du tresor
+;PAYE_PC(A-Lord,B-Per_256,HL-Min)-> C if paid and HL-amount paid.
+;   Pay a percentage of the treasury
 PAYE_PC
          CALL TST_MONY
          RET  NC
@@ -534,8 +534,8 @@ PAYE_PC
          SCF
          RET
 ;
-;RETIRE(B-Lord,C-Beneficiaire)
-;   Le Lord donne toutes ses regions au beneficiaire
+;RETIRE(B-Lord,C-Beneficiary)
+;   The Lord gives all his regions to the beneficiary
 ;
 RETIRE
          PUSH AF
@@ -556,7 +556,7 @@ RETIRE0  LD   B,D
          RET
 ;
 ;GOHOME(A-Lord)
-;   Renvoie le lord chez lui
+;   Send the lord home
 GOHOME
          PUSH AF
          PUSH BC
@@ -570,7 +570,7 @@ GOHOME
          RET
 ;
 ;GO(A-Lord,C-Region)
-;   Deplace le Lord
+;   Move the Lord
 GO
          PUSH IY
          CALL GETLORD
@@ -579,7 +579,7 @@ GO
          RET
 ;
 ;KADO(B-Lord,C-Region)
-;   Donne la region au lord.
+;   Give the region to the lord.
 KADO
          PUSH AF
          PUSH IX
@@ -600,7 +600,7 @@ KADO
          RET
 ;
 ;LINCHATE(A-Lord)
-;   Incremente le hate for you d'un Lord
+;   Increment a Lord's hate for you
 LINCHATE
          PUSH IY
          PUSH AF
@@ -613,8 +613,8 @@ NOHINC   POP  AF
          POP  IY
          RET
 ;
-;CHEMIN(A-Lord,B-Region1,C-Region2)-> C si accessible, B=Next reg
-;   Cherche un chemin pour deplacer le Lord vers la region.
+;CHEMIN(A-Lord,B-Region1,C-Region2)-> C if reachable, B=Next reg
+;   Find a path to move the Lord to the region.
 CHTABLE  EQU  TAMPON		;NB_REGIONS
 DIST     EQU  CHTABLE+NB_REGIONS;1
 MINDIST  EQU  DIST+1		;1
@@ -702,8 +702,8 @@ RECURS2  INC  HL
          DEC  (HL)
          RET
 ;
-;R_DIST(A-Lord,B-Region1,C-Region2)-> C si accessible, A=distance
-;   Calcule la distance entre deux region pour un lord.
+;R_DIST(A-Lord,B-Region1,C-Region2)-> C if reachable, A=distance
+;   Work out the distance between two regions for a lord.
 CH_MASK  DEFS 3
 CH_COUR  DEFS 3
 CH_TEMP  DEFS 3
@@ -880,7 +880,7 @@ INITMAS2 ADD  HL,DE
          RET
 ;
 ;TRANSFER(A-Reg)
-;   Transfere l'armee du proprietaire dans la garnison
+;   Move the owner's army into the garrison
 TRANSFER
          PUSH BC
          PUSH HL
@@ -967,11 +967,11 @@ RPOWER0  INC  HL
 
 
 ;-------------------------------------------------------------------------------
-;B_Fonctions affichant sur la carte
+;B_Functions that draw on the map
 ;-------------------------------------------------------------------------------
 ;
 ;DEPLACE([A]LORD,[C]REGION)
-;   Le Lord va dans la region.
+;   The Lord goes to the region.
 DEPLACE
          PUSH BC
          PUSH AF
@@ -990,7 +990,7 @@ DEPLACE0 POP  BC
          RET
 ;
 ;DONNE([C]REGION,[B]LORD)
-;   Le Lord recoit la region.
+;   The Lord receives the region.
 DONNE
          CALL KADO
          LD   A,C
@@ -1002,7 +1002,7 @@ DONNE
          JP   AFFARM
 ;
 ;RAMENE(A-Reg)
-;   Ramene le proprietaire dans la region
+;   Bring the owner back to the region
 RAMENE
          PUSH BC
          LD   C,A
@@ -1012,13 +1012,13 @@ RAMENE
          RET
 ;
 ;RAPATRIE(A-Lord)
-;   Effectue un GOHOME avec rafraichissement de la carte
+;   Do a GOHOME and redraw the map
 RAPATRIE
          CALL LGETHOME
          JP   RAMENE
 ;
-;DEPOUIL(B-Lord,C-Beneficiaire)
-;   Toutes les regions du Lord1 vont au Lord2.
+;DEPOUIL(B-Lord,C-Beneficiary)
+;   All of Lord1's regions go to Lord2.
 DEPOUIL
          PUSH AF
          PUSH BC
@@ -1038,7 +1038,7 @@ DEPOUIL0 LD   B,D
          RET
 ;
 ;MONEYIN([A]LORD)
-;   Le Lord recoit ses revenus mensuels
+;   The Lord receives his monthly income
 MONEYIN
          PUSH HL
          CALL LGETINC
@@ -1047,7 +1047,7 @@ MONEYIN
          JP   AFFGOLD
 ;
 ;AFFINC()
-;   Affiche les revenus du joueur (MAP ON)
+;   Show the player's income (MAP ON)
 AFFINC
 	TXT_LOCATE 05,12
          LD   A,(LORD)
@@ -1056,7 +1056,7 @@ AFFINC
          RET
 ;
 ;AFFGOLD()
-;   Affiche le tresor du joueur (MAP ON)
+;   Show the player's treasury (MAP ON)
 AFFGOLD
 	TXT_LOCATE 05,14
          LD   A,(LORD)
@@ -1067,7 +1067,7 @@ AFFGOLD
          RET
 ;
 ;AFFARM()
-;   Affiche l'armee du joueur (MAP ON)
+;   Show the player's army (MAP ON)
 AFFARM
 	TXT_LOCATE 05,16
          LD   A,(LORD)
@@ -1076,7 +1076,7 @@ AFFARM
          RET
 ;
 ;AFFDATE()
-;   Affiche la date courante (MAP ON)
+;   Show the current date (MAP ON)
 AFFDATE
 	TXT_LOCATE 30,23
          LD   A,(COUR_MOI)
@@ -1090,7 +1090,7 @@ AFFDATE
 
 ;
 ;AFFFACE([A]LORD)
-;   Affichage du visage du Lord (MAP ON)
+;   Show the Lord's face (MAP ON)
 AFFFACE
          ADD  A,24
          LD   H,52
@@ -1099,7 +1099,7 @@ AFFFACE
 	jp AFFSPRC
 ;
 ;AFFWIFE()
-;   Affichage du visage de la Lady du joueur(MAP ON)
+;   Show the face of the player's Lady (MAP ON)
 AFFWIFE
          LD   A,(LORD)
          CALL GETLORD
@@ -1114,7 +1114,7 @@ AFFWIFE
 	jp AFFSPR
 ;
 ;AFFLORD()
-;   Affichage du nom du joueur(MAP ON)
+;   Show the player's name (MAP ON)
 AFFLORD
 	TXT_LOCATE 03,02
          LD   HL,PRENOMS
@@ -1123,7 +1123,7 @@ AFFLORD
 	jp AFFMEBIS
 ;
 ;AFFLAND()
-;   Affichage de la region ou est le joueur(MAP ON)
+;   Show the region the player is in (MAP ON)
 AFFLAND
 	TXT_LOCATE 01, 04
 	ld hl,AFFLAND_CLEAR_TEXT
@@ -1147,7 +1147,7 @@ AFFLAND_CLEAR_TEXT DEFB "            ",&ff
 
 ;
 ;AFFLEA()
-;   Affichage du leadership du joueur (MAP ON)
+;   Show the player's leadership (MAP ON)
 AFFLEA
 	TXT_LOCATE 04, 06
          LD   A,(LORD)
@@ -1157,7 +1157,7 @@ AFFLEA
 	jp AFFMEBIS
 ;
 ;AFFJOU()
-;   Affichage du jousting du joueur (MAP ON)
+;   Show the player's jousting (MAP ON)
 AFFJOU
 	TXT_LOCATE 04, 08
          LD   A,(LORD)
@@ -1167,7 +1167,7 @@ AFFJOU
 	jp AFFMEBIS
 ;
 ;AFFSWO()
-;   Affichage du sword du joueur (MAP ON)
+;   Show the player's swordplay (MAP ON)
 AFFSWO
         TXT_LOCATE 04, 10
          LD   A,(LORD)
@@ -1176,11 +1176,11 @@ AFFSWO
          CALL GETLEV
 	jp AFFMEBIS
 ;-------------------------------------------------------------------------------
-;C_Tests sur les donnees du jeu
+;C_Tests on game data
 ;-------------------------------------------------------------------------------
 ;
 ;LORDHERE(A-Region)
-;   Renvoie Z si proprietaire present
+;   Return Z if the owner is present
 LORDHERE
          PUSH BC
          LD   C,A
@@ -1191,7 +1191,7 @@ LORDHERE
          RET
 ;
 ;LORDNEAR(A-Region)
-;   Renvoie C si proprietaire a cote
+;   Return C if the owner is nearby
 LORDNEAR
          PUSH BC
          LD   C,A
@@ -1203,36 +1203,36 @@ LORDNEAR
          RET
 ;
 ;ISDEAD(A-Lord)-> Z
-;   Renvoie Z si lord dead.
+;   Return Z if the lord is dead.
 ISDEAD
          CALL LGETYPE
          OR   A
          RET
 ;
 ;ISNORM(A-Lord)-> Z
-;   Renvoie Z si Lord normand.
+;   Return Z if the Lord is Norman.
 ISNORM
          CALL LGETYPE
          CP   2
          RET
 ;
 ;ISJOUEUR(A-Lord)-> Z
-;   Renvoie Z si Lord joueur.
+;   Return Z if the Lord is the player.
 ISJOUEUR
          CALL LGETYPE
          CP   3
          RET
 ;
 ;BELONG(B-Lord,C-Region)-> Z
-;   Teste si la region appartient au lord.
+;   Test whether the region belongs to the lord.
 BELONG
          LD   A,C
          CALL RGETPROP
          CP   B
          RET
 ;
-;LANDFREE(A-Lord)-> C A=Region (La preferee du Lord)
-;   Renvoie C si Lord possede un terrain negociable.
+;LANDFREE(A-Lord)-> C A=Region (the Lord's preferred one)
+;   Return C if the Lord owns land that can be traded.
 LANDFREE
          PUSH BC
          PUSH HL
@@ -1257,7 +1257,7 @@ LANDFR2  POP  HL
          RET
 ;
 ;ADJACENT([B]REGION1,[C]REGION2)-> C
-;   Renvoit Carry si les deux regions sont adjacentes.
+;   Return Carry if the two regions are adjacent.
 ADJACENT
          PUSH HL
          PUSH BC
@@ -1291,13 +1291,13 @@ ADJABIT  BIT  0,(HL)
          OR   A
          RET
 ;-------------------------------------------------------------------------------
-;D_Fonctions de dialogue
+;D_Dialogue functions
 ;-------------------------------------------------------------------------------
 ;
-;PLACARD([HL]TEXT,[A]DUREE)
-;   Affiche le texte HL(cf. TXT.ASM pour les codes de controle) et le laisse
-;   pendant A secondes (cf. PAUSE()).
-;   ***ATTENTION*** ne peut etre entree par JP que si pas de parametres.
+;PLACARD([HL]TEXT,[A]DURATION)
+;   Show the text at HL (see TXT.ASM for the control codes) and leave it
+;   for A seconds (see PAUSE()).
+;   ***WARNING*** can only be entered by JP if there are no parameters.
 PLACARD
          LD   (PLACBUF_DE),DE
          LD   (PLACBUF_A),A
@@ -1317,7 +1317,7 @@ PLACBUF_A equ $ +1
 	jp WAIT_PAUSE
 ;
 ;CHOIREG()
-;   Choix d'une region.
+;   Choose a region.
 CHOIXREG
          PUSH HL
          CALL EFLECHE
@@ -1333,7 +1333,7 @@ CHOIXRE0 CALL MFLECHE
          RET
 ;
 ;GETLEV([A]VALUE)->HL-String
-;   Renvoie le niveau (Faible,Moyen,Bon,Fort) d'une apitude.
+;   Return the level (Weak,Fair,Good,Strong) of a skill.
 GETLEV
          DEC  A
          SRL  A
@@ -1342,8 +1342,8 @@ GETLEV
 GETLEV0  LD   HL,LEVEL
          JP   GETSTR
 ;
-;GETLNAME(A-Personne)-> HL-string
-;   Renvoie le nom d'un personnage
+;GETLNAME(A-Person)-> HL-string
+;   Return a character's name
 GETLNAME
 	ld hl,CHARACTERS_NAMES_IDX-2
 ; 21
@@ -1365,16 +1365,16 @@ GETSTRIDX
 	ret
 ;
 ;GETRNAME(A-Region)-> HL-string
-;   Renvoie le nom d'une region
+;   Return a region's name
 GETRNAME
 	ld hl,LANDS_IDX-2
 	jr GETSTRIDX
 ;-------------------------------------------------------------------------------
-;E_Fonctions de deroulement du programme
+;E_Program flow functions
 ;-------------------------------------------------------------------------------
 ;
 ;CHOOSE()
-;   Selection du personnage en debut de partie
+;   Choose the character at the start of the game
 CHOOSE
          CALL OFF
          LD   HL,NAMES
@@ -1406,7 +1406,7 @@ CHOOSE2  LD   A,C
          RET
 ;
 ;SETVAR()
-;   Initialisation des donnees du jeu.
+;   Initialise the game data.
 SETVAR
          PUSH IX
          PUSH IY
@@ -1492,7 +1492,7 @@ SETVAR4  LD   A,B
          RET
 ;
 ;AFFMAP()
-;   Affichage complet de la carte.
+;   Draw the whole map.
 ;
 AFFMAP
          PUSH AF
@@ -1508,18 +1508,18 @@ AFFMAP
          POP  DE
          LD   (SAVEBUF),DE
 
-         PUSH BC	; reaffiche les regions
+         PUSH BC	; redraw the regions
          LD   B,NB_REGIONS
 REGEN0   LD   A,B
          CALL AFFREG
          DJNZ REGEN0
          POP  BC
 
-         LD   A,(LORD)	; reaffiche les visages
+         LD   A,(LORD)	; redraw the faces
          CALL AFFFACE
          CALL AFFWIFE
 
-         CALL AFFLORD	; reaffiche toutes les donnees
+         CALL AFFLORD	; redraw all the data
          CALL AFFLAND
          CALL AFFLEA
          CALL AFFJOU

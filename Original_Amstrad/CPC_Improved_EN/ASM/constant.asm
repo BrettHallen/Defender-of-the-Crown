@@ -11,10 +11,10 @@ NB_REGIONS	equ 18		; 19=Sherwood
 NB_EVENT	equ 10
 
 OBJESZ   EQU  5
-         ;0->distance /#FF si inaccessible
-         ;1-2->cout
-         ;3->Type     /#FF si interdit
-         ;4->valeur
+         ;0->distance /#FF if unreachable
+         ;1-2->cost
+         ;3->Type     /#FF if forbidden
+         ;4->value
 OBJETAB_LENGTH  EQU  NB_REGIONS*OBJESZ
 
 FIRST    EQU  #40

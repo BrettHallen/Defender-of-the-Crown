@@ -157,7 +157,7 @@ ESCHOOSE CALL MENUTEX1
          CALL READFILE
          POP  AF
 
-         CALL EXETHROW       ;A-Type de projectile
+         CALL EXETHROW       ;A-Projectile type
          CALL MUSBUF+3
          LD   HL,DAYS
          DEC  (HL)
@@ -176,13 +176,13 @@ AFFSIEGE
          LD   HL,CATSPR
          LD   DE,SPRBUF
          CALL READFILE
-         LD   A,2           ;CATAPULTE
+         LD   A,2           ;CATAPULT
          LD   HL,256*64+57
          CALL AFFSPR
-         LD   A,3           ;SOLDATS
+         LD   A,3           ;SOLDIERS
          LD   HL,256*8+68
          CALL AFFSPR
-         LD   A,4           ;CHEVALIER
+         LD   A,4           ;KNIGHT
          LD   HL,256*128+98
          CALL AFFSPR
          LD   HL,CATANIM
@@ -195,13 +195,13 @@ AFFSIEGE
          CALL LUTINIT
          LD   A,7
          LD   HL,256*80+58
-         CALL LUTIN          ;PANIER
+         CALL LUTIN          ;BASKET
          LD   B,1
          LD   HL,256*80+58
          CALL LUTMODV
          LD   A,48
          LD   HL,256*82+123
-         CALL LUTIN          ;MUR
+         CALL LUTIN          ;WALL
          LD   B,42
          LD   HL,256*82+123
          CALL LUTMODV
@@ -269,8 +269,8 @@ EXETHROW
          LD   (PROJECT),A
          LD   B,A
          ADD  A,4
-         LD   C,A            ;C=Load2 correspondant au projectile
-         INC  B              ;B=Load1 correspondant au projectile
+         LD   C,A            ;C=Load2 for the projectile
+         INC  B              ;B=Load1 for the projectile
          LD   C,B
          LD   A,1
          LD   HL,256*80+58

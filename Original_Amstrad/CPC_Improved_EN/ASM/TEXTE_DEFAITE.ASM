@@ -5,19 +5,19 @@ FIRE     DEFB DEFAITE_SIDE,"FIRE    .SPR"   ; 1FIRE
 ;
 DEFTXT0
          DEFB 1,8,38
-         DEFB "-LE DERNIER COMBAT-",#F9,#F9
-         DEFB "Vos hommes ont eu beau combattre l'ennemi de tout leur courage, "
-         DEFB "la chance s'est refus[e ^ vous sourire. Apr]s un long et "
-         DEFB "difficile si]ge, vous perdez votre ch&teau. Au moment ou l'"
-         DEFB "ennemi franchit les portes, vous envoyez vos hommes par un "
-         DEFB "passage secret sous les murs de la forteresse, avec la "
-         DEFB "consigne de se r[unir ^ Sherwood. Un instant plus tard, vous "
-         DEFB "les suivez sur le chemin de la libert[...",#FF
+         DEFB "-THE LAST BATTLE-",#F9,#F9
+         DEFB "Your men fought the enemy with all their courage, "
+         DEFB "but luck refused to smile on you. After a long and "
+         DEFB "difficult siege, you lose your castle. As the "
+         DEFB "enemy breaks through the gates, you send your men through a "
+         DEFB "secret passage beneath the walls of the fortress, with "
+         DEFB "orders to regroup in Sherwood. A moment later, you "
+         DEFB "follow them on the road to freedom...",#FF
 DEFTXT1
          DEFB 3,12,34
-         DEFB "Vous unissant ^ Robin et aux hommes de Sherwood, vous "
-         DEFB "allez poursuivre la lutte contre l'oppression normande. "
-         DEFB "Vous jetez un dernier regard sur votre ch&teau enflamm[ "
-         DEFB "et faites le serment de continuer le combat jusqu'^ ce "
-         DEFB "qu'un Saxon soit ^ la t\te du pays.",#FF
+         DEFB "Joining Robin and the men of Sherwood, you "
+         DEFB "will carry on the struggle against Norman oppression. "
+         DEFB "You take a last look at your burning castle "
+         DEFB "and swear to keep fighting until "
+         DEFB "a Saxon rules the land.",#FF
 ;

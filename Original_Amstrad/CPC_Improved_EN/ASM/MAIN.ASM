@@ -1,6 +1,6 @@
 ;
 ;MAIN.ASM
-;   Header de DEFENDER OF THE CROWN
+;   Header of DEFENDER OF THE CROWN
 ;   (c)1988 B.RIVE
 ;
 
@@ -10,7 +10,7 @@
 
          ORG  START
 ;
-;Flags d'assemblage conditionnel
+;Conditional assembly flags
 ;
 _DEBUG   EQU  0
 _PRINT   EQU  0
@@ -64,12 +64,12 @@ _PRINT   EQU  0
 ;
     ENDIF
 ;
-;Point d'entree
+;Entry point
 ;
          JP   MAIN
 ;
 ;*******************************************************************************
-; Declaration des liens
+; Link declarations
 ;*******************************************************************************
 MAIN_JUMP	equ 1
 
@@ -87,7 +87,7 @@ OBJETAB	defs OBJETAB_LENGTH,0
 ;
 ;
 ;*******************************************************************************
-; Declaration des parametres constants
+; Constant parameter declarations
 ;*******************************************************************************
 ;
 PISTSIZE EQU  6000
@@ -96,15 +96,15 @@ NBLUT    EQU  32
 EVT_PROB EQU  6
 ;
 ;*******************************************************************************
-; Declaration des pointeurs de memoire
+; Memory pointer declarations
 ;*******************************************************************************
 SAVEBUF  DEFS 2
 ANIBUF   DEFS 2
 ;*******************************************************************************
-; Donnees constantes
+; Constant data
 ;*******************************************************************************
 ;
-;Noms des Fichiers
+;File names
 ;
 INTRO    DEFB "0INTRO   .BIN"   ; 1INTRO
 VICTOIRE DEFB "0VICTOIRE.BIN"   ;1VICTOIRE
@@ -151,7 +151,7 @@ ADJATAB     ;        11  1111111
 
 	read "TEXTE_MAIN.ASM"
 ;
-;Donnees initiales des lords
+;Initial data of the lords
 ;Leadership,Swordplay,Jousting,Hate for you
 LORDSDEF
          DEFB 0,7,6,8,0      ;WILFRED
@@ -164,7 +164,7 @@ LORDSDEF
          DEFB 0,10,8,5,5     ;EDMUND
          DEFB 0,8,9,8,5      ;ROGER
 ;
-;Donnees des chateaux
+;Castle data
 ;   Ink,Land
 CHATO
          DEFB 4,1
@@ -209,7 +209,7 @@ PREFER18
 ;
 ;
 ;*******************************************************************************
-; Declaration des variables globales
+; Global variable declarations
 ;*******************************************************************************
 ;
 LORD     DEFS 1
@@ -217,8 +217,8 @@ REGION1  DEFS 1
 REGION2  DEFS 1
 LORD1    DEFS 1
 LORD2    DEFS 1
-CASTRESI DEFS 1         ;Ces deux sont liees
-ROB_HELP DEFS 1         ; par BATTLE
+CASTRESI DEFS 1         ;These two are linked
+ROB_HELP DEFS 1         ; by BATTLE
 DECOMPTE DEFS 1
 SENS     DEFS 1
 COUR_MOI DEFS 1
@@ -228,7 +228,7 @@ OUTJOUT  DEFS 1
 ;
 ;
 ;
-;Donnees relatives a l'etat courant de la partie
+;Data on the current state of the game
 ;
 LORDS_LENGTH    equ 16
 LORDS
@@ -239,31 +239,31 @@ LORDS
          DEFS 1         ;Joust
          DEFS 1         ;Hate for you
          DEFS 1         ;Wife-Help-Tired / Alive
-         DEFS 1         ;Chateau
+         DEFS 1         ;Castle
          DEFS 1         ;Region
-         DEFS 2         ;Soldats
-         DEFS 2         ;Chevaliers
-         DEFS 2         ;Catapultes
-         DEFS 2         ;Tresor
+         DEFS 2         ;Soldiers
+         DEFS 2         ;Knights
+         DEFS 2         ;Catapults
+         DEFS 2         ;Treasury
 ;
-         DEFS 8*LORDS_LENGTH      ;Les 8 autres lords
+         DEFS 8*LORDS_LENGTH      ;The other 8 lords
 ;
 REGIONS_LENGTH  equ 16
 REGIONS
 ;CUMBRIA
          DEFB 1         ;Construction
-         DEFW 0         ;Soldats
-         DEFW 0         ;Chevaliers
-         DEFW 0         ;Catapultes
-         DEFB 0         ;Proprio
+         DEFW 0         ;Soldiers
+         DEFW 0         ;Knights
+         DEFW 0         ;Catapults
+         DEFB 0         ;Owner
          DEFB 3         ;Taxes
-         DEFB 5         ;Vasseaux
-         DEFB 190       ;Ligne
-         DEFB 78        ;Colonne
-         DEFB 184       ;Y chateau
-         DEFB 90        ;X chateau
-         DEFB 177       ;Y lord
-         DEFB 96        ;X lord
+         DEFB 5         ;Vassals
+         DEFB 190       ;Row
+         DEFB 78        ;Column
+         DEFB 184       ;Castle Y
+         DEFB 90        ;Castle X
+         DEFB 177       ;Lord Y
+         DEFB 96        ;Lord X
 
 ;YORKSHIRE
          DEFB 0,0,0,0,0,0,0,0,2,6,189,98,182,106,170,108
@@ -304,7 +304,7 @@ REGIONS
 ;
 ;
 ;
-;Declaration des dependances
+;Dependency declarations
 ;
     read "ATTAK.ASM"
     read "SQUELET.ASM"

@@ -7,41 +7,42 @@ NAMES    DEFB INTRO_SIDE,"NAMES   .DEF"
 TITLE_FILE    DEFB INTRO_SIDE,"TITLE   .DEF"
 ;
 WELCOME  DEFB 1,10,38
-         DEFB #F9,"Bienvenue Sir ",#FD,"!",#F9,#FF
+         DEFB #F9,"Welcome Sir ",#FD,"!",#F9,#FF
 INTRO0   DEFB 7,5,26
          DEFB "Master Designer Software",#F9,#F9
-         DEFB "En association avec",#F9
+         DEFB "In association with",#F9
          DEFB "Jack M.Zufelt",#F9
-         DEFB "Et",#F9
-         DEFB "American Equity Ressources",#F9,#F9
-         DEFB "Pr[sente",#F9,#F9
-         DEFB "Une production Cinemaware"
+         DEFB "And",#F9
+         DEFB "American Equity Resources",#F9,#F9
+         DEFB "Present",#F9,#F9
+         DEFB "A Cinemaware production"
          DEFB #FF
 INTRO1   DEFB 6,9,28
-         DEFB "Version AMSTRAD :",#F9,#F9
-         DEFB "Production : UBI SOFT",#F9
-         DEFB "Graphismes : Laurent BOUCHER",#F9
-         DEFB "Programmes : Brice RIVE",#F9
-         DEFB "Sons : Gregory CLEMENT",#F9
-	 db "Optimisation : Megachur"
+         DEFB "AMSTRAD version:",#F9,#F9
+         DEFB "Production: UBI SOFT",#F9
+         DEFB "Graphics: Laurent BOUCHER",#F9
+         DEFB "Programming: Brice RIVE",#F9
+         DEFB "Sound: Gregory CLEMENT",#F9
+	 db "Optimisation: Megachur",#F9
+	 db "English translation: Claude"
          DEFB #FF
 INTRO2   DEFB 6,9,26
-         DEFB "Directeur  :   Kellyn Beek",#F9,#F9
-         DEFB "Directeur artistique :",#F9
+         DEFB "Director: Kellyn Beeck",#F9,#F9
+         DEFB "Art director:",#F9
          DEFB "James Sachs",#F9,#F9
-         DEFB "Computography :",#F9
-         DEFB "Randy Platt et  Bill Darah"
+         DEFB "Computography:",#F9
+         DEFB "Randy Platt and Bill Darah"
          DEFB #FF
 INTRO3   DEFB 7,7,24
-         DEFB "Producteurs [x[cutifs :",#F9
-         DEFB "Robert et Phyllis Jacob",#F9,#F9
-         DEFB "Producteur : John Cutter",#F9,#F9
-         DEFB "Musique : Jim Cuomo",#F9,#F9
-         DEFB "Orchestration :",#F9
+         DEFB "Executive producers:",#F9
+         DEFB "Robert and Phyllis Jacob",#F9,#F9
+         DEFB "Producer: John Cutter",#F9,#F9
+         DEFB "Music: Jim Cuomo",#F9,#F9
+         DEFB "Orchestration:",#F9
          DEFB "Musicon Design Ltd"
          DEFB #FF
 INTRO4   DEFB 7,4,24
-         DEFB "Artistes:",#F9,#F9
+         DEFB "Artists:",#F9,#F9
          DEFB "Jeff Hilbers",#F9
          DEFB "Steeve Quinn",#F9
          DEFB "Richard Labarre",#F9
@@ -54,75 +55,69 @@ INTRO4   DEFB 7,4,24
          DEFB "Master Designer Software"
          DEFB #FF
 INTRO5   DEFB 9,8,23
-         DEFB "-LES SAXONS-",#F9,#F9
-         DEFB "Wilfred of Hivanoe",#F9
+         DEFB "-THE SAXONS-",#F9,#F9
+         DEFB "Wilfred of Ivanhoe",#F9
          DEFB "Geoffrey Longsword",#F9
          DEFB "Cedric of Rotherwood",#F9
          DEFB "Wolfric the Wild",#F9
          DEFB "Robin of Locksley"
          DEFB #FF
 INTRO6   DEFB 9,8,23
-         DEFB "-LES NORMANDS-",#F9,#F9
+         DEFB "-THE NORMANS-",#F9,#F9
          DEFB "Brian de Bois-Guilbert",#F9
          DEFB "Phillip Malvoisin",#F9
-         DEFB "Reginald Font-de-Boeuf",#F9
+         DEFB "Reginald Front-de-Boeuf",#F9
          DEFB "Edmund the Grim",#F9
          DEFB "Roger Falconbridge"
          DEFB #FF
 INTRO7   DEFB 9,8,23
-         DEFB "-LES DAMES-",#F9,#F9
+         DEFB "-THE LADIES-",#F9,#F9
          DEFB "Rebecca of York",#F9
-         DEFB "Katherine of Nothingham",#F9
+         DEFB "Katherine of Nottingham",#F9
          DEFB "Anne of Lancashire",#F9
          DEFB "Rosalind of Bedford"
          DEFB #FF
 INTRO8   DEFB 1,5,38
          DEFB #F9
-         DEFB "En l'an de gr&ce 1149, quand le Roi"
-         DEFB " revint de la terre sainte, il fit"
-         DEFB " chevaliers les six grand guerriers"
-         DEFB " qui le port]rent ^ la victoire sur"
-         DEFB " les infid]les. Les sujets du Roi"
-         DEFB " s'attroup]rent dans le Palais pour"
-         DEFB " le voir offrir puissance, richesse"
-         DEFB " et de vastes territoires ^ chacun"
-         DEFB " des h[ros. Quand le Roi quitta le"
-         DEFB " Palais, cinq d'entre eux gagn]rent"
-         DEFB " leurs nouvelles terres. Le sixi]me"
-         DEFB " chevalier, un Saxon, dirigea sa"
-         DEFB " monture vers la for\t de Sherwood."
+         DEFB "In the year of grace 1149, when the King"
+         DEFB " returned from the Holy Land, he knighted"
+         DEFB " the six great warriors who had carried"
+         DEFB " him to victory over the infidels. The"
+         DEFB " King's subjects thronged into the Palace"
+         DEFB " to watch him grant power, wealth and"
+         DEFB " vast lands to each of the heroes. When"
+         DEFB " the King left the Palace, five of them"
+         DEFB " set off for their new lands. The sixth"
+         DEFB " knight, a Saxon, turned his horse"
+         DEFB " towards Sherwood Forest."
          DEFB #F9,#FF
 INTRO9   DEFB 1,4,38
-         DEFB "-LA FORET DE SHERWOOD-",#F9,#F9
-         DEFB "C'est ici que vous rendez visite ^"
-         DEFB " votre vieil ami Robin of Locksley."
-         DEFB " De nombreuses ann[es se sont"
-         DEFB " [coul[es depuis vos derniers"
-         DEFB " combats aux cot[s de Robin et ses"
-         DEFB " hommes mais une nouvelle d[sastreuse"
-         DEFB " abr]ge les retrouvailles.Durant"
-         DEFB " votre voyage,un assassin a pris la"
-         DEFB " vie du roi,laissant le tr`ne sans"
-         DEFB " h[ritier et le royaume dans le"
-         DEFB " chaos. Pire,la couronne elle-m\me"
-         DEFB " a disparu."
+         DEFB "-SHERWOOD FOREST-",#F9,#F9
+         DEFB "It is here that you visit your old"
+         DEFB " friend Robin of Locksley. Many years"
+         DEFB " have passed since you last fought at"
+         DEFB " the side of Robin and his men, but"
+         DEFB " disastrous news cuts the reunion short."
+         DEFB " During your journey, an assassin took"
+         DEFB " the King's life, leaving the throne"
+         DEFB " without an heir and the kingdom in"
+         DEFB " chaos. Worse, the crown itself has"
+         DEFB " vanished."
          DEFB #F9,#FF
 INTRO10  DEFB 1,5,38
          DEFB #F9
-         DEFB "Les Normands rassemblent leurs arm[es"
-         DEFB " et les Saxons s'appr\tent ^ les"
-         DEFB " combattre.Chaque camp accuse l'autre"
-         DEFB " de la mort du roi et du vol de la"
-         DEFB " couronne. Robin se confie ^ vous: "
+         DEFB "The Normans are gathering their armies"
+         DEFB " and the Saxons are preparing to fight"
+         DEFB " them. Each side accuses the other of"
+         DEFB " the King's death and the theft of the"
+         DEFB " crown. Robin confides in you: "
          DEFB 34
-         DEFB "Ces conqu]tes sont l'affaire d'un"
-         DEFB " homme jeune...un homme comme toi."
-         DEFB " Tu es le seul qui puisse sauver"
-         DEFB " l'Angleterre."
+         DEFB "These conquests are a job for a young"
+         DEFB " man... a man like you. You are the only"
+         DEFB " one who can save England."
          DEFB 34
-         DEFB " Il vous conseille de lever rapidement"
-         DEFB " une arm[e en vous promettant de vous"
-         DEFB " aider trois fois pour parvenir ^ la"
-         DEFB " reconstruction du royaume."
+         DEFB " He advises you to raise an army"
+         DEFB " quickly, and promises to help you three"
+         DEFB " times to rebuild the kingdom."
          DEFB #F9,#FF
 ;

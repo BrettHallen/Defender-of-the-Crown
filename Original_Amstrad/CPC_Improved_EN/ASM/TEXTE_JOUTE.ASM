@@ -1,50 +1,50 @@
 ;
-;TEXTES
+;TEXTS
 ;
 TOURNOIS
          DEFB 1,9,38
-         DEFB "- LE TOURNOIS -",#F9,#F9
-         DEFB "Sir ",#FD," convie"
-         DEFB " les chevaliers Ashby o_ s'organise"
-         DEFB " la joute. C'est un jour de f\te mais"
-         DEFB " les haines de la guerre restent ^"
-         DEFB " l'esprit de chacun."
+         DEFB "- THE TOURNAMENT -",#F9,#F9
+         DEFB "Sir ",#FD," invites"
+         DEFB " the knights to Ashby, where the joust"
+         DEFB " is being held. It is a day of"
+         DEFB " celebration, but the hatreds of war"
+         DEFB " remain in everyone's mind."
          DEFB #FF
 ;
 FORFAME
          DEFB 1,10,38
-         DEFB "Vous allez combattre pour la gloire contre Sir ",#FD,#FF
+         DEFB "You will fight for glory against Sir ",#FD,#FF
 ;
 STAKES
          DEFB 9,10,20
-         DEFB "Choisissez la mise",#F9
-         DEFB #FE," Prestige ",#FE,#F9
-         DEFB #FE,"Territoire",#FE,#FF
+         DEFB "Choose the stakes",#F9
+         DEFB #FE,"   Fame   ",#FE,#F9
+         DEFB #FE,"   Land   ",#FE,#FF
 ;
 NOTHIS
          DEFB 1,10,38
-         DEFB "Cette r[gion n'appartient pas votre adversaire.",#FF
+         DEFB "This region does not belong to your opponent.",#FF
 ;
 NOTEMPTY
          DEFB 1,10,38
-         DEFB "Vous ne pouvez combattre pour une r[gion qui contient"
-         DEFB " un ch&teau.",#FF
+         DEFB "You cannot fight for a region that contains"
+         DEFB " a castle.",#FF
 ;
 FORREG
          DEFB 5,10,28
-         DEFB "Sir ",#FD," a choisi la r[gion de ",#FD," comme mise.",#FF
+         DEFB "Sir ",#FD," has staked the region of ",#FD,".",#FF
 ;
 FORLEAD
          DEFB 1,10,38
-         DEFB "Vous mettez en jeu votre prestige contre Sir ",#FD,".",#FF
+         DEFB "You are staking your fame against Sir ",#FD,".",#FF
 ;
 JOUTVICT
          DEFB 1,5,38
-         DEFB "-LE CHAMPION-",#F9
-         DEFB "La joute s'ach]ve, et vous \tes proclam[ champion"
-         DEFB " du tournoi. Votre adresse reste invaincue, et votre"
-         DEFB " force est sans [gal. L'annonce de votre victoire se"
-         DEFB " r[pend travers tout le royaume...",#FF
+         DEFB "-THE CHAMPION-",#F9
+         DEFB "The joust is over, and you are proclaimed champion"
+         DEFB " of the tournament. Your skill remains unbeaten, and your"
+         DEFB " strength unequalled. News of your victory spreads"
+         DEFB " throughout the kingdom...",#FF
 ;
 JOUTSEL
          DEFB 1,1,24
@@ -57,44 +57,44 @@ JOUTSEL
          DEFB #FD,#FD,#FD
          DEFB #FD,#FD,#FD
          DEFB #FD,#FD,#FD
-         DEFB #FE,"Lire Carte",#FE,#FF
+         DEFB #FE,"Read Map",#FE,#FF
 ;
 TXTKILL
          DEFB 3,5,34
-         DEFB "-LA DISGRACE-",#F9
-         DEFB "Un coup bas abbat la monture de votre adversaire."
-         DEFB " C'est un jour noir pour tous ceux qui portent votre "
-         DEFB "nom. Vous avez transgress[ les lois de la chevalerie et "
-         DEFB "\tes banni du tournoi. Depouill[ de vos territoires, "
-         DEFB "vous vous en retournez vers un ch&teau d[sormais vide.",#FF
+         DEFB "-DISGRACE-",#F9
+         DEFB "A foul blow brings down your opponent's horse."
+         DEFB " It is a black day for all who bear your "
+         DEFB "name. You have broken the laws of chivalry and "
+         DEFB "are banished from the tournament. Stripped of your lands, "
+         DEFB "you return to a castle that now stands empty.",#FF
 ;
 TXTLOST
          DEFB 3,5,34
-         DEFB "-LA DEFAITE-",#F9
-         DEFB "Votre coup de lance a manqu[ le centre du bouclier de "
-         DEFB "votre adversaire, lui donnant l'occasion de vous d[sarconner."
-         DEFB " Ainsi s'ach]ve votre journ[e aux lices d'Ashby. Vous n'\tes pas"
-         DEFB " le champion, mais vos exploits resteront l'esprit de chacun. "
-         DEFB "Sur le chemin du retour, vous vous jurez de revenir et de "
-         DEFB "conqu[rir la gloire Ashby.",#FF
+         DEFB "-DEFEAT-",#F9
+         DEFB "Your lance missed the centre of your opponent's "
+         DEFB "shield, giving him the chance to unseat you."
+         DEFB " So ends your day in the lists at Ashby. You are not"
+         DEFB " the champion, but your exploits will live in everyone's mind. "
+         DEFB "On the way home, you swear to return and "
+         DEFB "win glory at Ashby.",#FF
 ;
 TXTWON
          DEFB 3,5,34
-         DEFB "-LA VICTOIRE-",#F9
-         DEFB "D'un coup puissant, vous d[sarconnez votre adversaire "
-         DEFB "et lui faites mordre la poussi]re sous les acclamations "
-         DEFB "de la foule.",#FF
+         DEFB "-VICTORY-",#F9
+         DEFB "With a mighty blow, you unseat your opponent "
+         DEFB "and make him bite the dust to the cheers "
+         DEFB "of the crowd.",#FF
 ;
 TXTNUL
          DEFB 3,5,34
-         DEFB "-EGALITE-",#F9
-         DEFB "Se ruant l'un contre l'autre, les deux chevaliers manquent "
-         DEFB "la marque et restent en selle. Ils contournent la lice et "
-         DEFB "prennent position pour une autre tentative. Pr[parez vous "
-         DEFB "pour une autre joute.",#FF
+         DEFB "-A DRAW-",#F9
+         DEFB "Charging at each other, both knights miss "
+         DEFB "their mark and stay in the saddle. They ride round the lists and "
+         DEFB "take up position for another attempt. Prepare yourself "
+         DEFB "for another joust.",#FF
 
 ;
 TXTVICT
          DEFB 5,8,30
-         DEFB "La foule clame votre victoire la joute sur sir ",#FD," .",#FF
+         DEFB "The crowd acclaims your victory in the joust over Sir ",#FD,".",#FF
 ;

@@ -11,8 +11,8 @@
          JP   EVENT
          JP   BATTLE
 ;
-;CONQUETE D'UN LORD (B-Lord,C-Region)->C si joueur tue
-;           (A-Type,HL-Soldats necessaires)         FF Si passer au LORDRAID
+;A LORD'S CONQUEST (B-Lord,C-Region)->C if player killed
+;           (A-Type,HL-Soldiers needed)         FF If going on to LORDRAID
 EXECONQU
          LD   (COUT),HL
          LD   (TYPE),A
@@ -299,8 +299,8 @@ DEFKNIG  DEFS 2
 DEFKRET  DEFS 1
 NUMCOORD DEFS 2
 ;
-;BATTLE(IY->Lord,IX->Region,HL->Castresi)->Carry si victoire
-;        HL+1->ROB_HELP,KAMIKA set           Z-DEFAITE  NZ-RETRAITE
+;BATTLE(IY->Lord,IX->Region,HL->Castresi)->Carry if victory
+;        HL+1->ROB_HELP,KAMIKA set           Z-DEFEAT  NZ-RETREAT
 BATTLE
          XOR  A
          LD   (MENUON),A
@@ -898,7 +898,7 @@ AFFBAT2  PUSH HL
          CALL MENUTEX0
          RET
 
-AFFCHEV            ;DE-Chevaliers lord, HL-Chevaliers ennemi
+AFFCHEV            ;DE-Lord's knights, HL-Enemy knights
          PUSH HL
          LD   BC,39*256+5
          LD   A,3
@@ -918,7 +918,7 @@ AFFCHEV            ;DE-Chevaliers lord, HL-Chevaliers ennemi
 AFFCHEV0 LD   (ATTKNIG),HL
          LD   (DEFKNIG),DE
          RET
-AFFSOLD            ;DE-Soldats lord, HL-Soldats ennemi
+AFFSOLD            ;DE-Lord's soldiers, HL-Enemy soldiers
          PUSH HL
          LD   BC,79*256+10
          LD   A,1
@@ -1002,7 +1002,7 @@ ENNEMIA
 KAMIKA   LD   A,0
          OR   A
          JR   NZ,NOWILD
-         LD   A,(IY+0)       ;Si Joueur, pas de retraite
+         LD   A,(IY+0)       ;If player, no retreat
          CP   3
          JR   Z,NOWILD
          LD   A,6
@@ -1221,14 +1221,14 @@ YESMENU
          LD   A,(HL)
          RET
 NOOP     DEFB #FF
-STAND    DEFB #F9,#FE,"Corps corps",#FE,#FF
+STAND    DEFB #F9,#FE,"Hand to hand ",#FE,#FF
 KNIGHT   DEFB #F9,#FE,"Charge       ",#FE,#FF
-CATAPULT DEFB #F9,#FE,"Catapultes   ",#FE,#FF
-DEFENSIV DEFB #F9,#FE,"D[fensive    ",#FE,#FF
-WILD     DEFB #F9,#FE,"Retraite     ",#FE,#FF
+CATAPULT DEFB #F9,#FE,"Catapults    ",#FE,#FF
+DEFENSIV DEFB #F9,#FE,"Defensive    ",#FE,#FF
+WILD     DEFB #F9,#FE,"Retreat      ",#FE,#FF
 AVAL     DEFB 1,2,3,4,5,0
 ;
-;EVENT(B-Indice Lord courant)
+;EVENT(B-Index of the current Lord)
 ;
 EVENT
          PUSH AF
@@ -1250,7 +1250,7 @@ EVENT
          POP  AF
          RET
 ;
-;EVENEMENTS(B-Lord,C-Type->1=player,2=saxon,3=normand)
+;EVENEMENTS(B-Lord,C-Type->1=player,2=saxon,3=norman)
 ;
 EVT_LIST
          DEFW HALFINC
@@ -1328,7 +1328,7 @@ CATALORD LD   HL,CATATXT-2
          CALL PLACARD
          RET
 ;
-;REVOLTE
+;REVOLT
 ;
 REVOLTE
          PUSH BC
@@ -1512,7 +1512,7 @@ NOINCOM
          PUSH HL
          PUSH IX
          CALL GETREG
-         LD   A,(IX+08)	;   Renvoie le revenu apporte par la region.
+         LD   A,(IX+08)	;   Return the income the region brings in.
          POP  IX
          LD   L,A
          LD   H,0
@@ -1589,9 +1589,9 @@ YESPLOT
          POP  AF
          RET
 ;
-;ENNEMI
-; <-A-Type du lord dont on cherche un ennemi(3,1->saxon 2->normand)
-; ->A-Numero du lord ennemi
+;ENEMY
+; <-A-Type of the lord we want an enemy for (3,1->saxon 2->norman)
+; ->A-Number of the enemy lord
 ENNEMI
          PUSH BC
          CP   2
@@ -1623,9 +1623,9 @@ ENNEMOK  LD   A,B
          POP  BC
          RET
 ;
-;TERRAIN
-; <-A-Lord dont on cherche une region libre
-; ->A-Numero de la region libre (0 si aucune)
+;LAND
+; <-A-Lord we want a free region for
+; ->A-Number of the free region (0 if none)
 ;
 TERRAIN
          PUSH BC

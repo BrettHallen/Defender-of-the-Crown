@@ -4,26 +4,26 @@ END_FILE	DEFB VICTOIRE_SIDE,"END     .SPR"
 
 VICTXT1
          DEFB 1,5,38
-         DEFB "-LA VICTOIRE FINALE-",#F9,#F9
-         DEFB "Vous avez vaincu le dernier des ennemis de l'Angleterre. Il "
-         DEFB "est maintenant temps de couronner un nouveau roi. Un roi saxon. "
-         DEFB "Robin et les hommes de Sherwood vous portent en triomphe jusqu'"
-         DEFB "au Palais...",#FF
+         DEFB "-FINAL VICTORY-",#F9,#F9
+         DEFB "You have defeated the last of England's enemies. Now "
+         DEFB "it is time to crown a new king. A Saxon king. "
+         DEFB "Robin and the men of Sherwood carry you in triumph "
+         DEFB "to the Palace...",#FF
 VICTXT2
          DEFB 2,7,36
-         DEFB "En entrant dans la salle du tr`ne, vous revivez une sc]ne "
-         DEFB "vieille de nombreux mois et vous souvenez d'un ami qui avait "
-         DEFB "gouvern[ le pays avec justice et compassion...",#FF
+         DEFB "As you enter the throne room, you relive a scene "
+         DEFB "from many months ago and remember a friend who had "
+         DEFB "ruled the land with justice and compassion...",#FF
 VICTXT3
          DEFB 1,5,38
-         DEFB "Soudain, un murmure anime la foule. Une phrase qui coure de "
-         DEFB "bouche en bouche ^ travers toute la salle...",34,"On a retrouv["
-         DEFB " la couronne!",34," Robin appara@t comme par magie portant ^ "
-         DEFB "bout de bras le symbole de la puissance du roi d'Angleterre, "
-         DEFB "la couronne qu'il avait ",34,"vol[e",34," ^ la mort du roi."
-         DEFB " Ses hommes l'avaient gard[e ^ l'abris de Sherwood afin de "
-         DEFB "l'[loigner des mains normandes. Avec un large sourire, le "
-         DEFB "noble brigand pr[sente la couronne ^ l'archev\que, qui entame "
-         DEFB "la c[r[monie vous faisant Roi d'Angleterre."
+         DEFB "Suddenly, a murmur runs through the crowd. A phrase passes "
+         DEFB "from mouth to mouth across the hall... ",34,"The crown"
+         DEFB " has been found!",34," Robin appears as if by magic, holding "
+         DEFB "aloft the symbol of the power of the King of England, "
+         DEFB "the crown he had ",34,"stolen",34," when the King died."
+         DEFB " His men had kept it safe in Sherwood, "
+         DEFB "out of Norman hands. With a broad smile, the "
+         DEFB "noble outlaw presents the crown to the Archbishop, who begins "
+         DEFB "the ceremony that makes you King of England."
          DEFB #FF
 ;

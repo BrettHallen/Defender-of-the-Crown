@@ -50,6 +50,6 @@ COMPILDISK2	equ 1
 ;; TITLE	-> TITLE_FILE (ASM reserved word)
 ;; END		-> END_FILE (ASM reserved word)
 ;; MACRO Syntax
-;; FREE, DBXON, DBXOFF et ! (MUSINT.ASM)
+;; FREE, DBXON, DBXOFF and ! (MUSINT.ASM)
 
-; GKNIGHT.SPR, GALLERY.DEF -> pris de la version de CACH
+; GKNIGHT.SPR, GALLERY.DEF -> taken from the CACH version

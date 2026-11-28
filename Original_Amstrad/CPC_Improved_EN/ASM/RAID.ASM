@@ -12,13 +12,13 @@
 ;
 ;Variables
 ;
-LORD1    DEFS 1         ;Lord attaquant
-LORD2    DEFS 1         ;Lord attaque
-REGION   DEFS 1         ;Region attaquee
-STAKE    DEFS 1         ;0=Tresor,1=Lady
-HELP     DEFS 1         ;Aide de robin
+LORD1    DEFS 1         ;Attacking lord
+LORD2    DEFS 1         ;Lord attacked
+REGION   DEFS 1         ;Region attacked
+STAKE    DEFS 1         ;0=Treasure,1=Lady
+HELP     DEFS 1         ;Robin's help
 ;
-;RAID(C-Region,A-0=tresor.1,2=Lady/#10,#20,#30,#40=Tuteur)
+;RAID(C-Region,A-0=treasure.1,2=Lady/#10,#20,#30,#40=Guardian)
 ;      HL->ROB_HELP
 RAID
          LD   (STAKE),A
@@ -484,7 +484,7 @@ MYGIRL   LD   A,(LORD1)
          OR   A
          RET
 ;
-;FIGHT(A-x max)->A-1=PERDU,0=GAGNE,2=ABANDON
+;FIGHT(A-x max)->A-1=LOST,0=WON,2=GAVE UP
 ;
 LORDX    DEFS 1
 GUARDX   DEFS 1
@@ -1164,7 +1164,7 @@ ADD2     DEFS 2
 SPRITE2  DEFS 2
 ;
 ;
-;LVUMETRE(A-Intensite)
+;LVUMETRE(A-Strength)
 ;
 LVUMETRE
          PUSH BC
@@ -1174,7 +1174,7 @@ LVUMETRE
          LD   HL,16*256+3         ;LEFT VU
          JR   VUMETRE
 ;
-;RVUMETRE(A-Intensite)
+;RVUMETRE(A-Strength)
 ;
 RVUMETRE
          PUSH BC

@@ -3,22 +3,22 @@ BATSPR   DEFB EVENT_SIDE,"BATSPR  .SPR"
 PLOTTERS DEFB EVENT_SIDE,"PLOTTERS.DEF"
 
 ROBGIVE  DEFB 5,8,28
-         DEFB "Robin a envoy[ ",#FC," hommes pour combattre vos c`tes.",#FF
+         DEFB "Robin has sent ",#FC," men to fight at your side.",#FF
 
 EFFECTIF
          DEFB 16,1,22
-         DEFB "Hommes restant",#F9
-         DEFB "Votre          Arm[e "
-         DEFB "arm[e         ennemie"
+         DEFB "Men remaining",#F9
+         DEFB "Your           Enemy "
+         DEFB "army           army  "
          DEFB #F9
-         DEFB #FB,"  Soldats   ",#FB,#F9
-         DEFB #FB," Chevaliers ",#FB,#F9
-         DEFB #FB," Catapultes ",#FB,#FF
+         DEFB #FB,"  Soldiers  ",#FB,#F9
+         DEFB #FB,"  Knights   ",#FB,#F9
+         DEFB #FB," Catapults  ",#FB,#FF
 
 OPTIONS
          DEFB 1,1,13
-         DEFB "Tactique ?",#F9
-         DEFB #FE,"Contourner   ",#FE
+         DEFB "Tactics?",#F9
+         DEFB #FE,"Outflank     ",#FE
          DEFB #FD
          DEFB #FD
          DEFB #FD
@@ -32,19 +32,19 @@ HALFTXT
          DEFW HALFTXT0
 HALFTXT0
          DEFB 4,10,30
-         DEFB "Juste apr]s la collecte des taxes, votre sheriff est "
-         DEFB "tomb[ dans une embuscade normande... Vous perdez la moiti[ "
-         DEFB "de vos revenus, ",#FC," pi]ces d'or, ce mois-ci.",#FF
+         DEFB "Just after the taxes were collected, your sheriff was "
+         DEFB "ambushed by Normans... You lose half "
+         DEFB "your income, ",#FC," gold pieces, this month.",#FF
 HALFTXT1
          DEFB 4,10,30
-         DEFB "Des hors-la-loi normands ont attaqu[ un collecteur de taxes "
-         DEFB "saxon. Sir ",#FD," perd la moiti[ de ses revenus, ",#FC
-         DEFB " pi]ces d'or, ce mois-ci.",#FF
+         DEFB "Norman outlaws have attacked a Saxon tax collector. "
+         DEFB "Sir ",#FD," loses half his income, ",#FC
+         DEFB " gold pieces, this month.",#FF
 HALFTXT2
          DEFB 4,10,30
-         DEFB "Les hommes de Robin ont attaqu[ les Normands. Sir ",#FD
-         DEFB " perd la moiti[ de ses revenus, ",#FC
-         DEFB " pi]ces d'or, ce mois-ci.",#FF
+         DEFB "Robin's men have attacked the Normans. Sir ",#FD
+         DEFB " loses half his income, ",#FC
+         DEFB " gold pieces, this month.",#FF
 
 CATATXT
          DEFW CATAP1
@@ -52,16 +52,16 @@ CATATXT
          DEFW CATAP0
 CATAP0
          DEFB 4,10,30
-         DEFB "Des espions normands ont sabot[ vos catapultes. Les fabuleuses "
-         DEFB "machines de si]ge sont reduites en fragments de bois.",#FF
+         DEFB "Norman spies have sabotaged your catapults. The fabulous "
+         DEFB "siege engines are reduced to splinters.",#FF
 CATAP1
          DEFB 4,10,30
-         DEFB "Les espions normands ont sabot[ des catapultes. Sir ",#FD
-         DEFB " perd toutes ses armes de si]ge.",#FF
+         DEFB "Norman spies have sabotaged some catapults. Sir ",#FD
+         DEFB " loses all his siege weapons.",#FF
 CATAP2
          DEFB 4,10,30
-         DEFB "Robin et ses hommes ont attaqu[ Sir ",#FD,". Ils ont vol[ son "
-         DEFB "ravitaillement et detruit ses catapultes.",#FF
+         DEFB "Robin and his men have attacked Sir ",#FD,". They stole his "
+         DEFB "supplies and destroyed his catapults.",#FF
 
 REVOTXT
          DEFW REVOLT1
@@ -69,24 +69,24 @@ REVOTXT
          DEFW REVOLT0
 REVOLT0
          DEFB 4,10,30
-         DEFB "Des traitres ont foment[ une r[volte chez vous. Vous perdez "
-         DEFB #FC," soldats pour r[cup[rer votre ch&teau.",#FF
+         DEFB "Traitors have stirred up a revolt in your home. You lose "
+         DEFB #FC," soldiers retaking your castle.",#FF
 REVOLT1
          DEFB 4,10,30
-         DEFB "Les vassaux se sont r[volt[s contre Sir ",#FD
-         DEFB ". Il perd ",#FC," soldats pour r[cup[rer son ch&teau.",#FF
+         DEFB "The vassals have revolted against Sir ",#FD
+         DEFB ". He loses ",#FC," soldiers retaking his castle.",#FF
 DESETXT0
          DEFB 4,10,30
-         DEFB #FC," soldats ont d[sert[ vos rangs pour rejoindre l'arm[e de "
+         DEFB #FC," soldiers have deserted your ranks to join the army of "
          DEFB "Sir ",#FD,".",#FF
 DESETXT1
          DEFB 4,10,30
-         DEFB #FC," soldats ont d[sert[ les rangs de Sir ",#FD
-         DEFB " pour rejoindre votre arm[e.",#FF
+         DEFB #FC," soldiers have deserted Sir ",#FD
+         DEFB " to join your army.",#FF
 DESETXT2
          DEFB 4,10,30
-         DEFB #FC," soldats ont d[sert[ les rangs de Sir ",#FD
-         DEFB " pour rejoindre l'arm[e de Sir ",#FD,".",#FF
+         DEFB #FC," soldiers have deserted Sir ",#FD
+         DEFB " to join the army of Sir ",#FD,".",#FF
 
 VIKITXT
          DEFW VIKING1
@@ -94,11 +94,11 @@ VIKITXT
          DEFW VIKING0
 VIKING0
          DEFB 4,10,30
-         DEFB "Un raid viking menace vos territoires. Votre arm[e repousse "
-         DEFB "la menace mais vous perdez ",#FC," hommes au combat.",#FF
+         DEFB "A Viking raid threatens your lands. Your army drives off "
+         DEFB "the threat, but you lose ",#FC," men in the fighting.",#FF
 VIKING1
          DEFB 4,10,30
-         DEFB "Sir ",#FD," a perdu ",#FC," hommes lors d'un raid viking.",#FF
+         DEFB "Sir ",#FD," has lost ",#FC," men in a Viking raid.",#FF
 
 DANETXT
          DEFW DANES1
@@ -106,43 +106,43 @@ DANETXT
          DEFW DANES0
 DANES0
          DEFB 4,10,30
-         DEFB "Les Danois envahissent l'Angleterre semant la d[solation "
-         DEFB "travers le territoire de ",#FD,". Votre influence est perdue "
-         DEFB "dans le chaos.",#FF
+         DEFB "The Danes invade England, spreading devastation "
+         DEFB "across the land of ",#FD,". Your influence is lost "
+         DEFB "in the chaos.",#FF
 DANES1
          DEFB 4,10,30
-         DEFB "Les Danois envahissent et prennent le territoire de ",#FD
-         DEFB " Sir ",#FD,".",#FF
+         DEFB "The Danes invade and take the land of ",#FD
+         DEFB " from Sir ",#FD,".",#FF
 CHANTXT0
          DEFB 4,10,30
-         DEFB "Des espions normands ont sem[ les graines de l'agitation. "
-         DEFB "Les vassaux se r[voltent en ",#FD," et Sir ",#FD," s'y "
-         DEFB " rend en nouveau ma@tre.",#FF
+         DEFB "Norman spies have sown the seeds of unrest. "
+         DEFB "The vassals revolt in ",#FD," and Sir ",#FD
+         DEFB " arrives as their new master.",#FF
 CHANTXT1
          DEFB 4,10,30
-         DEFB "Las de sa tyrannie, les vassaux de ",#FD," fomentent une "
-         DEFB "r[volte contre Sir ",#FD," et Sir ",#FD," s'y rend en "
-         DEFB "nouveau ma@tre.",#FF
+         DEFB "Tired of his tyranny, the vassals of ",#FD," rise up "
+         DEFB "against Sir ",#FD,", and Sir ",#FD," arrives as their "
+         DEFB "new master.",#FF
 CHANTXT2
          DEFB 4,10,30
-         DEFB "Las de sa tyrannie, les vassaux de ",#FD," fomentent une "
-         DEFB "r[Volte contre Sir ",#FD," et implorent votre protection.",#FF
+         DEFB "Tired of his tyranny, the vassals of ",#FD," rise up "
+         DEFB "against Sir ",#FD," and beg for your protection.",#FF
 
 NOINTXT  DEFW NOINTXT1
          DEFW NOINTXT2
          DEFW NOINTXT0
 NOINTXT0
          DEFB 4,10,30
-         DEFB "Un complot soul]ve la r[gion de ",#FD,". Les vassaux "
-         DEFB "refusent de s'acquiter de la taxe.",#FF
+         DEFB "A plot stirs up the region of ",#FD,". The vassals "
+         DEFB "refuse to pay their taxes.",#FF
 NOINTXT1
          DEFB 4,10,30
-         DEFB "Dr[ss[s contre Sir ",#FD,", les vassaux de la r[gion de ",#FD
-         DEFB " refusent de payer la taxe ce mois ci.",#FF
+         DEFB "Turned against Sir ",#FD,", the vassals of the region of ",#FD
+         DEFB " refuse to pay their taxes this month.",#FF
 NOINTXT2
          DEFB 4,10,30
-         DEFB "Sir ",#FD," essaye d'augmenter les taxes dans la r[gion de "
-         DEFB #FD,". Les vassaux refusent de payer ce mois-ci.",#FF
+         DEFB "Sir ",#FD," tries to raise the taxes in the region of "
+         DEFB #FD,". The vassals refuse to pay this month.",#FF
 
 KNIGTXT
          DEFW KNIGTXT1
@@ -150,15 +150,15 @@ KNIGTXT
          DEFW KNIGTXT0
 KNIGTXT0
          DEFB 4,10,30
-         DEFB "Trois chevaliers allemands viennent se joindre votre arm[e."
+         DEFB "Three German knights come to join your army."
          DEFB #FF
 KNIGTXT1
          DEFB 4,10,30
-         DEFB "Trois chevaliers allemands viennent se joindre l'arm[e de Sir "
+         DEFB "Three German knights come to join the army of Sir "
          DEFB #FD,".",#FF
 KNIGTXT2
          DEFB 4,10,30
-         DEFB "Trois chevaliers francais rejoignent l'arm[e de Sir ",#FD,".",#FF
+         DEFB "Three French knights join the army of Sir ",#FD,".",#FF
 
 MONETXT
          DEFW MONETXT1
@@ -166,13 +166,13 @@ MONETXT
          DEFW MONETXT0
 MONETXT0
          DEFB 4,10,30
-         DEFB "Robin a devalis[ une caravanne normande. Il envoie vingt "
-         DEFB "pi]ces d'or pour aider votre cause.",#FF
+         DEFB "Robin has robbed a Norman caravan. He sends twenty "
+         DEFB "gold pieces to help your cause.",#FF
 MONETXT1
          DEFB 4,10,30
-         DEFB "De loyaux vassaux de Sir ",#FD," lui envoient une aide de vingt "
-         DEFB "pi]ces d'or.",#FF
+         DEFB "Loyal vassals of Sir ",#FD," send him twenty "
+         DEFB "gold pieces in aid.",#FF
 MONETXT2
          DEFB 4,10,30
-         DEFB "Sir ",#FD," a pill[ une propriet[ saxone. Il en retire "
-         DEFB "vingt pi]ces d'or.",#FF
+         DEFB "Sir ",#FD," has plundered a Saxon estate, taking "
+         DEFB "twenty gold pieces.",#FF

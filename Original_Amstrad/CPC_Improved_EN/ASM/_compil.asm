@@ -28,17 +28,17 @@ COMPILDISK2	equ 1
 ;; TITLE	-> TITLE_FILE (ASM reserved word)
 ;; END		-> END_FILE (ASM reserved word)
 ;; MACRO Syntax
-;; FREE, DBXON, DBXOFF et ! (MUSINT.ASM)
+;; FREE, DBXON, DBXOFF and ! (MUSINT.ASM)
 
-; GKNIGHT.SPR, GALLERY.DEF -> pris de la version de CACH
+; GKNIGHT.SPR, GALLERY.DEF -> taken from the CACH version
 ; DISC.BIN
-;	passage en chargement fichiers (vecteurs systemes)
-;	ajout gestion drive a et b
+;	switched to file loading (system vectors)
+;	added handling of drives a and b
 
 
-; sortie du texte du code
+; moved the text out of the code
 ; MAIN.ASM, ROBIN.ASM, VICTOIRE.ASM, RAID.ASM, DEFAITE.ASM, JOUTE.ASM, INTRO.ASM
 ; SIEGE.ASM
 
-; mauvaise idée !!! call + ret -> jp car utilisation de la pile !
+; bad idea !!! call + ret -> jp because the stack is used!
 
