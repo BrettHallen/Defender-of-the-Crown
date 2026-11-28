@@ -128,6 +128,7 @@ class Next:
         self.poll_quick = False
         self.poll_n, self.poll_count = 0, 0   # poll_n: instead, at the poll_n-th poll without one (REF_POLL_N)
         self.marks = []                  # the times of those Enters
+        self.joy = 0                     # joystick 1: bit 0 right, 1 left, 2 down, 3 up, 4 fire
         self.pokes = []                  # (s, address, word): written to the data segment then
         self.m.set_input_callback(self.port_in)
         self.m.set_output_callback(self.port_out)
@@ -276,6 +277,10 @@ class Next:
             if self.sel == 0x1E:
                 return (int(self.t / T_LINE) % 312) >> 8
             return self.reg.get(self.sel, 0)
+        if port & 0xFF == 0x1F:          # joystick 1 (Mega Drive / Kempston): bits held
+            return self.joy
+        if port & 0xFF == 0x37:          # joystick 2: none
+            return 0
         if port & 0xFF == 0xFE:          # the keyboard: rows by the high byte, 0 = held
             v = 0xFF
             hi = port >> 8

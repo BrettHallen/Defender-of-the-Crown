@@ -24,6 +24,8 @@
 ; the cursor keys as the arrows (two together, one up or down and one left or
 ; right, as the keypad's diagonal: 7 9 1 3), and 1-9 without Caps Shift as
 ; the numeric keypad (7 8 9 / 4 5 6 / 1 2 3), as the game's choices use it.
+; The joysticks (Mega Drive / Kempston, either port) as the cursor keys, any
+; fire button as Enter.
 
 
 ; ------------------------------------------------------------------ the interrupt
@@ -107,6 +109,28 @@ kl_row:
             inc hl
             rlc b
             jp c, kl_row
+            call joy_read
+            ld hl, joy_seen
+            or (hl)
+            ld (hl), a
+            ret
+
+; A = the joysticks (Mega Drive / Kempston, ports 1Fh and 37h): bit 0 right, 1
+; left, 2 down, 3 up, 4-6 fire (B, C, A); a port reading FFh (nothing there) left out
+joy_read:
+            in a, ($1F)
+            cp $FF
+            jp nz, jr_one
+            xor a
+jr_one:
+            ld c, a
+            in a, ($37)
+            cp $FF
+            jp nz, jr_two
+            xor a
+jr_two:
+            or c
+            and $7F
             ret
 
 ; anything else (none is enabled): acknowledge all
@@ -326,7 +350,12 @@ sk_row:
             inc de
             rlc b
             jp c, sk_row
+            call joy_read           ; the joysticks: now, or at a retrace since the last read
+            ld hl, joy_seen
+            or (hl)
+            ld (hl), 0
             ei
+            ld (sk_joy), a
             ld a, (sk_rows)
             and 1
             ld (sk_caps), a
@@ -371,6 +400,33 @@ sk_next:
             pop af
             dec a
             jp nz, sk_key
+            ld a, (sk_joy)          ; the joysticks as the cursor keys (bits 3-6) and Enter (bit 0)
+            ld b, a
+            ld a, l
+            bit 0, b
+            jp z, sj_left
+            or $40                  ; right
+sj_left:
+            bit 1, b
+            jp z, sj_down
+            or $08
+sj_down:
+            bit 2, b
+            jp z, sj_up
+            or $10
+sj_up:
+            bit 3, b
+            jp z, sj_fire
+            or $20
+sj_fire:
+            ld c, a
+            ld a, b
+            and $70
+            ld a, c
+            jp z, sj_done
+            or $01
+sj_done:
+            ld l, a
             ret
 
 ; 7F8C: a key pressed since last time (its scan code), else 0. Each key counts

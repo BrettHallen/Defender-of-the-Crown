@@ -16,7 +16,7 @@ mkdir -p ../../build/ref
 GAME=../../../Original/ega        # the folder with your GAME.DAT
 ./ref $GAME ../../build/ref/opening.rec 80                         # no keys
 ./ref $GAME ../../build/ref/skip.rec 72 5:1F                       # S at 5 s
-./ref $GAME ../../build/ref/sherwood.rec 140 70:4D 71:50 72:1C     # keypad 6, 2, Enter
+./ref $GAME ../../build/ref/sherwood.rec 140 70:4D 71:50 72:1C     # right, down, Enter
 REF_DS=../../build/ref/month_ds.bin \
 ./ref $GAME ../../build/ref/month.rec 108 70:4D 71:50 72:1C        # to the first orders; its data segment too
 ./ref $GAME ../../build/ref/pass.rec 160 70:4D 71:50 72:1C 110:50 110.5:50 111:50 111.5:50 112:50 113:1C   # then Pass

@@ -104,6 +104,15 @@ cl_page:
             out (c), a
             call stretch_init       ; (V: the picture on 240 lines, by the copper)
 
+; ------------------------------------------------------------------ the joysticks
+
+            ld a, $05               ; NextReg 05h: both joysticks as Mega Drive pads (1: port 1Fh,
+            call get_reg            ; 2: 37h; a Kempston stick reads the same), the 50/60 Hz and
+            ld (joy_mode), a        ; scandoubler bits kept; put back on quitting
+            and $05
+            or $6A
+            nextreg $05, a
+
 ; ------------------------------------------------------------------ the AY
 
             ld a, $08               ; NextReg 08h bit 1: Turbosound on (the AY selection works)
@@ -222,6 +231,8 @@ gl_month:
             jp gl_month
 quit:                               ; End Present Game: back to the Next's menu (a soft reset)
             di
+            ld a, (joy_mode)        ; the joysticks as they were
+            nextreg $05, a
             nextreg $02, $01
             jp quit
 
@@ -411,8 +422,11 @@ cp_lines:   dw 312              ; the frame's lines
 cp_j:       db 0
 keys_held:  dw 0
 keys_waiting: dw 0
+joy_mode:   db 0                ; NextReg 05h as it was (the joysticks' modes)
+joy_seen:   db 0                ; the joysticks: bits held at a retrace since the last read
 key_seen:   ds 8                ; the keyboard's rows: the keys down at a retrace since the last read (key_latch)
-sk_rows:    ds 8                ; the rows as scan_keys reads them
+sk_rows:    ds 8
+sk_joy:     db 0                ; the joysticks as scan_keys reads them                ; the rows as scan_keys reads them
 key_rep_at: dw 0                ; when the keys held repeat (BIOS ticks)
 ; the waits
 wt_n:       dw 0
