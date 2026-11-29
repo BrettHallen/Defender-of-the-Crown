@@ -1282,7 +1282,35 @@ TRANSCO0 LD   HL,0
          LD   A,B
          CALL TRA_LGET
          CALL AFFD16
+         CALL TRADELAY
          JP   TRANSFE1
+;
+;TRADELAY - Pause after each transfer step while the key is held, so that a
+;   quick tap moves one step: 0.5 s before it starts repeating, then about
+;   6 steps a second. Ends early when the key is let go.
+;
+TRADELAY
+         PUSH BC
+         PUSH AF
+         LD   A,(TRAHELD)
+         OR   A
+         LD   B,150             ;first step: 0.5 s (150 x 1/300 s)
+         JR   Z,TRADEL0
+         LD   B,50              ;repeating: 1/6 s
+TRADEL0  LD   A,#FF
+         LD   (TRAHELD),A
+         EI
+TRADEL1  HALT
+         CALL GETJOY
+         JR   NC,TRADEL2        ;key let go
+         DJNZ TRADEL1
+         JR   TRADEL3
+TRADEL2  XOR  A
+         LD   (TRAHELD),A
+TRADEL3  POP  AF
+         POP  BC
+         RET
+TRAHELD  DEFB 0                 ;#FF while the key is held down
 TRANS0
 TRANAGA2 LD   A,B
          CALL TRA_LGET

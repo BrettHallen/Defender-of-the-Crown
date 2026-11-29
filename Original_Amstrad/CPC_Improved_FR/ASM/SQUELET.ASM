@@ -1282,7 +1282,36 @@ TRANSCO0 LD   HL,0
          LD   A,B
          CALL TRA_LGET
          CALL AFFD16
+         CALL TRADELAY
          JP   TRANSFE1
+;
+;TRADELAY - Pause apres chaque transfert tant que la touche est enfoncee,
+;   pour qu'un appui bref ne transfere qu'une fois : 0,5 s avant la
+;   repetition, puis environ 6 transferts par seconde. S'arrete des que la
+;   touche est relachee.
+;
+TRADELAY
+         PUSH BC
+         PUSH AF
+         LD   A,(TRAHELD)
+         OR   A
+         LD   B,150             ;premier transfert : 0,5 s (150 x 1/300 s)
+         JR   Z,TRADEL0
+         LD   B,50              ;repetition : 1/6 s
+TRADEL0  LD   A,#FF
+         LD   (TRAHELD),A
+         EI
+TRADEL1  HALT
+         CALL GETJOY
+         JR   NC,TRADEL2        ;touche relachee
+         DJNZ TRADEL1
+         JR   TRADEL3
+TRADEL2  XOR  A
+         LD   (TRAHELD),A
+TRADEL3  POP  AF
+         POP  BC
+         RET
+TRAHELD  DEFB 0                 ;#FF tant que la touche est enfoncee
 TRANS0
 TRANAGA2 LD   A,B
          CALL TRA_LGET

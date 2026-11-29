@@ -1,12 +1,12 @@
 #!/bin/sh
-# Build Defender of the Crown (Amstrad CPC) from source into four disk images.
+# Build Defender of the Crown (Amstrad CPC) from source into disk images.
 #
 #   tools/build.sh [GAME_FOLDER] [zx0]      (run from the Original_Amstrad folder)
 #
 # GAME_FOLDER defaults to CPC_Improved_EN. The disk images are written to
 # GAME_FOLDER/DSK as DOTC_EN_SIDE0.dsk .. SIDE3.dsk (DOTC_FR_FACE0.dsk ..
 # FACE3.dsk for the French version); the work files go in GAME_FOLDER/build
-# (deleted and recreated on every run).
+# (emptied on every run).
 #
 # With zx0, the pictures are recompressed with ZX0 and the game is assembled
 # with PICTURES_ZX0 defined, so it uses the ZX0 decoder in SCR.ASM. The
@@ -36,7 +36,10 @@ if ! command -v "$RASM" >/dev/null 2>&1; then
 fi
 
 BUILD="$GAME/build"
-rm -rf "$BUILD"
+# Clear out the last build. The build folder itself is kept, because Finder
+# may write a .DS_Store into it while it is open, which makes deleting the
+# whole folder fail.
+rm -rf "$BUILD/src" "$BUILD/pics"
 mkdir -p "$BUILD/src"
 
 echo "Converting $GAME/ASM for rasm..."
