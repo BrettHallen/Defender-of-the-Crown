@@ -1,12 +1,16 @@
 #!/bin/sh
 # Build Defender of the Crown (Amstrad CPC) from source into four disk images.
 #
-#   tools/build.sh [GAME_FOLDER]      (run from the Original_Amstrad folder)
+#   tools/build.sh [GAME_FOLDER] [zx0]      (run from the Original_Amstrad folder)
 #
 # GAME_FOLDER defaults to CPC_Improved_EN. The disk images are written to
 # GAME_FOLDER/DSK as DOTC_EN_SIDE0.dsk .. SIDE3.dsk (DOTC_FR_FACE0.dsk ..
-# FACE3.dsk for the French version); the work files
-# go in GAME_FOLDER/build (deleted and recreated on every run).
+# FACE3.dsk for the French version); the work files go in GAME_FOLDER/build
+# (deleted and recreated on every run).
+#
+# With zx0, the pictures are recompressed with ZX0 and the game is assembled
+# with PICTURES_ZX0 defined, so it uses the ZX0 decoder in SCR.ASM. The disk
+# images are then called DOTC_EN_ZX0_SIDE0.dsk and so on.
 #
 # Needs python3 and the rasm assembler (https://github.com/EdouardBERGE/rasm).
 # Set RASM=/path/to/rasm if rasm is not on your PATH.
@@ -14,9 +18,15 @@ set -e
 cd "$(dirname "$0")/.."
 GAME=${1:-CPC_Improved_EN}
 GAME=${GAME%/}
+MODE=${2:-}
 RASM=${RASM:-rasm}
 LANG_TAG=$(echo "$GAME" | sed 's/.*_//')
 if [ "$LANG_TAG" = "FR" ]; then SIDE_WORD=FACE; else SIDE_WORD=SIDE; fi
+case "$MODE" in
+    "")  DEFINES=""; PREFIX="DOTC_${LANG_TAG}_${SIDE_WORD}" ;;
+    zx0) DEFINES="-DPICTURES_ZX0=1"; PREFIX="DOTC_${LANG_TAG}_ZX0_${SIDE_WORD}" ;;
+    *)   echo "Unknown option '$MODE' (the only option is zx0)"; exit 1 ;;
+esac
 
 if ! command -v "$RASM" >/dev/null 2>&1; then
     echo "rasm not found. Install it (see README.md, Building) or set RASM=/path/to/rasm"
@@ -34,7 +44,7 @@ echo "Assembling..."
 ( cd "$BUILD/src"
   while read -r name addr wrapper out; do
       [ -n "$name" ] || continue
-      if ! "$RASM" -m -amper -fq "$wrapper" > "$wrapper.log" 2>&1; then
+      if ! "$RASM" -m -amper -fq $DEFINES "$wrapper" > "$wrapper.log" 2>&1; then
           echo "  $name: FAILED, see $BUILD/src/$wrapper.log"
           cat "$wrapper.log"
           exit 1
@@ -42,7 +52,29 @@ echo "Assembling..."
       echo "  $name"
   done < modules.txt )
 
+PICS=""
+if [ "$MODE" = "zx0" ]; then
+    echo "Compressing the pictures with ZX0..."
+    PICS="$BUILD/pics"
+    mkdir -p "$PICS"
+    for def in "$GAME"/DEF/*; do
+        case "$def" in *.DEF|*.def) ;; *) continue ;; esac
+        name=$(basename "$def" | tr a-z A-Z)
+        base=${name%.DEF}
+        python3 tools/defpic.py split "$def" "$PICS/$base.pal" "$PICS/$base.scr"
+        printf ' org 0\n incbin "%s.pal"\n inczx0 "%s.scr"\n save "%s",0,$\n' \
+            "$base" "$base" "$name" > "$PICS/$base.asm"
+        if ! ( cd "$PICS" && "$RASM" -fq "$base.asm" > "$base.log" 2>&1 ); then
+            echo "  $name: FAILED, see $PICS/$base.log"
+            cat "$PICS/$base.log"
+            exit 1
+        fi
+        printf '  %-13s %5d -> %5d bytes\n' "$name" \
+            $(wc -c < "$def") $(wc -c < "$PICS/$name")
+    done
+fi
+
 echo "Writing disk images..."
 python3 tools/make_dsk.py "$GAME" "$BUILD/src/bin" "$BUILD/src/modules.txt" \
-    "$GAME/DSK" "DOTC_${LANG_TAG}_${SIDE_WORD}"
-echo "Done. Insert $GAME/DSK/DOTC_${LANG_TAG}_${SIDE_WORD}0.dsk and type: RUN\"-DEFEND (the closing quote is optional on the CPC)"
+    "$GAME/DSK" "$PREFIX" $PICS
+echo "Done. Insert $GAME/DSK/${PREFIX}0.dsk and type: RUN\"-DEFEND (the closing quote is optional on the CPC)"

@@ -3,6 +3,7 @@
 
     python3 defpic.py topng PICTURE.DEF PICTURE.png [--scale N]
     python3 defpic.py todef PICTURE.png PICTURE.DEF --like ORIGINAL.DEF
+    python3 defpic.py split PICTURE.DEF PALETTE.bin SCREEN.bin
 
 A .DEF file is a mode 0 screen (160x200, 16 inks) as the game's DECOMP
 routine in SCR.ASM reads it:
@@ -18,6 +19,9 @@ it in a paint program that keeps the palette (Aseprite, GraphicsGale, GIMP
 in indexed mode, ...). Use only the 16 colours already in the palette.
 --scale writes a bigger copy for viewing only (pixels doubled sideways to
 look like the CPC's wide mode 0 pixels); always edit the unscaled PNG.
+
+split writes the 16-byte palette and the uncompressed 16K screen to two
+files (tools/build.sh uses this to recompress the pictures with ZX0).
 
 todef needs the original .DEF (--like) for the few bytes of screen memory
 that are not displayed. The palette is taken from the PNG, matched to the
@@ -130,6 +134,10 @@ if __name__ == '__main__':
     if len(a) >= 3 and a[0] == 'topng':
         scale = int(a[a.index('--scale') + 1]) if '--scale' in a else 1
         topng(a[1], a[2], scale)
+    elif len(a) == 4 and a[0] == 'split':
+        pal, mem, _ = decomp(open(a[1], 'rb').read())
+        open(a[2], 'wb').write(bytes(pal))
+        open(a[3], 'wb').write(bytes(mem))
     elif len(a) == 5 and a[0] == 'todef' and a[3] == '--like':
         todef(a[1], a[2], a[4])
     else:

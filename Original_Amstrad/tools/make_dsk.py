@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Pack Defender of the Crown (Amstrad CPC) onto four disk images.
 
-    python3 make_dsk.py GAME_DIR BIN_DIR MODULES_TXT OUT_DIR PREFIX
+    python3 make_dsk.py GAME_DIR BIN_DIR MODULES_TXT OUT_DIR PREFIX [PIC_DIR]
 
 GAME_DIR     folder with the DEF/, SPR/ and MUS/ data files
 BIN_DIR      folder with the assembled binaries (from build.sh)
 MODULES_TXT  list of modules written by winape2rasm.py
 OUT_DIR      where to write PREFIX0.dsk .. PREFIX3.dsk
+PIC_DIR      optional folder of pictures to use instead of GAME_DIR/DEF
+             (the ZX0-compressed ones from build.sh)
 
 Each side is a standard DATA-format disk (40 tracks, 9 sectors of 512
 bytes). Every file gets an AMSDOS header, as on Megachur's 2012 disks.
@@ -119,7 +121,7 @@ def write_dsk(path, files):
     open(path, 'wb').write(out)
     return nblock - 2
 
-def main(game, bindir, modules_txt, outdir, prefix):
+def main(game, bindir, modules_txt, outdir, prefix, picdir=None):
     built = {}
     ok = True
     for line in open(modules_txt):
@@ -139,6 +141,8 @@ def main(game, bindir, modules_txt, outdir, prefix):
     if not ok:
         sys.exit('ERROR: a module is too big for its memory area')
     data_dirs = [os.path.join(game, d) for d in ('DEF', 'SPR', 'MUS')]
+    if picdir:
+        data_dirs.insert(0, picdir)       # recompressed pictures come first
     def data_file(name):
         for d in data_dirs:
             if os.path.isdir(d):
@@ -157,6 +161,6 @@ def main(game, bindir, modules_txt, outdir, prefix):
         print('  %s: %d files, %d of 178 KB used' % (os.path.basename(path), len(files), used))
 
 if __name__ == '__main__':
-    if len(sys.argv) != 6:
+    if len(sys.argv) not in (6, 7):
         sys.exit(__doc__)
     main(*sys.argv[1:])

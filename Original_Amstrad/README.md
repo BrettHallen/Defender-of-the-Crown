@@ -49,6 +49,12 @@ The source is written for WinAPE's built-in assembler. The scripts in [`tools/`]
 2. From this folder, run `tools/build.sh` to build the English version, or `tools/build.sh CPC_Improved_FR` for the French one.
 3. The four disk images are written to the game folder's `DSK/`: `CPC_Improved_EN/DSK/DOTC_EN_SIDE0.dsk` to `SIDE3.dsk` for the English version (`DOTC_FR_FACE0.dsk` to `FACE3.dsk` for the French one). Work files go in its `build/` folder, which git ignores.
 
+### Smaller pictures with ZX0 (experimental)
+
+`tools/build.sh CPC_Improved_EN zx0` builds a second version whose pictures are compressed with [ZX0](https://github.com/einar-saukas/ZX0) instead of the game's own run-length coding. Smaller files load faster; the build prints the size of each picture before and after. The disk images are called `DOTC_EN_ZX0_SIDE0.dsk` and so on, and the normal ones are left alone. It works for `CPC_Improved_FR` too.
+
+The pictures in `DEF/` aren't changed: the build compresses copies of them into `build/pics/` (rasm has ZX0 built in), and assembles the game with `PICTURES_ZX0` defined. That switches `DECOMP` in `ASM/SCR.ASM` to Einar Saukas's ZX0 decoder (BSD 3-Clause licence, notice kept in the source). Without the switch, as in WinAPE, the game is the same as before. The disks still have the same four sides for now.
+
 What the scripts do:
 
 - [`winape2rasm.py`](tools/winape2rasm.py) copies the source and converts the WinAPE-only parts for rasm: `READ` becomes `INCLUDE`, macro parameters are written in braces, and each `WRITE DIRECT` line becomes a small `build_*.asm` file that saves that program. The source in `ASM/` is not changed, so it still builds in WinAPE.
