@@ -27,7 +27,7 @@ The remake is completed:
 Build and run as in its [README](/Remake/README.md), or the [Quick Reference](/Remake/DOTC_Remake_Quick_Reference.pdf).
 
 ## [Amstrad CPC](/Original_Amstrad)
-Brice Rive's Z80 source for Ubi Soft's 1989 Amstrad CPC port, which was only released in French, and Megachur's improved version of it, which fixes the princess bug and loads ordinary disk files. The goals are an English translation and re-using the Z80 code for the Spectrum Next remake. Credits and sources are in its [README](/Original_Amstrad/README.md).
+Brice Rive's Z80 source for Ubi Soft's 1989 Amstrad CPC port, which was only released in French, and Megachur's improved version of it, which fixes the princess bug and loads ordinary disk files. The goals are an English translation and reduce disk loading/swapping (originally two disks/four sides). Credits and sources are in its [README](/Original_Amstrad/README.md).
 
 ## [Spectrum Next remake](/Remake_Spectrum_Next)
 A version for the ZX Spectrum Next from the booter's Tandy 1000 program: its pictures on Layer 2 (320×256) and its music on the AY chips, converted at build time from your own GAME.DAT. So far the opening: the credits, the title with its sparkles, the cast, the choice of character and Sherwood, checked screen by screen against the Mac remake.
