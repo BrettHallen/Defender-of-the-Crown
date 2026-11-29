@@ -45,4 +45,4 @@ echo "Assembling..."
 echo "Writing disk images..."
 python3 tools/make_dsk.py "$GAME" "$BUILD/src/bin" "$BUILD/src/modules.txt" \
     "$GAME/DSK" "DOTC_${LANG_TAG}_${SIDE_WORD}"
-echo "Done. Insert $GAME/DSK/DOTC_${LANG_TAG}_${SIDE_WORD}0.dsk and type RUN\"-DEFEND"
+echo "Done. Insert $GAME/DSK/DOTC_${LANG_TAG}_${SIDE_WORD}0.dsk and type: RUN\"-DEFEND (the closing quote is optional on the CPC)"

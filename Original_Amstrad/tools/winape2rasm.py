@@ -13,6 +13,8 @@ The original files are not changed. In the copy:
   and SAVEs the assembled code to bin/. modules.txt lists them.
 - MACRO name p1,p2  becomes  MACRO name,p1,p2, and the parameters inside
   the macro body are written as {p1}, {p2} as rasm requires.
+- Labels that are also rasm keywords or functions (RND, LOW, PRINT,
+  TICKER) get a trailing underscore, e.g. RND becomes RND_.
 
 Assemble the wrappers with:  rasm -m -amper -fq build_NAME.asm
 (-m: WinAPE/Maxam left-to-right arithmetic, -amper: & is a hex prefix,
@@ -33,6 +35,17 @@ def split_code(line):
     p = comment_pos(line)
     return (line, '') if p < 0 else (line[:p], line[p:])
 
+# labels in the game that rasm reads as its own functions or directives
+RENAME = ['RND', 'LOW', 'PRINT', 'TICKER']
+RENAME_RE = re.compile(r'(?<![\w{])(' + '|'.join(RENAME) + r')(?![\w}])', re.I)
+
+def rename(code):
+    """Rename clashing labels in the code part of a line, outside strings."""
+    parts = code.split('"')
+    for i in range(0, len(parts), 2):
+        parts[i] = RENAME_RE.sub(lambda m: m.group(1) + '_', parts[i])
+    return '"'.join(parts)
+
 def main(src, out):
     os.makedirs(os.path.join(out, 'bin'), exist_ok=True)
     names = {f.upper(): f for f in os.listdir(src)
@@ -45,6 +58,8 @@ def main(src, out):
         params = None            # parameters of the macro being converted
         for line in lines:
             code, comment = split_code(line)
+            code = rename(code)
+            line = code + comment
             m = re.match(r'^(\s*)read\s+"([^"]+)"(.*)$', code, re.I)
             if m:
                 inc = names.get(m.group(2).upper(), m.group(2))
