@@ -17,7 +17,7 @@ The game's source code was made available by Brice Rive through the CPCrulez for
 
 - [`ASM_Original_FR/`](ASM_Original_FR): Brice Rive's 1988–89 Z80 source as he posted it in the first forum thread [1], with `DIVERS.ASM` and the complete `SQUELET.ASM` from his later posts. `SQUELET.AS1` is his first, corrupted upload. `EVENT.ASM`, `JOUTE.ASM` and `RAID.ASM` were never posted. [CPC_Improved_CHANGES.md](CPC_Improved_CHANGES.md) lists the posts.
 - [`CPC_Improved_FR/`](CPC_Improved_FR): Megachur's 2012 version of the source, the one to build on (see below), with the pictures (`DEF/`), sprites (`SPR/`), music (`MUS/`) and disk images (`DSK/`, `DOTC_CPC_FACE0`–`FACE03` for sides 0–3). The disk images are the ones Megachur attached to the forum thread [2] as `DOTC_optim_DSK.7z`.
-- [`CPC_Improved_EN/`](CPC_Improved_EN): the English version of `CPC_Improved_FR`. All the game's text (`ASM/TEXTE_*.ASM` and a few strings in the code) and all the source comments are translated; the code is otherwise unchanged. Its `DSK/` is empty until the English version is built.
+- [`CPC_Improved_EN/`](CPC_Improved_EN): the English version of `CPC_Improved_FR`. All the game's text (`ASM/TEXTE_*.ASM` and a few strings in the code) and all the source comments are translated; the code is otherwise unchanged. Pictures with French words drawn into them are being changed to English one by one (see Pictures below). Its `DSK/` is empty until the English version is built.
 - [`Megachurch_tools/`](Megachurch_tools): Megachur's `.def` picture and `.spr` sprite decompressors, with the file load and save routines they use, posted in the first forum thread [1] in February 2017.
 - [`CPCRULEZ.FR_Forum_Posts/`](CPCRULEZ.FR_Forum_Posts): the three pages of the forum thread [2], saved as PDFs, with an [English translation](CPCRULEZ.FR_Forum_Posts/Améliorations_Defender_Of_The_Crown_EN.md). It also has an [English translation of thread [1]](CPCRULEZ.FR_Forum_Posts/Defender_Of_The_Crown_CPC_Plus_EN.md), all 181 posts, as of Sun 29/Nov/2026.
 - [`tools/`](tools): scripts to build the game into disk images (see Building).
@@ -56,6 +56,20 @@ What the scripts do:
 - [`winape2rasm.py`](tools/winape2rasm.py) copies the source and converts the WinAPE-only parts for rasm: `READ` becomes `INCLUDE`, macro parameters are written in braces, and each `WRITE DIRECT` line becomes a small `build_*.asm` file that saves that program. The source in `ASM/` is not changed, so it still builds in WinAPE.
 - rasm assembles the main program, the eight overlays, the sound effects and the loader. It runs with `-m`, because WinAPE works out expressions left to right (the code relies on this).
 - [`make_dsk.py`](tools/make_dsk.py) checks that each program fits its memory area, then puts the programs and the pictures, sprites and music from `DEF/`, `SPR/` and `MUS/` onto the four sides, laid out like Megachur's disks.
+
+## Pictures
+
+Some of the pictures in `DEF/` have French words drawn into them, for example the labels on the character selection screen (`NAMES.DEF`) and the map screen (`TACTMAP.DEF`). These have to be changed in the picture itself, not in the text files.
+
+- [`translate_pictures.py`](tools/translate_pictures.py) makes the English pictures: it reads each one from `CPC_Improved_FR/DEF`, wipes the French words and draws the English ones in the artist's own small font, and writes it to `CPC_Improved_EN/DEF`. To change a word or add another picture, edit the script and run `python3 tools/translate_pictures.py` from this folder (add `--preview somefolder` to also get PNGs to look at), then `tools/build.sh`.
+- [`defpic.py`](tools/defpic.py) converts a picture to a PNG and back, for edits by hand in a paint program: `python3 tools/defpic.py topng X.DEF X.png` and `python3 tools/defpic.py todef X.png X.DEF --like X.DEF`. It needs Pillow (`pip3 install pillow`).
+
+Done so far:
+
+| Picture | French | English |
+|---|---|---|
+| `NAMES.DEF` | Prestige, Joute, Epée; Faible, Moyen, Bon, Fort; Choisissez un personnage | Leadership, Jousting, Swordplay; Weak, Fair, Good, Strong; Choose a character (and the artist's "Ivanohe" is now "Ivanhoe") |
+| `TACTMAP.DEF` | est (à), Prestige, Joute, Epée, Revenus, Trésor, Armée | is (in), Leadership, Jousting, Swordplay, Income, Treasury, Army |
 
 ## Goals
 

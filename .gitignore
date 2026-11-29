@@ -1,3 +1,4 @@
 .DS_Store
 *.mov
 Original_Amstrad/*/build/
+__pycache__/
