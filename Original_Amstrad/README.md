@@ -49,13 +49,34 @@ The source is written for WinAPE's built-in assembler. The scripts in [`tools/`]
 2. From this folder, run `tools/build.sh` to build the English version, or `tools/build.sh CPC_Improved_FR` for the French one.
 3. The four disk images are written to the game folder's `DSK/`: `CPC_Improved_EN/DSK/DOTC_EN_SIDE0.dsk` to `SIDE3.dsk` for the English version (`DOTC_FR_FACE0.dsk` to `FACE3.dsk` for the French one). Work files go in its `build/` folder, which git ignores.
 
-To play, start an emulator such as Retro Virtual Machine or ACE-DL as a CPC 6128, insert side 0 in drive A and type `RUN"-DEFEND`. When the game asks for another side, insert that disk image in drive A, or keep a second side in drive B.
-
 What the scripts do:
 
 - [`winape2rasm.py`](tools/winape2rasm.py) copies the source and converts the WinAPE-only parts for rasm: `READ` becomes `INCLUDE`, macro parameters are written in braces, and each `WRITE DIRECT` line becomes a small `build_*.asm` file that saves that program. The source in `ASM/` is not changed, so it still builds in WinAPE.
 - rasm assembles the main program, the eight overlays, the sound effects and the loader. It runs with `-m`, because WinAPE works out expressions left to right (the code relies on this).
 - [`make_dsk.py`](tools/make_dsk.py) checks that each program fits its memory area, then puts the programs and the pictures, sprites and music from `DEF/`, `SPR/` and `MUS/` onto the four sides, laid out like Megachur's disks.
+
+## Playing
+
+To play, start an emulator such as Retro Virtual Machine or ACE-DL as a CPC 6128, insert side 0 in drive A and type `RUN"-DEFEND`. When the game needs a file that isn't in either drive, it shows "Insert disk side N"; insert that side in either drive and press a key or fire.
+
+### Two drives
+
+Megachur's loader doesn't mind which drive a side is in. For every file it tries the drive it last used, then the other drive, and only asks for a disk when neither has the file. The side number in the message is just where that file is kept; any side that has the file will do (a few files, such as `NORMLONG.DEF`, `SAXLONG.DEF` and the sound effects, are on more than one side).
+
+What is on each side:
+
+| Side | Used for |
+|---|---|
+| 0 | Starting the game: loader, main program, title, intro, character selection; also the victory and defeat endings |
+| 1 | Raids and the princess scenes |
+| 2 | The map, which you return to after everything else, plus events, Robin Hood and sieges |
+| 3 | Jousting |
+
+With two drives, the fewest swaps come from leaving side 2 in drive B for the whole game and changing only drive A:
+
+1. Insert side 0 in drive A and side 2 in drive B, then type `RUN"-DEFEND`.
+2. When the game asks for side 1 (raids, princesses) or side 3 (jousts), put it in drive A. The map keeps loading from drive B without asking.
+3. Put side 0 back in drive A when the game asks for it at the end.
 
 ## Pictures
 
