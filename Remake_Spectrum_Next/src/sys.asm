@@ -37,6 +37,16 @@ ctc_isr:
             push hl
             push ix
             nextreg $C9, $01        ; acknowledge CTC 0, or it blocks the next one
+            ld bc, CTC1             ; the periods since the last interrupt, by channel 1's count: an
+            in a, (c)               ; interrupt not taken in time (the DMA holding the CPU, interrupts
+            ld hl, ctc1_last        ; off while a file is read) is lost, but its period is still counted
+            ld b, (hl)
+            ld (hl), a
+            ld a, b
+            sub (hl)
+            jp z, ci_done           ; (counted already)
+            ld (ci_n), a
+ci_period:
             ld hl, ctc_count        ; the interrupts, for short waits (delay_ints)
             inc (hl)
             ld de, (ctc_step)
@@ -72,7 +82,7 @@ ci_tick:
 ci_music:
             ld a, (drv_playing)
             or a
-            jp z, ci_done
+            jp z, ci_next
             ld hl, (ctc_acc)
             ld de, (ctc_step)
             add hl, de
@@ -82,10 +92,14 @@ ci_music:
             jp nc, ci_run
             add hl, de              ; not yet
             ld (ctc_acc), hl
-            jp ci_done
+            jp ci_next
 ci_run:
             ld (ctc_acc), hl
             call drv_interrupt
+ci_next:
+            ld hl, ci_n
+            dec (hl)
+            jp nz, ci_period
 ci_done:
             pop ix
             pop hl

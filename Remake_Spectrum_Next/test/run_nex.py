@@ -101,6 +101,7 @@ class Next:
         self.sel = 0
         self.t = 0                       # T-states since the start
         self.next_int = None             # the CTC's next interrupt (once it is set going)
+        self.ctc0_start, self.ctc1, self.ctc1_base = None, [], 0
         self.ctc = []
         self.ints = 0
         self.l2_on = False
@@ -292,6 +293,8 @@ class Next:
                 if not hi & (~row & 0xFF):
                     v &= ~(1 << bit)
             return v & 0xFF
+        if port == 0x193B:               # CTC 1: 256 less channel 0's periods since it was loaded
+            return -((self.t - self.ctc0_start) // T_INT - self.ctc1_base) & 0xFF
         return 0xFF
 
     def port_out(self, port, v):
@@ -318,11 +321,17 @@ class Next:
             self.port_1ffd = v
         elif port & 0xFF == 0xFE:
             self.border = v & 7
+        elif port == 0x193B:             # CTC 1: counting channel 0's periods once its time constant is written
+            self.ctc1.append(v)
+            if len(self.ctc1) >= 2 and self.ctc1[-2] & 0x04:
+                assert self.ctc1[-2:] == [0x45, 0] and self.ctc0_start is not None
+                self.ctc1_base = (self.t - self.ctc0_start) // T_INT
         elif port == 0x183B:             # CTC 0: going once its time constant is written
             self.ctc.append(v)
             if len(self.ctc) >= 2 and self.ctc[-2] & 0x04 and self.ctc[-2] & 0x80:
                 assert self.ctc[-2:] == [0xA7, 64] and self.reg.get(0xC5) == 1 and self.reg.get(0xC0) == 1
                 self.next_int = self.t + T_INT
+                self.ctc0_start = self.t
         elif port & 0xFF == 0x6B:        # the zxnDMA: the copy dma_copy programs
             self.dma.append(v)
             if len(self.dma) == 16:      # dma_copy's 16 bytes, the last the enable (87h)
@@ -410,7 +419,10 @@ class Next:
             if self.release_at is not None and self.t >= self.release_at:
                 self.keys, self.release_at = set(), None
             if self.next_int is not None and self.t >= self.next_int and m.iff1 and not m.int_disabled:
-                self.next_int += T_INT
+                # one interrupt, however many periods it waited (interrupts off, the DMA): as the
+                # Next's interrupt controller, which holds one; the others are lost (the program
+                # counts their periods by CTC channel 1)
+                self.next_int += T_INT * ((self.t - self.next_int) // T_INT + 1)
                 self.interrupt()
                 continue
             assert not (m.iff1 and self.next_int is None), "interrupts on before the CTC is set going"

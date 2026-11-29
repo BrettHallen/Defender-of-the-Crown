@@ -53,6 +53,7 @@ AY_SELECT   EQU $FFFD           ; AY register select (and Turbosound chip select
 AY_DATA     EQU $BFFD
 LAYER2_PORT EQU $123B
 CTC0        EQU $183B           ; CTC channel 0
+CTC1        EQU $193B           ; CTC channel 1: counts channel 0's periods
 CTC_TC      EQU 64              ; its time constant (with the 256 prescaler)
 F_OPEN      EQU $9A             ; esxDOS calls (RST 08h, then the code)
 F_CLOSE     EQU $9B

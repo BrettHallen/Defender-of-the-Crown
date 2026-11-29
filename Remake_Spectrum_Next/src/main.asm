@@ -184,6 +184,16 @@ ay_init:
             out (c), a
             ld a, CTC_TC
             out (c), a
+            ld bc, CTC1             ; channel 1 counts channel 0's periods (its ZC/TO is 1's trigger),
+            ld a, $03               ; whether or not each one's interrupt is taken
+            out (c), a
+            out (c), a
+            ld a, $45               ; counter, no interrupt, time constant follows, control
+            out (c), a
+            xor a                   ; 256
+            out (c), a
+            in a, (c)
+            ld (ctc1_last), a
 
 ; ------------------------------------------------------------------ the opening's pictures, then the game
 
@@ -410,6 +420,8 @@ og_prev:    dw 0                ; ovl_go
 og_a:       db 0
 og_hl:      dw 0
 ctc_count:  db 0                ; the interrupts (delay_ints)
+ctc1_last:  db 0                ; CTC channel 1's count at the last interrupt
+ci_n:       db 0                ; channel 0's periods since then, still to count
 ; the Tandy song for each tune 97h-9Eh (sound.c TANDY_SONG)
 key_songs:  db 5, 6, 4, 2, 0, 3, 7, 1
 ; the game's tune (sound.c's TuneState): its number, note, ticks left, flags
