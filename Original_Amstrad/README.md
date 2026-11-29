@@ -63,7 +63,7 @@ What the scripts do:
 
 ## Playing
 
-To play, start an emulator such as Retro Virtual Machine or ACE-DL as a CPC 6128, insert side 0 in drive A and type `RUN"-DEFEND`. When the game needs a file that isn't in either drive, it shows "Insert disk side N"; insert that side in either drive and press a key or fire.
+To play, start a CPC emulator as a CPC 6128 (on a Mac, [Retro Virtual Machine](https://www.retrovirtualmachine.org); on Windows or Linux, [ACE-DL](http://www.roudoudou.com/ACE-DL/) or Retro Virtual Machine), insert side 0 in drive A and type `RUN"-DEFEND`. When the game needs a file that isn't in either drive, it shows "Insert disk side N"; insert that side in either drive and press a key or fire.
 
 ### Two drives
 
