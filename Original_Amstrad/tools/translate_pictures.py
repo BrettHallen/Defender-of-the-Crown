@@ -68,7 +68,7 @@ def width(text):
 
 class Picture:
     def __init__(self, path):
-        self.pal, mem, _ = defpic.decomp(open(path, 'rb').read())
+        self.pal, mem, _ = defpic.decomp(defpic.read(path))
         self.mem = bytearray(mem)
         self.px = defpic.get_pixels(self.mem)
 

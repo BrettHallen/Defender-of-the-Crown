@@ -53,7 +53,7 @@ The source is written for WinAPE's built-in assembler. The scripts in [`tools/`]
 
 `tools/build.sh CPC_Improved_EN zx0` builds a second version whose pictures are compressed with [ZX0](https://github.com/einar-saukas/ZX0) instead of the game's own run-length coding. Smaller files load faster; the build prints the size of each picture before and after. The disk images are called `DOTC_EN_ZX0_SIDE0.dsk` and so on, and the normal ones are left alone. It works for `CPC_Improved_FR` too.
 
-The pictures in `DEF/` aren't changed: the build compresses copies of them into `build/pics/` (rasm has ZX0 built in), and assembles the game with `PICTURES_ZX0` defined. That switches `DECOMP` in `ASM/SCR.ASM` to Einar Saukas's ZX0 decoder (BSD 3-Clause licence, notice kept in the source). Without the switch, as in WinAPE, the game is the same as before. The disks still have the same four sides for now.
+The pictures in `DEF/` aren't changed: the build compresses copies of them into `build/pics/` (rasm has ZX0 built in), and assembles the game with `PICTURES_ZX0` defined. That switches `DECOMP` in `ASM/SCR.ASM` to Einar Saukas's ZX0 decoder (BSD 3-Clause licence, notice kept in the source). Without the switch, as in WinAPE, the game is the same as before. The smaller pictures let the whole game fit on three sides instead of four, so this build also uses a three-side layout (`THREE_SIDES` in `ASM/constant.asm`, `LAYOUT3` in `tools/make_dsk.py`): `DOTC_EN_ZX0_SIDE0.dsk` to `SIDE2.dsk`. See Playing for what is on each side.
 
 What the scripts do:
 
@@ -83,6 +83,18 @@ With two drives, the fewest swaps come from leaving side 2 in drive B for the wh
 1. Insert side 0 in drive A and side 2 in drive B, then type `RUN"-DEFEND`.
 2. When the game asks for side 1 (raids, princesses) or side 3 (jousts), put it in drive A. The map keeps loading from drive B without asking.
 3. Put side 0 back in drive A when the game asks for it at the end.
+
+### The ZX0 version (three sides)
+
+The ZX0 build puts everything that happens around the map on side 0, together with the start of the game and the endings:
+
+| Side | Used for |
+|---|---|
+| 0 | Starting the game, the map, events, battles, Robin Hood, sieges, and the victory and defeat endings |
+| 1 | Raids and the princess scenes |
+| 2 | Jousting |
+
+So you only swap for raids and jousts. With two drives, keep side 0 in drive A for the whole game and put side 1 or side 2 in drive B when the game asks; you never need to touch drive A.
 
 ## Pictures
 

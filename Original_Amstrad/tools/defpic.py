@@ -37,11 +37,25 @@ def fw_rgb(n):
     lv = (0, 128, 255)
     return (lv[(n // 3) % 3], lv[n // 9], lv[n % 3])
 
+def read(path):
+    """Read a .DEF file, dropping the 128-byte AMSDOS header if it has one
+    (GALLERY.DEF does)."""
+    raw = open(path, 'rb').read()
+    if len(raw) >= 128 and any(raw[:67]) and \
+            (sum(raw[:67]) & 0xFFFF) == raw[67] | raw[68] << 8:
+        raw = raw[128:]
+    return raw
+
 def decomp(data):
     pal = list(data[:16])
     mem = bytearray()
     i = 16
     while len(mem) < 0x4000:
+        if i >= len(data):
+            # GALLERY.DEF stops 59 bytes short; the game fills the rest
+            # from whatever is in memory after it. Use zeros here.
+            mem += bytes(0x4000 - len(mem))
+            break
         a = data[i]; i += 1
         n = 1
         if a == 1:
@@ -98,7 +112,7 @@ def put_pixels(mem, px):
 
 def topng(src, dst, scale=1):
     from PIL import Image          # pip3 install pillow
-    pal, mem, _ = decomp(open(src, 'rb').read())
+    pal, mem, _ = decomp(read(src))
     inks = pal[:11] + PALFIX
     img = Image.new('P', (W, H))
     img.putpalette(sum((list(fw_rgb(c)) for c in inks), []))
@@ -120,7 +134,7 @@ def todef(src, dst, like):
         sys.exit('%s uses colour index %d; only 0-15 are allowed' % (src, max(px)))
     p = img.getpalette()[:48]
     pal = [nearest_fw(p[i * 3:i * 3 + 3]) for i in range(16)]
-    opal, mem, olen = decomp(open(like, 'rb').read())
+    opal, mem, olen = decomp(read(like))
     pal[11:] = opal[11:]                       # not used by the game
     mem = bytearray(mem)
     put_pixels(mem, px)
@@ -135,7 +149,7 @@ if __name__ == '__main__':
         scale = int(a[a.index('--scale') + 1]) if '--scale' in a else 1
         topng(a[1], a[2], scale)
     elif len(a) == 4 and a[0] == 'split':
-        pal, mem, _ = decomp(open(a[1], 'rb').read())
+        pal, mem, _ = decomp(read(a[1]))
         open(a[2], 'wb').write(bytes(pal))
         open(a[3], 'wb').write(bytes(mem))
     elif len(a) == 5 and a[0] == 'todef' and a[3] == '--like':

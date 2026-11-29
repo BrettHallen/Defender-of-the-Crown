@@ -9,8 +9,10 @@
 # (deleted and recreated on every run).
 #
 # With zx0, the pictures are recompressed with ZX0 and the game is assembled
-# with PICTURES_ZX0 defined, so it uses the ZX0 decoder in SCR.ASM. The disk
-# images are then called DOTC_EN_ZX0_SIDE0.dsk and so on.
+# with PICTURES_ZX0 defined, so it uses the ZX0 decoder in SCR.ASM. The
+# smaller pictures let the game fit on three sides instead of four, so
+# THREE_SIDES is defined too (side numbers in constant.asm, layout in
+# make_dsk.py). The disk images are called DOTC_EN_ZX0_SIDE0.dsk .. SIDE2.dsk.
 #
 # Needs python3 and the rasm assembler (https://github.com/EdouardBERGE/rasm).
 # Set RASM=/path/to/rasm if rasm is not on your PATH.
@@ -24,7 +26,7 @@ LANG_TAG=$(echo "$GAME" | sed 's/.*_//')
 if [ "$LANG_TAG" = "FR" ]; then SIDE_WORD=FACE; else SIDE_WORD=SIDE; fi
 case "$MODE" in
     "")  DEFINES=""; PREFIX="DOTC_${LANG_TAG}_${SIDE_WORD}" ;;
-    zx0) DEFINES="-DPICTURES_ZX0=1"; PREFIX="DOTC_${LANG_TAG}_ZX0_${SIDE_WORD}" ;;
+    zx0) DEFINES="-DPICTURES_ZX0=1 -DTHREE_SIDES=1"; PREFIX="DOTC_${LANG_TAG}_ZX0_${SIDE_WORD}" ;;
     *)   echo "Unknown option '$MODE' (the only option is zx0)"; exit 1 ;;
 esac
 
@@ -52,10 +54,11 @@ echo "Assembling..."
       echo "  $name"
   done < modules.txt )
 
-PICS=""
+DSK_OPTS=""
 if [ "$MODE" = "zx0" ]; then
     echo "Compressing the pictures with ZX0..."
     PICS="$BUILD/pics"
+    DSK_OPTS="--pics $PICS --sides 3"
     mkdir -p "$PICS"
     for def in "$GAME"/DEF/*; do
         case "$def" in *.DEF|*.def) ;; *) continue ;; esac
@@ -75,6 +78,7 @@ if [ "$MODE" = "zx0" ]; then
 fi
 
 echo "Writing disk images..."
+rm -f "$GAME/DSK/$PREFIX"[0-9].dsk      # old images, in case there are fewer sides now
 python3 tools/make_dsk.py "$GAME" "$BUILD/src/bin" "$BUILD/src/modules.txt" \
-    "$GAME/DSK" "$PREFIX" $PICS
+    "$GAME/DSK" "$PREFIX" $DSK_OPTS
 echo "Done. Insert $GAME/DSK/${PREFIX}0.dsk and type: RUN\"-DEFEND (the closing quote is optional on the CPC)"

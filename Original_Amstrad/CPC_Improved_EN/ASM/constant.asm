@@ -32,6 +32,20 @@ BUFOVL   EQU  MUSBUF-#1800
 
 EOL	equ &FF
 
+; Disk side of each file (shown in "Insert disk side N").
+; THREE_SIDES (tools/build.sh GAME zx0): side 0 holds the start, the map
+; and everything run from it, side 1 the raids, side 2 the jousts.
+	IFDEF THREE_SIDES
+DEFAITE_SIDE	equ "0"
+INTRO_SIDE	equ "0"
+JOUTE_SIDE	equ "2"
+RAID_SIDE	equ "1"
+ROBIN_SIDE	equ "0"
+EVENT_SIDE	equ "0"
+VICTOIRE_SIDE	equ "0"
+MAP_SIDE	equ "0"
+	ELSE
+; Four sides, as on Megachur's disks: 0 start, 1 raids, 2 map, 3 jousts
 DEFAITE_SIDE	equ "0"
 INTRO_SIDE	equ "0"
 JOUTE_SIDE	equ "3"
@@ -39,6 +53,8 @@ RAID_SIDE	equ "1"
 ROBIN_SIDE	equ "2"
 EVENT_SIDE	equ "2"
 VICTOIRE_SIDE	equ "0"
+MAP_SIDE	equ "2"
+	ENDIF
 
 NB_LADY equ 4
 

@@ -32,6 +32,21 @@ BUFOVL   EQU  MUSBUF-#1800
 
 EOL	equ &FF
 
+; Face de chaque fichier (affichee dans le message de changement de face).
+; THREE_SIDES (tools/build.sh JEU zx0) : face 0 = demarrage, carte et tout
+; ce qui en depend, face 1 = raids, face 2 = joutes.
+	IFDEF THREE_SIDES
+DEFAITE_SIDE	equ "0"
+INTRO_SIDE	equ "0"
+JOUTE_SIDE	equ "2"
+RAID_SIDE	equ "1"
+ROBIN_SIDE	equ "0"
+EVENT_SIDE	equ "0"
+VICTOIRE_SIDE	equ "0"
+MAP_SIDE	equ "0"
+	ELSE
+; Quatre faces, comme sur les disquettes de Megachur : 0 demarrage,
+; 1 raids, 2 carte, 3 joutes
 DEFAITE_SIDE	equ "0"
 INTRO_SIDE	equ "0"
 JOUTE_SIDE	equ "3"
@@ -39,6 +54,8 @@ RAID_SIDE	equ "1"
 ROBIN_SIDE	equ "2"
 EVENT_SIDE	equ "2"
 VICTOIRE_SIDE	equ "0"
+MAP_SIDE	equ "2"
+	ENDIF
 
 NB_LADY equ 4
 

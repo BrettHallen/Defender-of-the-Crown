@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """Pack Defender of the Crown (Amstrad CPC) onto four disk images.
 
-    python3 make_dsk.py GAME_DIR BIN_DIR MODULES_TXT OUT_DIR PREFIX [PIC_DIR]
+    python3 make_dsk.py GAME_DIR BIN_DIR MODULES_TXT OUT_DIR PREFIX
+                        [--pics PIC_DIR] [--sides 3]
 
 GAME_DIR     folder with the DEF/, SPR/ and MUS/ data files
 BIN_DIR      folder with the assembled binaries (from build.sh)
 MODULES_TXT  list of modules written by winape2rasm.py
 OUT_DIR      where to write PREFIX0.dsk .. PREFIX3.dsk
-PIC_DIR      optional folder of pictures to use instead of GAME_DIR/DEF
+--pics       folder of pictures to use instead of GAME_DIR/DEF
              (the ZX0-compressed ones from build.sh)
+--sides 3    use the three-side layout (LAYOUT3) instead of four sides;
+             the game must be assembled with THREE_SIDES to match
 
 Each side is a standard DATA-format disk (40 tracks, 9 sectors of 512
 bytes). Every file gets an AMSDOS header, as on Megachur's 2012 disks.
@@ -32,6 +35,23 @@ LAYOUT = [
     ['CHARGE.SPR', 'DEFENDER.SON', 'GALLERY.DEF', 'GKNIGHT.SPR', 'JOUST.MUS',
      'JOUSTOP.DEF', 'JOUTE.BIN', 'JTOPSPR.SPR', 'SIDE.DEF', 'SIDEDEAD.SPR',
      'SIDELOST.SPR', 'SIDEWON.SPR', 'TENTS.DEF', 'TRUMP.DEF'],
+]
+
+# Three sides, for the ZX0 build (the game assembled with THREE_SIDES; the
+# side numbers are in constant.asm). Side 0 has the start, the map and
+# everything that runs from the map (events, Robin Hood, sieges, battles,
+# the endings), so most of the game needs no swapping. Side 1 has the raids
+# and princesses, side 2 the jousts.
+LAYOUT3 = [
+    ['-DEFEND.', 'MAIN.BIN', 'INTRO.BIN', 'TITLE.DEF', 'THEME.MUS', 'SAXLONG.DEF',
+     'NORMLONG.DEF', 'NAMES.DEF', 'ROBIN.MUS',
+     'TACTMAP.DEF', 'TACTSPR.SPR', 'FACES.SPR', 'DEFENDER.SON', 'SCASTLE.DEF',
+     'CATANIM.SPR', 'CATSPR.SPR',
+     'EVENT.BIN', 'BATBACK.DEF', 'BATSPR.SPR', 'PLOTTERS.DEF',
+     'ROBIN.BIN', 'SIEGE.BIN', 'SIEGE.MUS', 'SPRSIEGE.SPR', 'NCASTLE.DEF', 'MCATSPR.SPR',
+     'VICTOIRE.BIN', 'CROWNING.DEF', 'FINAL.MUS', 'END.SPR', 'DEFAITE.BIN', 'FIRE.SPR'],
+    LAYOUT[1],
+    LAYOUT[3],
 ]
 
 # Memory limits from constant.asm: the main program runs from START (&4000)
@@ -121,7 +141,7 @@ def write_dsk(path, files):
     open(path, 'wb').write(out)
     return nblock - 2
 
-def main(game, bindir, modules_txt, outdir, prefix, picdir=None):
+def main(game, bindir, modules_txt, outdir, prefix, picdir=None, layout=LAYOUT):
     built = {}
     ok = True
     for line in open(modules_txt):
@@ -154,13 +174,20 @@ def main(game, bindir, modules_txt, outdir, prefix, picdir=None):
                         return header(name, raw) + raw
         sys.exit('ERROR: %s not found in %s' % (name, ', '.join(data_dirs)))
     os.makedirs(outdir, exist_ok=True)
-    for side, names in enumerate(LAYOUT):
+    for side, names in enumerate(layout):
         files = [(n, built[n] if n in built else data_file(n)) for n in names]
         path = os.path.join(outdir, '%s%d.dsk' % (prefix, side))
         used = write_dsk(path, files)
         print('  %s: %d files, %d of 178 KB used' % (os.path.basename(path), len(files), used))
 
 if __name__ == '__main__':
-    if len(sys.argv) not in (6, 7):
+    args = sys.argv[1:]
+    picdir, layout = None, LAYOUT
+    if '--pics' in args:
+        i = args.index('--pics'); picdir = args[i + 1]; del args[i:i + 2]
+    if '--sides' in args:
+        i = args.index('--sides'); n = args[i + 1]; del args[i:i + 2]
+        layout = {'3': LAYOUT3, '4': LAYOUT}.get(n) or sys.exit('--sides must be 3 or 4')
+    if len(args) != 5:
         sys.exit(__doc__)
-    main(*sys.argv[1:])
+    main(*args, picdir=picdir, layout=layout)
