@@ -36,6 +36,13 @@ REF_POLL=114 REF_POLL_N=20 REF_MARKS=../../build/ref/raid.marks REF_DS=../../bui
 ./ref $GAME ../../build/ref/raid.rec 145.9 70:4D 71:50 72:1C 110:50 110.3:50 110.6:1C 112:4B 112.5:50 113:1C   # Go Raiding
 REF_POKE="107:53=3,494=B,4D=1,111=1" REF_POLL=108 REF_POLL_N=4 REF_MARKS=../../build/ref/rescue.marks \
 REF_DS=../../build/ref/rescue_ds.bin ./ref $GAME ../../build/ref/rescue.rec 235.2 70:4D 71:50 72:1C            # a rescue
+K="70:4D 71:50 72:1C 110:50 110.5:50 111:50 111.5:50 112:50 113:1C"                    # to the orders, then Pass
+REF_POKE="109:73E=1E01,75C=1E01,77A=1E01" REF_AUTO=114 REF_MARKS=../../build/ref/end_win.marks \
+./ref $GAME ../../build/ref/end_win.rec 150 $K      # the end, won: the three Norman castles the player's
+REF_POKE="109:73E=1E02,75C=1E02,77A=1E02" REF_AUTO=114 REF_MARKS=../../build/ref/end_lose.marks \
+./ref $GAME ../../build/ref/end_lose.rec 150 $K     # the end, lost: a Saxon rival's
+REF_POKE="109:6E4=1E04" REF_AUTO=114 REF_MARKS=../../build/ref/end_home.marks \
+./ref $GAME ../../build/ref/end_home.rec 150 $K     # the end, lost: the home castle a Norman's
 ./dump_tandy $GAME /tmp/tandy_sprites.bin
 python3 check_sprites.py $GAME/GAME.DAT /tmp/tandy_sprites.bin
 ```

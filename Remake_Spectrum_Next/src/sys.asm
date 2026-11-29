@@ -806,6 +806,70 @@ lp_failed:
             scf
             ret
 
+; TERR.DAT, beside DOTC.NEX (TERREDIT.BAS edits it): each territory's gold a
+; month and vassals, into the territory table, which the game never changes
+; (as the Mac remake's Territories.ini). Its 16-byte records: "DOTC
+; TERRITORIES", then territories 1-18: the name (12 letters), 1 for a castle,
+; the gold, the vassals, 0. After a +3DOS header if it has one (NextBASIC's
+; SAVE ... CODE writes one). Without the file the table stays as it is, and a
+; value over 127 is left out.
+terr_load:
+            ld ix, terr_file
+            ld a, SPARE_PAGE
+            ld b, 1
+            call load_file
+            jp nc, tr_read
+            xor a                   ; (no red border: it needn't be there)
+            out ($FE), a
+            ret
+tr_read:
+            ld a, SPARE_PAGE
+            nextreg $57, a
+            ld hl, WINDOW
+            ld a, (hl)
+            cp 'P'                  ; "PLUS3DOS": the header first
+            jp nz, tr_head
+            ld de, 128
+            add hl, de
+tr_head:
+            ld a, (hl)
+            cp 'D'
+            jp nz, tr_done
+            inc hl
+            ld a, (hl)
+            cp 'O'
+            jp nz, tr_done
+            ld de, 16 + 13 - 1      ; territory 1's gold
+            add hl, de
+            ld de, DSEG + $0695 + 15 + 6    ; its vassals in the table (T_VASSALS; T_INCOME after)
+            ld b, 18
+tr_terr:
+            ld a, (hl)              ; the gold
+            cp 128
+            jp nc, tr_vassals
+            inc de
+            ld (de), a
+            dec de
+tr_vassals:
+            inc hl
+            ld a, (hl)
+            cp 128
+            jp nc, tr_next
+            ld (de), a
+tr_next:
+            push bc
+            ld bc, 15               ; the next record's gold
+            add hl, bc
+            ex de, hl
+            add hl, bc              ; the next territory (15 bytes each)
+            ex de, hl
+            pop bc
+            djnz tr_terr
+tr_done:
+            ld a, (win_page)
+            nextreg $57, a
+            ret
+
 ; The scenes' sprite files, read from the card when a scene needs them, into
 ; the pages the opening's pictures leave once the game has begun (SCENE_PAGE
 ; on): A = 0 the siege's (Be), 1 the tournament's (BX), 2 the lane's (BY).

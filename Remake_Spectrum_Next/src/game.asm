@@ -1453,6 +1453,9 @@ om_end:
 
 ; 1A91: A = 1 when the month goes on (the orders other than Pass and Options: not yet)
 orders_menu:
+#ifdef ENDTEST
+            call end_test
+#endif
             call redraw_map
             ld hl, $2BC2
             call dialog
@@ -1498,6 +1501,69 @@ om_pass:
 
 
 ; ------------------------------------------------------------------ the month (1B44)
+
+; THE END (Bb item 6) at 100, E: drawn, shown, and its slot's columns put back
+; on the back page (the screen keeps it)
+the_end:
+            xor a
+            ld b, 6
+            ld c, END_PAGE
+            ld hl, 100
+            call slot_set
+            call sprites_draw
+            call present
+            call sprites_erase
+            xor a
+            call slot_at
+            ld (ix + 0), 0
+            ret
+
+#ifdef ENDTEST
+; The test build's (DOTC_TEST.NEX): W, L or H held as the orders come up
+; sets up an ending, reached once the month's orders are done: W the three
+; Norman castles the player's (won), L a Saxon rival's (lost), H the home
+; castle a Norman's (lost)
+end_test:
+            ld bc, $FBFE            ; Q W E R T
+            in a, (c)
+            bit 1, a
+            jp nz, et_l
+            ld a, (DSEG + D_PLAYER)
+            jp et_three
+et_l:
+            ld b, $BF               ; Enter L K J H
+            in a, (c)
+            bit 1, a
+            jp nz, et_h
+            ld a, (DSEG + D_PLAYER) ; a Saxon not the player: 2, or 3
+            cp 2
+            ld a, 2
+            jp nz, et_three
+            inc a
+et_three:
+            ld (DSEG + $073E), a
+            ld (DSEG + $075C), a
+            ld (DSEG + $077A), a
+            ret
+et_h:
+            bit 4, a
+            ret nz
+            ld c, S_HOME
+            call player_w           ; the home territory: TERR(t) + T_OWNER, a Norman's
+            ld h, 0
+            ld d, h
+            ld e, l
+            add hl, hl
+            add hl, hl
+            add hl, hl
+            add hl, hl
+            or a
+            sbc hl, de
+            ld de, DSEG + $0695 + 4
+            add hl, de
+            ld (hl), 4
+            ret
+#endif
 
 ; the back page cleared (colour 0)
 clear_back:
@@ -1586,6 +1652,8 @@ mo_three:
             call present
             ld hl, $36
             call wait_ticks
+            ld e, 30
+            call the_end
             call wait_tune
             jp mo_home
 mo_lost:
@@ -1594,6 +1662,8 @@ mo_lost:
             call play_tune
             ld hl, $3E93
             call dialog
+            ld e, 116
+            call the_end
             call wait_tune
 mo_home:
             ld c, S_HOME            ; the home castle
@@ -1614,6 +1684,8 @@ mo_home:
             call clear_back
             ld hl, $3D5A
             call dialog
+            ld e, 127
+            call the_end
             call wait_tune
             jp mo_over
 mo_held:

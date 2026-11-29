@@ -203,6 +203,7 @@ pre_next:
             cp 6
             jp nz, pre_load
             call map_keep           ; and the map
+            call terr_load          ; the territories' gold and vassals, if changed (TERR.DAT)
             call read_clock
             ei
 
@@ -399,6 +400,9 @@ tick_acc:   dw 0                ; ... towards the next BIOS tick
 ret_acc:    dw 0                ; ... towards the PC's next retrace
 retraces:   db 0                ; the PC's retraces (60 a second)
 pr_retrace: db 0                ; retraces at the last present
+pp_shown:   db 0                ; retraces at the last paced frame (pace_wait)
+pp_pace:    db 0
+pp_first:   db 0                ; the animation's first frame to come (pace_reset)
 bios_ticks: dw 0                ; the BIOS clock (int 1Ah's low word)
 bios_hi:    db 0                ; (its high word's low byte)
 ovl_cur:    db $FF              ; the page in slot 1 (FFh: the ROM)
@@ -440,6 +444,7 @@ lp_pic:     db 0
 lp_pg:      db 0
 pic_handle: db 0
 pic_name:   db "DOTC_GFX/CB.PIC", 0
+terr_file:  db "TERR.DAT", 0
 pic_loaded: ds 20               ; 1: in the cache
 pic_page:   db CACHE_PAGE, CACHE_PAGE + 4, CACHE_PAGE + 8, CACHE_PAGE + 12, CACHE_PAGE + 16, CACHE_PAGE + 20
             db SPARE_PAGE, SPARE_PAGE, SPARE_PAGE, SPARE_PAGE, SPARE_PAGE

@@ -119,7 +119,9 @@ void sys_set_speed(double s) { (void)s; }
  * next of REF_POLL_KEYS. REF_POLL_N=n: reads a frame apart (30 ms to 0.25 s
  * after the one before: a sword fight's, each frame's flush_keys aside) get it
  * at the n-th of such a run since the last given instead (the same reads in the Next's program: the same moves in the
- * fight, however fast each draws its frames); quicker ones as before. */
+ * fight, however fast each draws its frames); quicker ones as before.
+ * REF_POLL_LOG=seconds: each read for 4 s from then written to stderr, paced
+ * or quick, with the count (to compare with the Next's). */
 static void pokes_due(void)
 {
     static const char *p;
@@ -163,6 +165,8 @@ int bios_key(void)
         if (t - last > 0.1 || paced) since = t;
         last = t;
         if (paced && t >= atof(pf)) count++;
+        if (getenv("REF_POLL_LOG") && t >= atof(getenv("REF_POLL_LOG")) && t < atof(getenv("REF_POLL_LOG")) + 4)
+            fprintf(stderr, "poll %.4f %s %d\n", t, paced ? "paced" : "quick", count);
         if (t >= atof(pf) && (every && count >= every || t - since >= 1.0)) {
             count = 0;
             static const char *pk;      /* REF_POLL_KEYS=1C,50,...: these first (hex scan codes), then Enter */

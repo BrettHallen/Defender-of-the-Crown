@@ -238,12 +238,9 @@ rd_spark:
             ld a, c
             ld (sp_y), a
             call sp_xor
-            ld b, SWORD_PACE        ; held as long as a frame
-sp_show:
-            push bc
+            ld a, SWORD_PACE        ; held as long as a frame
+            call pace_wait
             call present
-            pop bc
-            djnz sp_show
             ld hl, (sp_bar)
             call rd_bar_shorten
 sp_xor:
@@ -429,6 +426,7 @@ bg_pose:
 ; limit or is captured. (sf_attack: The Attack, with the two behind.)
 rd_sword_fight:
             ld (sf_attack), a
+            call pace_reset
             ld a, $FF
             ld (sf_di), a
 sf_frame:
@@ -439,12 +437,11 @@ sf_frame:
             ld c, 0
             call rd_pose
             call sprites_draw
-            ld b, SWORD_PACE        ; (keys pressed meanwhile are read next)
-sf_show:
-            push bc
+            ld a, SWORD_PACE        ; (keys pressed meanwhile are read next)
+            call pace_wait
             call present
-            pop bc
-            djnz sf_show
+            ld a, SWORD_PACE
+            call pace_held
             ld hl, (DSEG + F_X)     ; retreated
             ld de, (DSEG + D_LIMIT_BACK)
             or a

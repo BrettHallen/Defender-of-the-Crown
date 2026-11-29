@@ -1703,6 +1703,71 @@ mark_none:
             ld (dirty_hi), hl
             ret
 
+; An animation's frame every A retraces (the sword fight's, the joust's), then
+; present or present_bottom: the wait until A retraces after the last such
+; frame was shown, at once if that has passed (or the last was long ago). The
+; original presents A times, each waiting for a retrace, its drawing taking
+; no time; here the drawing takes up to a retrace or two, which this takes
+; out of the wait, so the frames come as often as there.
+pace_wait:
+            push af
+            call sys_check
+            pop af
+            ld (pp_pace), a
+            ld hl, pp_shown
+            add a, (hl)
+            ld b, a                 ; the retrace due
+            ld c, a
+pw_wait:
+            ld a, (retraces)
+            ld l, a
+            ld a, c
+            sub l                   ; retraces to go: 1 to the pace (A) waits
+            jp z, pw_due
+            ld hl, pp_pace
+            cp (hl)
+            jp z, pw_halt
+            jp nc, pw_due           ; (more: the last frame was long ago)
+pw_halt:
+            call idle
+            jp pw_wait
+pw_due:
+            ld a, (retraces)
+            ld (pp_shown), a
+            ret
+
+; an animation's start: its first frame at once (pace_wait), then held
+; (pace_held)
+pace_reset:
+            ld a, (retraces)
+            sub 64
+            ld (pp_shown), a
+            ld a, 1
+            ld (pp_first), a
+            ret
+
+; after present: the animation's first frame held A - 1 retraces more, as the
+; original holds each, so the keys are read after the same time as there;
+; the next frame due A retraces after that (a frame's keys read A retraces
+; after the last's, as there). The frames after it go on at once.
+pace_held:
+            ld hl, pp_first
+            ld c, (hl)
+            ld (hl), 0
+            dec c
+            ret nz
+            dec a
+            ret z
+            ld b, a
+ph_retrace:
+            push bc
+            call retrace
+            pop bc
+            djnz ph_retrace
+            ld a, (retraces)
+            ld (pp_shown), a
+            ret
+
 ; 9902: the retrace, then the back page to the screen (the columns that changed)
 present:
             ld a, (retraces)        ; a retrace since the last (the drawing took that long): at once

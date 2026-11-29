@@ -169,8 +169,9 @@ class Next:
         while self.pokes and t >= self.pokes[0][0]:
             _, a, w = self.pokes.pop(0)
             self.ds_poke(a, w)
-        if self.poll_from is None or self.release_at is not None:
+        if self.poll_from is None:
             return
+        held = self.release_at is not None   # (a key given still held: these reads count, but give none)
         paced = self.poll_n and self.poll_last is not None and t - self.poll_last >= 0.03
         if not paced and self.poll_quick or self.poll_last is not None and t - self.poll_last > 0.25:
             self.poll_count = 0          # (a run of polls a frame apart, each frame's flush aside: from its first)
@@ -180,6 +181,8 @@ class Next:
         self.poll_last = t
         if paced and t >= self.poll_from:
             self.poll_count += 1
+        if held:
+            return
         if t >= self.poll_from and self.poll_n and self.poll_count >= self.poll_n:
             self.poll_count = 0      # (as the reference: this read gets it)
             key = self.poll_keys.pop(0) if self.poll_keys else "ENTER"
@@ -578,7 +581,8 @@ def compare(name, mine, ref, out_dir, slack=0.8, early=None, marks=None):
                              f"{min(a[x] for x in only_mine) if only_mine else 0:.2f} s), {len(only_ref)} of its the "
                              f"Next never shows (the first at {min(b[x] for x in only_ref) if only_ref else 0:.2f} s): "
                              f"see {out_dir}/{name}_*.png")
-    timed = [x for x in a if not (early and early[0] <= b[x] < early[1] and a[x] <= b[x])]
+    windows = [early] if early and not isinstance(early[0], tuple) else (early or [])
+    timed = [x for x in a if not any(w[0] <= b[x] < w[1] and a[x] <= b[x] for w in windows)]
     worst = max(abs(a[x] - b[x]) for x in timed)
     if worst > slack:
         x = max(timed, key=lambda x: abs(a[x] - b[x]))
@@ -922,6 +926,45 @@ RAID_KEYS = [(110.0, "2"), (110.3, "2"), (110.6, "ENTER"), (112.0, "4"), (112.5,
 DS_RAID = [("the raid", 0x8C7, 0x8C9), ("the fight", 0xAF2, 0xB32)]
 
 
+def ending(build, ref_dir, L, name, pokes, what, num):
+    """the game's end: at the first orders the data segment is changed (END_POKES), then Pass, then
+    Enter at each wait from 114 s (end_*.rec): the ending's dialogs, THE END, Would you like to play again?"""
+    nex = build / "sd" / "DOTC" / "DOTC.NEX"
+    nx = Next(nex, L, build / "sd" / "DOTC")
+    ref = [f for f in read_rec(ref_dir / f"end_{name}.rec") if f[0] < END_UNTIL[name]]
+    nx.run(until=lambda: bool(nx.frames))
+    d = nx.frames[0][0] - ref[0][0]
+    nx.pokes = [(END_POKE_AT + d, a, w) for a, w in pokes]
+    nx.auto_from = MONTHS_AUTO + d
+    marks = []
+    kw = nx.key_waiting
+    def key_waiting():
+        n = nx.auto_n
+        kw()
+        if nx.auto_n != n:
+            marks.append(nx.t / CPU_HZ)
+    nx.key_waiting = key_waiting
+    press_keys(nx, SHERWOOD_KEYS + MONTH_KEYS, [f for f in ref if f[0] < 1])
+    nx.run(seconds=END_UNTIL[name] + d + 4)
+    ref_marks = [float(x) for x in (ref_dir / f"end_{name}.marks").read_text().split()]
+    ref_marks = [m for m in ref_marks if m < END_UNTIL[name]]
+    marks = [m for m in marks if m < END_UNTIL[name] + d + 4]
+    n, shown, ref_shown, worst = compare(f"end_{name}", nx.shown(), ref, build / "check", slack=1.0,
+                                         early=[CHOICE_UP, END_TUNE[name]], marks=(marks[:len(ref_marks)], ref_marks))
+    print(f"{num}. {what}: the reference's {n} different screens, pixel for pixel, first shown within "
+          f"{worst * 1000:.0f} ms of its ({shown} screens shown, the reference {ref_shown})")
+
+
+END_POKE_AT = 109.0
+# Would you like to play again? comes when tune 9Dh's Tandy music ends, before the speaker timing the
+# reference waits for (wait_tune, as at the opening); 9Eh's (the win) ends with it
+END_TUNE = {"win": (0, 0), "lose": (130.0, 139.3), "home": (130.0, 139.3)}
+END_UNTIL = {"win": 142.6, "lose": 139.3, "home": 139.3}    # to Would you like to play again? (Yes: the opening again)
+END_WIN = [(0x73E, 0x1E01), (0x75C, 0x1E01), (0x77A, 0x1E01)]    # the three Norman castles the player's (side 1)
+END_LOSE = [(0x73E, 0x1E02), (0x75C, 0x1E02), (0x77A, 0x1E02)]   # side 2's, a Saxon rival
+END_HOME = [(0x6E4, 0x1E04)]                                      # the player's home castle (5) a Norman's
+
+
 def conquest(build, ref_dir, L):
     """the player's orders on the map: Read Map (Lincolnshire), Seek Conquest:
     Transfer Forces (4 soldiers), then the campaign army sent into Lincolnshire,
@@ -997,6 +1040,18 @@ SHERWOOD_END = 103.2                    # the reference goes on to the first mon
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "--only":
+        build = Path("build")
+        L = load_map(build / "main.map")
+        for c in sys.argv[2:]:
+            if c.startswith("end_"):
+                k = c[4:]
+                ending(build, build / "ref", L, k, {"win": END_WIN, "lose": END_LOSE, "home": END_HOME}[k], c, 0)
+            elif c == "music":
+                music(build, L)
+            else:
+                globals()[c](build, build / "ref", L)
+        return
     build = Path(sys.argv[1] if len(sys.argv) > 1 else "build")
     ref_dir = Path(sys.argv[2] if len(sys.argv) > 2 else build / "ref")
     L = load_map(build / "main.map")
@@ -1010,6 +1065,9 @@ def main():
     tournament(build, ref_dir, L)
     raid(build, ref_dir, L)
     rescue(build, ref_dir, L)
+    ending(build, ref_dir, L, "win", END_WIN, "the end, won (the three Norman castles held)", 10)
+    ending(build, ref_dir, L, "lose", END_LOSE, "the end, lost (the Norman castles a rival's)", 11)
+    ending(build, ref_dir, L, "home", END_HOME, "the end, lost (the home castle fallen)", 12)
     print("all checks passed")
 
 
