@@ -31,7 +31,7 @@ Output is a standard 32,000-byte ST low-res screen. `tools/nqo2png.py` converts 
 
 41 of the 43 files decode to exactly their file length.
 - `BATSPR.NQO` has trailing zero padding after its data. It is fine.
-- **`LCSHAD5.NQO` is damaged on this disk.** Its first 4.5 clusters are zeros, followed by a stray directory fragment. It is one of the love-scene silhouette frames (it goes with `LCSHAD3`/`LCSHAD4`), so it needs another dump.
+- **`LCSHAD5.NQO` was lost on every known dump** (its five clusters held zeros and a stray piece of directory). `LCSHAD3`-`5` are not pictures but the love scene's candle light: each bitplane is one 1-bit frame, copied in turn into `ROOMWALL`'s plane 3 (text+$13F88), 12 frames in all. `LCSHAD5` (the last four) has been rebuilt from the Amiga version's `love3.scene` and patched into `Defender_of_the_Crown.st`; see `../Original_Amiga/README.md`. The image before that patch is `Disk_Images/_to_delete/Defender_of_the_Crown_before_LCSHAD5.st`.
 
 Picture contents: title, Saxon/Norman castles (`SCASTLE`, `NCASTLE`, `SAXLONG`, `NORMLONG`), jousting (`GALLERY`, `SIDE`, `SIDESPR`, `JOUSTOP`, `JTOPSPR`, `GKNIGHT`), sword fighting (`INTERIOR`, `FIGHTERS`, `FSHADOW`, `COURT`), siege (`CATPULT1/2`), battle (`BATBACK`, `BATSPR`, `CHARGE1`), maps (`COMMAP`, `TACTMAP`, `TACTSPR`), UI (`MENUSPR`, `STATUS`, `PARCH`, `ALPHA` font sheet, `NAMES`), portraits (`FACES`), story scenes (`TRUMP`, `TENTS`, `PLOTTERS`, `CROWNING`, `BEDROOM`, `ROOMWALL`, `GIRL1/2`, `BDRMSPR`, `LCSHAD3-5`), and `SPRITES` (castle icons and "The End").
 
@@ -78,7 +78,7 @@ The decrypted blob is position-independent 68000 code plus data (`analysis/disas
 - **Samples:** the samples could be played through the Next's DAC (Specdrum/Covox ports), driven by DMA or the CTC.
 
 ## Open items
-- Find a clean dump for `LCSHAD5.NQO` (for example the original 2-disk set, or another .ST/.STX image).
+- A clean dump of disk 2 (tracks 80-81) would show the real `LCSHAD5.NQO`, to check the rebuilt one against.
 - Decode the YM pattern/note format in `MUSIC_decrypted.bin` ($11BE–$1BF3) into a tracker-style listing.
 - Identify what each of the 12 samples is and where the game triggers it.
 - Map sprite sheets to their frame rectangles (the cut-out tables live in `DOC.TOS`).
