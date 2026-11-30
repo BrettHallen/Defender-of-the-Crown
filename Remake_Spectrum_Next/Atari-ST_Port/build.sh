@@ -22,5 +22,18 @@ fi
 mkdir -p build
 rm -f build/sd/DOTC-ATARI/DOTC-ATARI.NEX         # (a failed build leaves none behind)
 python3 tools/convert.py "$IMAGE" build
+# the territory editor, shared with the IBM PC port (../Territory_Editor), beside the game; convert.py
+# writes this version's own TERR.DAT and TERRDEF.DAT there (the ST's vassals aren't the IBM PC's)
+if [ -f ../Territory_Editor/TERREDIT.BAS ]; then
+    cp ../Territory_Editor/TERREDIT.BAS build/sd/DOTC-ATARI/
+fi
 zxbasm --zxnext src/main.asm -o build/main.bin -M build/main.map
-python3 tools/make_nex.py build/main.bin build/sd/DOTC-ATARI/DOTC-ATARI.NEX
+python3 tools/syms.py build/main.map build/main_syms.asm      # the program's labels, for the overlays
+OVERLAYS=""
+for ov in gfx:2 month:3; do                                     # each overlay and its page (src/defs.asm OV_...)
+    name=${ov%%:*}; page=${ov##*:}
+    zxbasm --zxnext src/ov_$name.asm -o build/ov_$name.ovl -M build/ov_$name.map
+    OVERLAYS="$OVERLAYS $page:build/ov_$name.ovl"
+done
+python3 tools/make_nex.py build/main.bin build/sd/DOTC-ATARI/DOTC-ATARI.NEX \
+    12:build/st_mem.bin 64:build/parch0.bin 72:build/parch1.bin $OVERLAYS

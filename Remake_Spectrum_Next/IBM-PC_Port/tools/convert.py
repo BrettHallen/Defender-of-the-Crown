@@ -48,6 +48,9 @@ import sys
 import zlib
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "Territory_Editor"))
+import terr_dat                                              # TERR.DAT's format, shared by both Next versions
+
 DISK_SIZE = 0x5A000
 SCREEN_W, SCREEN_H = 320, 200
 TOP = 28                       # 320x200 centred in 256 lines
@@ -647,26 +650,14 @@ def write_png(path, rgb, w, h):
 # ------------------------------------------------------------------ main
 
 def territories(bh):
-    """TERR.DAT (and TERRDEF.DAT, the same, for TERREDIT.BAS's reset): each
-    territory's gold a month and vassals, as the game's table holds them, for
-    the player to change. 16-byte records: "DOTC TERRITORIES", then territories
-    1-18: the name (12 letters), 1 for a castle, the gold, the vassals, 0;
-    after a +3DOS header for 49152 (as NextBASIC's SAVE ... CODE writes it)"""
-    recs = bytearray(b"DOTC TERRITORIES")
+    """TERR.DAT (../../Territory_Editor/terr_dat.py): the game's table's gold a
+    month and vassals for territories 1-18, with their names and castles"""
+    terrs = []
     for t in range(1, 19):
         o = 0x695 + 15 * t
         p = bh[o] | bh[o + 1] << 8
-        name = bh[p:bh.index(0, p)][:12]
-        recs += name.ljust(12, b" ") + bytes([1 if bh[o + 5] else 0, bh[o + 7], bh[o + 6], 0])
-    h = bytearray(128)
-    h[0:8] = b"PLUS3DOS"
-    h[8], h[9], h[10] = 0x1A, 1, 0
-    h[11:15] = (len(recs) + 128).to_bytes(4, "little")
-    h[15] = 3                                          # code
-    h[16:18] = len(recs).to_bytes(2, "little")
-    h[18:20] = (49152).to_bytes(2, "little")
-    h[127] = sum(h[:127]) & 0xFF
-    return bytes(h) + bytes(recs)
+        terrs.append((bh[p:bh.index(0, p)], bh[o + 5], bh[o + 7], bh[o + 6]))
+    return terr_dat.territories_file(terrs)
 
 
 def main():
@@ -695,12 +686,9 @@ def main():
     if len(bh) > DS_SIZE:
         raise SystemExit("BH is larger than the Next's data segment")
     (out / "ds.bin").write_bytes(bh + bytes(DS_SIZE - len(bh)))
-    terr = territories(bh)                                   # beside DOTC-IBM.NEX: TERR.DAT and its editor
+    terr = territories(bh)                                   # beside DOTC-IBM.NEX: TERR.DAT (build.sh copies its editor)
     (sd.parent / "TERR.DAT").write_bytes(terr)
     (sd.parent / "TERRDEF.DAT").write_bytes(terr)
-    import make_bas
-    (sd.parent / "TERREDIT.BAS").write_bytes(make_bas.plus3dos(make_bas.tokenize(
-        (Path(__file__).parent.parent / "src" / "territories.txt").read_text())))
     sprites = tandy_sprites(dat)
     (out / "spr_font.bin").write_bytes(sprite_blob(sprites[F_FONT]))
     (out / "spr_chars.bin").write_bytes(sprite_blob(sprites[F_CHARS]))

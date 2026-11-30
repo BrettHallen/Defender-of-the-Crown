@@ -19,6 +19,8 @@ if ! command -v zxbasm >/dev/null 2>&1; then
 fi
 mkdir -p build
 python3 tools/convert.py "$GAME_DAT" build
+sh ../Territory_Editor/build.sh                                  # the territory editor, beside the game
+cp ../Territory_Editor/TERREDIT.BAS build/sd/DOTC-IBM/
 # the game (DOTC-IBM.NEX), then the test build (DOTC-IBM-TEST.NEX: W, L or H held at the orders sets up an ending)
 nex() {
     main=$1; out=$2

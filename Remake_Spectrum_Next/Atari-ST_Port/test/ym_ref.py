@@ -9,7 +9,9 @@ decrypted, tools/convert.py: build/music_driver.bin) run on a 68000 emulator
 (pip install machine68k: Musashi), its sound chip's ports ($FF8800, $FF8802)
 and the video's sync mode ($FF820A: 50 Hz) modelled. start(n) calls its
 $0AC6 with D0 = n, frame() its vertical-blank routine ($0BB6); regs() is its
-own copy of the YM's registers 0-10 ($0FD0), as ym.asm keeps them.
+own copy of the YM's registers 0-10 ($0FD0), as ym.asm keeps them. The ST is
+at 50 Hz (the sync mode's bit 1 set), as a European ST: the driver runs every
+frame.
 """
 import machine68k as m
 
@@ -35,7 +37,7 @@ class Driver:
             a = addr & 0xFFFFFF
             if a == 0xFF8800:
                 return self.ym[self.sel]
-            return 0x02 if a == 0xFF820A else 0
+            return 0x02 if a == 0xFF820A else 0     # ($FF820A: 50 Hz)
         for wd in (0, 1, 2):
             self.mem.set_special_range_write_func(0xFF0000, wd, w)
             self.mem.set_special_range_read_func(0xFF0000, wd, r)

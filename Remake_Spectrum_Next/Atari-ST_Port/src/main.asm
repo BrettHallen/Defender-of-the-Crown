@@ -4,10 +4,12 @@
 ; Original game by Cinemaware (Kellyn Beeck, Jim Sachs, ...)
 ;
 ; main.asm: the game for the Next, from the Atari ST version (DOC.TOS and its
-; MUSIC.DAT). So far (the first step): the ST's 43 pictures in their own
-; colours, and its music, played by its own driver ported to the Z80 (ym.asm).
-; Left and right go through the pictures, up and down through the tunes,
-; Enter plays the tune again, Space stops it, V stretches the picture to 4:3.
+; MUSIC.DAT). So far: the opening (opening.asm: the credits, the title, the
+; story, the choice of character, Sherwood Forest), with the ST's music played
+; by its own driver ported to the Z80 (ym.asm). Then, until the game itself
+; is here, the 43 pictures and the 8 tunes: left and right go through the
+; pictures, up and down through the tunes, Enter plays the tune again, Space
+; stops it. V stretches the picture to 4:3 throughout.
 ;
 ; Memory (8K pages; slots are the Z80's 8K windows):
 ;   slots 0, 1  0000h  the ROM (esxDOS's calls need it); slot 0 reads pictures
@@ -15,8 +17,10 @@
 ;   slots 5-6   A000h  this code and the music data: the vectors at DF00h, the stack below
 ;   slot 7      E000h  the window onto Layer 2's pages (and the files' while reading)
 ;
-;   pages 12-14  the data segment     pages 50-59  Layer 2: the back page
-;   pages 40-49  Layer 2: the screen  pages 60-63  the picture read from the card
+;   pages 12-14  DOC.TOS's memory    pages 60-63  the picture read from the card
+;                (BSS, then data)    pages 64-71  the parchment, type 0 (layers)
+;   pages 40-49  Layer 2: the screen  pages 72-81  the parchment, type 1
+;   pages 50-59  Layer 2: the back    pages 82-91  the picture, in Layer 2's shape
 ;
 ; Assemble with Boriel's zxbasm (pip install zxbasic):
 ;   zxbasm --zxnext src/main.asm -o build/main.bin
@@ -63,7 +67,7 @@ hi_fill:
 
 ; ------------------------------------------------------------------ Layer 2, 320x256
 
-            call clear_buffers      ; colour 0 (the ST's border colour) all round
+            call clear_buffers      ; colour 0 (the ST's border colour) all round (and the clean copy)
             nextreg $15, $00        ; sprites off; layer order: sprites, Layer 2, ULA
             nextreg $70, $10        ; Layer 2 320x256 8-bit, palette offset 0
             nextreg $12, SCREEN_BANK
@@ -75,6 +79,7 @@ hi_fill:
             nextreg $18, 159        ; x2
             nextreg $18, 0          ; y1
             nextreg $18, 255        ; y2
+            nextreg $43, $10        ; the palette written from now on: Layer 2's first (pal_out_range)
             call set_palette        ; (all black so far)
             ld bc, LAYER2_PORT
             ld a, $02               ; Layer 2 on
@@ -118,6 +123,12 @@ hi_fill:
             ld h, (hl)
             ld l, a
             ld (ctc_step), hl
+            ld d, h                 ; and in 65536ths of a 60 Hz blank: * 6 / 5
+            ld e, l
+            ld c, 5
+            call div_hl_c
+            add hl, de
+            ld (blank_step), hl
             pop hl
             ld de, ay_scales
             add hl, de
@@ -155,16 +166,43 @@ hi_fill:
             out (c), a
             in a, (c)
             ld (ctc1_last), a
+            ld bc, $FBDF            ; the mouse's counts as they are (mouse_latch)
+            in a, (c)
+            ld (mouse_lx), a
+            ld bc, $FFDF
+            in a, (c)
+            ld (mouse_ly), a
             ei
 
-; ------------------------------------------------------------------ the pictures and tunes
+; ------------------------------------------------------------------ the opening, then the pictures and tunes
 
+            ld a, (start_viewer)    ; (the test's way straight to the pictures)
+            or a
+            jp nz, viewer
+            call terr_load          ; the territories' gold and vassals, if changed (TERR.DAT)
+            call opening
+            ld (opening_cut), a
+            ld a, 1                 ; from now on, pictures fade out and in (-$1408)
+            ld (fading), a
+            call hate_init          ; $542A
+            call choose_character   ; $1004C (the player's home chosen there)
+            ld a, (opening_cut)     ; Sherwood, unless the opening was cut short
+            or a
+            call z, sherwood
+            call new_game           ; $3228
+            jp month_loop           ; $3782: the months (ov_month.asm), to the game's end
+
+viewer:
             xor a
-            ld (cur_pic), a
+            ld (fading), a
+            ld (view_pic), a
             ld (cur_tune), a
             call view_picture
+            ld a, (start_viewer)    ; (after the game's start, silent as the ST's month: Enter plays)
+            or a
             ld a, (cur_tune)
-            call ym_start
+            call nz, ym_start
+            call get_key            ; (the keys latched before: the choice's Enter not taken again)
 view_loop:
             call get_key
             cp KEY_RIGHT
@@ -182,19 +220,19 @@ view_loop:
             call music_stop
             jp view_loop
 vl_next:
-            ld a, (cur_pic)
+            ld a, (view_pic)
             inc a
             cp NUM_PICS
             jp c, vl_show
             xor a
             jp vl_show
 vl_prev:
-            ld a, (cur_pic)
+            ld a, (view_pic)
             sub 1
             jp nc, vl_show
             ld a, NUM_PICS - 1
 vl_show:
-            ld (cur_pic), a
+            ld (view_pic), a
             call view_picture
             jp view_loop
 vl_tune_up:
@@ -213,15 +251,11 @@ vl_tune:
             call ym_start
             jp view_loop
 
-; picture cur_pic: read, drawn on the back page, shown with its colours
+; picture view_pic shown with its colours
 view_picture:
-            ld a, (cur_pic)
-            call load_picture
-            ret c
-            call show_picture
-            ld a, 1
-            ld (pal_late), a
-            jp present
+            ld a, (view_pic)
+            ld hl, 0
+            jp show_pic
 
 ; ------------------------------------------------------------------ helpers
 
@@ -235,19 +269,115 @@ get_reg:
 
 #include "sys.asm"
 #include "gfx.asm"
+#include "opening.asm"
+#include "game.asm"
 #include "ym.asm"
+
+; ------------------------------------------------------------------ the overlays
+
+; The game beyond its opening is in overlays: 8K pages (defs.asm OV_...)
+; assembled at 2000h, each paged into slot 1 while it runs. A stub calls one
+; of an overlay's entries (its table of jumps at 2000h):
+;       call ovl_go
+;       db page
+;       dw entry
+; with A, BC, DE, HL as the caller left them; the entry returns through
+; ovl_ret, which puts back the page that was there (the ROM, or the overlay
+; that called it), its A, BC, DE, HL and flags kept. ovl_cur is the page in
+; slot 1: the file calls (files_off) put it back.
+ovl_go:
+            ld (og_a), a
+            ld (og_hl), hl
+            pop hl                  ; the stub's page and entry
+            ld a, (ovl_cur)
+            ld (og_prev), a
+            ld a, (hl)
+            ld (ovl_cur), a
+            nextreg $51, a
+            inc hl
+            ld a, (hl)
+            inc hl
+            ld h, (hl)
+            ld l, a
+            ld (og_jump + 1), hl
+            ld hl, (og_prev)        ; the page to put back (L), on the stack
+            push hl
+            ld hl, ovl_ret
+            push hl
+            ld hl, (og_hl)
+            ld a, (og_a)
+og_jump:
+            jp $2000
+ovl_ret:
+            ld (og_a), a
+            ex (sp), hl             ; L: the page that was there
+            ld a, l
+            ld (ovl_cur), a
+            nextreg $51, a
+            pop hl
+            ld a, (og_a)
+            ret
+
+; the stubs: the overlays' entries, by their names
+month_loop:                         ; $3782: the months, for ever
+            call ovl_go
+            db OV_MONTH
+            dw $2000
+pic_slot:                           ; $3CAE: A = the picture -> A = its slot (read from the card if need be)
+            call ovl_go
+            db OV_GFX
+            dw $2000
+blit_sprite:                        ; $48D0: bp_slot's (bp_sx, bp_sy), bp_w x bp_h on the back page at (bp_dx, bp_dy), colour 0 not
+            call ovl_go
+            db OV_GFX
+            dw $2003
+blit_plane:                         ; $4A84: the same, in colour bp_col where bp_plane is set
+            call ovl_go
+            db OV_GFX
+            dw $2006
+fill_rect:                          ; $5DA0: (bp_dx, bp_dy), bp_w x bp_h in colour bp_col
+            call ovl_go
+            db OV_GFX
+            dw $2009
+xor_rect:                           ; $5E7A: (bp_dx, bp_dy), bp_w x bp_h, each colour c to 15 - c
+            call ovl_go
+            db OV_GFX
+            dw $200C
+text_centred:                       ; $137FC: the text at HL (tx_...)
+            call ovl_go
+            db OV_GFX
+            dw $200F
+number:                             ; $50FC: HL in colour tx_col at (tx_x, tx_y)
+            call ovl_go
+            db OV_GFX
+            dw $2012
+st_glyph:                           ; $5234: letter A in colour tx_col at (tx_x, tx_y)
+            call ovl_go
+            db OV_GFX
+            dw $2015
+restore_rect:                       ; the clean copy's (bp_dx, bp_dy), bp_w x bp_h back on the back page
+            call ovl_go
+            db OV_GFX
+            dw $2018
+keep_screen:                        ; the back page to the clean copy (restore_rect's)
+            call ovl_go
+            db OV_GFX
+            dw $201B
 
 ; ------------------------------------------------------------------ data
 
-; each CTC period in 65536ths of a 50 Hz frame: 256 * 64 * 50 * 65536 / the CTC
-; clock, for each video timing (NextReg 11h): 28, 28.57, 29.46, 30, 31, 32, 33
-; MHz (VGA 0-6) and 27 MHz (HDMI)
+; each CTC period in 65536ths of a 50 Hz frame (the ST's blank): 256 * 64 * 50 *
+; 65536 / the CTC clock, for each video timing (NextReg 11h): 28, 28.57, 29.46,
+; 30, 31, 32, 33 MHz (VGA 0-6) and 27 MHz (HDMI)
 ctc_steps:  dw 1917, 1879, 1822, 1790, 1732, 1678, 1627, 1988
 ; the AY's clock (the CPU's / 16) over the ST's YM (2 MHz), * 32768, the same way
 ay_scales:  dw 28672, 29257, 30171, 30720, 31744, 32768, 33792, 27648
 ctc_step:   dw 1917
 frame_acc:  dw 0                ; towards the next vertical blank
 ticks:      dw 0                ; the vertical blanks (50 a second)
+blank_step: dw 2300             ; ctc_step * 6 / 5: each period in 65536ths of a 60 Hz blank
+blank_acc:  dw 0                ; towards the next
+blanks:     dw 0                ; the game's blanks (60 a second, as an American ST's): its waits
 ctc_count:  db 0                ; the interrupts
 ctc1_last:  db 0                ; CTC channel 1's count at the last interrupt
 ci_n:       db 0                ; channel 0's periods since then, still to count
@@ -270,8 +400,11 @@ lp_pg:      db 0
 file_handle: db 0
 pic_name:   db "DOTC_GFX/12345678.PIC", 0
 pic_names:  incbin "../build/pic_names.bin"     ; the pictures' names, 8 letters each
-cur_pic:    db 0
+cur_pic:    db $FF              ; the picture shown (the game's number)
+view_pic:   db 0
 cur_tune:   db 0
+start_viewer: db 0              ; (1: the pictures and tunes at once)
+opening_cut: db 0
 ; the screen
 win_page:   db 0                ; slot 7's page
 spr_page:   db $FF              ; slot 0's (FFh: the ROM)
@@ -279,8 +412,91 @@ dirty_lo:   dw 320              ; the back page's columns changed since the last
 dirty_hi:   dw 0                ; (none: lo > hi)
 cb_col:     dw 0
 cb_end:     dw 0
-pal_next:   ds 32               ; the colours set_palette will show (the Next's 2 bytes each)
+pic_pal:    ds 32               ; the picture's colours (ST words: 0RGB)
+pic_flag:   db 0                ; its flag: the colours cycled (first, last nibbles)
+hw_pal:     ds 32               ; the colours shown
+cyc_flag:   db 0                ; the colours cycled now ($140A)
+cyc_count:  db 0                ; blanks to the next move ($1338)
+cc_saved:   dw 0
+fd_more:    db 0
 pal_late:   db 0                ; 1: set_palette with the next present
+fading:     db 0                ; pictures fade out and in ($1408)
+pace_t:     dw 0                ; pace_mark's time (blanks)
+wf_t:       dw 0                ; wait_frames' and wait_click's start (blanks)
+wf_n:       dw 0                ; and how many
+tp_rate:    db 30               ; a page's blanks for each ten letters
+; the opening
+skipped:    db 0                ; the button cut a page short ($1096)
+character:  db 0                ; the player's character, 1-4
+sh_pic:     db 0
+sh_wait:    dw 0
+tp_type:    db 0
+tp_wait:    dw 0
+tp_text:    dw 0
+tp_fading:  db 0
+tp_cols:    ds 4                ; the parchment's layers' colours (1-3; 1 the text's too)
+tp_x:       dw 0
+tp_y:       db 0
+pa_page:    db 0
+pa_x:       dw 0
+pa_end:     dw 0
+pa_y0:      db 0
+pa_rows:    db 0
+ly_top:     db 0
+ly_wide:    dw 0
+ly_max:     dw 0
+ly_n:       dw 0
+ly_line:    db 0
+ly_nlines:  db 0
+ly_p:       dw 0
+ly_x:       dw 0
+ly_y:       db 0
+ly_left:    dw 0
+ly_widths:  ds 64               ; each line's width and count of letters (32 lines)
+ly_counts:  ds 64
+gl_rows:    dw 0
+gl_x:       dw 0
+text_buf:   ds 1024
+; the pointer
+ptr_x:      dw 160
+ptr_y:      db 100
+ptr_left:   dw 0
+ptr_top:    db 0
+ptr_shown:  db 0
+ptr_speed:  db 0
+pd_col:     db 0
+ptr_saved:  ds 256
+mouse_lx:   db 0                ; the mouse's counts at the last blank
+mouse_ly:   db 0
+mouse_dx:   dw 0                ; its moves since pointer_move last took them
+mouse_dy:   dw 0
+mouse_on:   db 0                ; 1 once it has moved: its buttons count
+pointer_def: incbin "../build/pointer.bin"     ; DOC.TOS's pointer: 16 lines of mask, dagger
+font:       incbin "../build/font.bin"         ; ALPHA's letters, 8x8
+; the overlays
+terr_file:  db "TERR.DAT", 0
+ovl_cur:    db $FF              ; the page in slot 1 (FFh: the ROM)
+og_a:       db 0
+og_hl:      dw 0
+og_prev:    dw 0
+; the drawing's parameters (ov_gfx.asm)
+bp_slot:    db 0                ; the source's slot
+bp_sx:      dw 0
+bp_sy:      dw 0
+bp_w:       dw 0
+bp_h:       dw 0
+bp_dx:      dw 0
+bp_dy:      dw 0
+bp_plane:   db 0
+bp_col:     db 0
+tx_x:       dw 0                ; the text's place, colour, and so on
+tx_y:       dw 0
+tx_col:     db 0
+tx_flag:    db 0                ; (1: to its first space)
+tx_width:   dw 0
+digit_mode: db 0                ; ($-1438: numbers in ALPHA's coloured figures)
+slot_pic:   db $FF, $FF, $FF, $FF, $FF, $FF     ; the picture in each slot
+slot_next:  db 0                ; the next to be taken when all are
 sp_pair:    db 0
 sp_n:       db 0
 code_end:

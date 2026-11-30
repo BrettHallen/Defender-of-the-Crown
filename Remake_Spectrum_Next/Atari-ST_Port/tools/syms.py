@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Defender of the Crown (1986) - Spectrum Next remake
+Defender of the Crown (1987) - Spectrum Next remake, from the Atari ST version
 Nov 2026 using Claude Opus 5.5
 "Guided" by Brett Hallen
 

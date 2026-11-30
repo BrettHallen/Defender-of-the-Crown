@@ -17,12 +17,25 @@ convert.py: everything the Next needs, from your own Atari ST disk image
   - MUSIC.DAT decrypted (each longword EORed with the key the protection
     program "P" leaves at $43A) and its music data, for the Z80 driver
     (src/ym.asm): build/music.bin, the driver's offsets $0FD0-$1BF3
+  - DOC.TOS's memory (tools/doctos.py): its BSS, as its start-up routine
+    fills it, then its data segment (the game's text and tables), as the
+    program has them with A4 between the two: build/st_mem.bin, which the
+    Next keeps at 4000h (slots 2-4), so that A4 + offset is the ST's own
+  - the font (ALPHA's fourth plane, 8x8 a letter, 32 to a row, by ASCII
+    code): build/font.bin, 8 bytes a letter, the left pixel in bit 7
+  - the parchment (PARCH's first three planes, as DOC.TOS's text_page paints
+    them, $132E6 and $4A84): for each page type, a Layer 2 image (a column
+    of 256 bytes, 32 to an 8K page) of which layer is on top at each pixel
+    (1-3; 0 none): build/parch0.bin (type 0: pages 1-8 of it) and
+    build/parch1.bin (type 1: pages 0-9); build/st_defs.asm their places
 
 Usage: python3 convert.py IMAGE.ST BUILD-FOLDER
 """
 import struct
 import sys
 from pathlib import Path
+
+import doctos
 
 PIC_FOLDER = "DOTC_GFX"
 MUSIC_KEY = 0x46DE4E55
@@ -149,13 +162,16 @@ def next_palette_bytes(rgb):
 
 
 def pic_file(px, pal, flag):
-    """the Next's picture file: 4 pages of column pairs, the palette at 1F40h, the flag at 1F60h"""
+    """the Next's picture file: 4 pages of column pairs; at 1F40h in the last page
+    the 16 ST colours (words, low byte first: 0RGB, the STE's bits left out, as
+    DOC.TOS's fade does: AND 777h), and the picture's flag at 1F60h (the colours
+    the ST cycles: the first in the high nibble, the last in the low)"""
     out = bytearray(4 * 8192)
     for p in range(160):
         o = (p // 40) * 8192 + (p % 40) * 200
         for y in range(H):
             out[o + y] = px[y * W + 2 * p] << 4 | px[y * W + 2 * p + 1]
-    pal_bytes = b"".join(next_palette_bytes(st_to_333(c)) for c in pal)
+    pal_bytes = b"".join(struct.pack("<H", c & 0x777) for c in pal)
     out[3 * 8192 + 0x1F40:3 * 8192 + 0x1F60] = pal_bytes
     out[3 * 8192 + 0x1F60] = flag
     return bytes(out[:3 * 8192 + 0x1F61])
@@ -186,13 +202,86 @@ def decrypt_music(d):
     return b"".join(struct.pack(">I", struct.unpack_from(">I", d, i)[0] ^ MUSIC_KEY) for i in range(0, 0xCD00, 4))
 
 
+# ------------------------------------------------------------------ the parchment and the font
+
+def stencil_count(w, sx):
+    """$4A84: the pixels a row of a stencil covers (w + 1, or w when it ends on a 16-pixel word's end)"""
+    return w if (w + (sx & 15)) & 15 == 0 else w + 1
+
+
+def parchment(parch_px, g):
+    """page type geometry g (sx, sy, w, h, dx, dy, ...): {(x, y): the top layer 1-3}, as text_page
+    paints PARCH's planes 0, 1 and 2 in turn"""
+    sx, sy, w, h, dx, dy = g[:6]
+    if 319 - dx - w < 0:
+        w = 319 - dx
+    count = stencil_count(w, sx)
+    top = {}
+    for layer, plane in ((1, 0), (2, 1), (3, 2)):
+        for j in range(h + 1):
+            for i in range(count):
+                if parch_px[(sy + j) * W + sx + i] >> plane & 1 and dy + j < H and dx + i < W:
+                    top[(dx + i, dy + j)] = layer
+    return top
+
+
+def layer2_image(points, pages):
+    """a Layer 2 image (column x * 256 + TOP + y) of the points, only these 8K pages"""
+    img = bytearray(10 * 8192)
+    for (x, y), v in points.items():
+        img[x * 256 + 28 + y] = v
+    return b"".join(img[p * 8192:(p + 1) * 8192] for p in pages)
+
+
+def font(alpha_px):
+    """ALPHA's fourth plane: 128 letters of 8x8 (letter c at (c % 32) * 8, (c // 32) * 8)"""
+    out = bytearray()
+    for c in range(128):
+        x0, y0 = (c % 32) * 8, (c // 32) * 8
+        for r in range(8):
+            b = 0
+            for i in range(8):
+                if alpha_px[(y0 + r) * W + x0 + i] >> 3 & 1:
+                    b |= 0x80 >> i
+            out.append(b)
+    return bytes(out)
+
+
 # ------------------------------------------------------------------ all of it
 
-PICTURES = ["TITLE", "ALPHA", "PARCH", "COMMAP", "TACTSPR", "TACTMAP", "MENUSPR", "FACES", "STATUS",
-            "BACKGRND", "BATBACK", "BATSPR", "NCASTLE", "SCASTLE", "NORMLONG", "SAXLONG", "CATPULT1",
-            "CATPULT2", "SPRITES", "TRUMP", "JOUSTOP", "JTOPSPR", "SIDE", "SIDESPR", "GALLERY", "GKNIGHT",
-            "TENTS", "CHARGE1", "COURT", "INTERIOR", "FSHADOW", "FIGHTERS", "PLOTTERS", "CROWNING",
+PICTURES = ["ALPHA", "PARCH", "COMMAP", "TACTSPR", "TACTMAP", "MENUSPR", "FACES", "STATUS", "BACKGRND",
+            "BATBACK", "BATSPR", "NCASTLE", "SCASTLE", "NORMLONG", "SAXLONG", "CATPULT1", "CATPULT2",
+            "SPRITES", "TRUMP", "JOUSTOP", "JTOPSPR", "SIDE", "SIDESPR", "GALLERY", "GKNIGHT", "TENTS",
+            "CHARGE1", "COURT", "INTERIOR", "FSHADOW", "FIGHTERS", "PLOTTERS", "TITLE", "CROWNING",
             "LCSHAD5", "BDRMSPR", "BEDROOM", "GIRL1", "GIRL2", "ROOMWALL", "LCSHAD3", "LCSHAD4", "NAMES"]
+# (the game's own numbering: DOC.TOS's table of pictures, $79C6 on)
+
+
+def territories(mem, B):
+    """TERR.DAT (and TERRDEF.DAT, the same, for the territory editor's reset):
+    each territory's gold a month and vassals as DOC.TOS has them, for the
+    player to change with ../Territory_Editor/TERREDIT.BAS, in the IBM PC
+    port's format: "DOTC TERRITORIES", then territories 1-18 in 16-byte
+    records: the name (12 letters), 1 for a castle, the gold, the vassals, 0;
+    after a +3DOS header for 49152 (as NextBASIC's SAVE ... CODE writes it).
+    The territories' records (46 bytes from A4 - 1CD8h): +2 the castle, +4
+    the vassals (the garrison's soldiers at the start), +6 the gold; the
+    name's long 4 bytes before (its low word an offset from A4)"""
+    word = lambda off: struct.unpack_from(">h", mem, B + off)[0]
+    recs = bytearray(b"DOTC TERRITORIES")
+    for t in range(1, 19):
+        r = -0x1CD8 + 46 * t
+        name = mem[B + word(r - 2):mem.index(0, B + word(r - 2))][:12]
+        recs += name.ljust(12, b" ") + bytes([1 if word(r + 2) else 0, word(r + 6) & 0xFF, word(r + 4) & 0xFF, 0])
+    h = bytearray(128)
+    h[0:8] = b"PLUS3DOS"
+    h[8], h[9], h[10] = 0x1A, 1, 0
+    h[11:15] = (len(recs) + 128).to_bytes(4, "little")
+    h[15] = 3                                          # code
+    h[16:18] = len(recs).to_bytes(2, "little")
+    h[18:20] = (49152).to_bytes(2, "little")
+    h[127] = sum(h[:127]) & 0xFF
+    return bytes(h) + bytes(recs)
 
 
 def main():
@@ -214,7 +303,41 @@ def main():
     (build / "music.bin").write_bytes(music[MUSIC_FROM:MUSIC_TO])
     names = b"".join(n.encode().ljust(8, b"\0") for n in PICTURES)
     (build / "pic_names.bin").write_bytes(names)
-    print(f"{len(PICTURES)} pictures to {gfx}, music data {MUSIC_TO - MUSIC_FROM} bytes")
+
+    # the program's memory, font and parchment
+    tos = files["DOC.TOS"]
+    text, data, B = doctos.split(tos)
+    bss = doctos.bss_image(tos)
+    mem = bss + data
+    if len(mem) > 0x5E00:
+        raise SystemExit(f"DOC.TOS's memory is {len(mem)} bytes: more than slots 2-4 hold")
+    (build / "st_mem.bin").write_bytes(mem)
+    terr = territories(mem, B)                               # beside DOTC-ATARI.NEX: TERR.DAT, and its defaults
+    (gfx.parent / "TERR.DAT").write_bytes(terr)
+    (gfx.parent / "TERRDEF.DAT").write_bytes(terr)
+
+    def bss_word(off):
+        return struct.unpack_from(">h", bss, B + off)[0]
+    pics = {n: st_pixels(unpack_nqo(files[f"PICS/{n}.NQO"])[3]) for n in ("ALPHA", "PARCH")}
+    (build / "font.bin").write_bytes(font(pics["ALPHA"]))
+    ptr = text[0x3878:0x3882]                     # the mouse's pointer: DOC.TOS's line-A sprite at $3878
+    assert struct.unpack(">5H", ptr) == (1, 1, 0, 0, 15), "the pointer's sprite not as expected"
+    (build / "pointer.bin").write_bytes(text[0x3882:0x3882 + 64])   # 16 lines: mask, dagger (words)
+    defs = ["; DOC.TOS's memory and the parchment (tools/convert.py)",
+            f"ST_BSS      EQU {B}               ; the BSS's length: A4 is 4000h + this",
+            f"ST_A4       EQU $4000 + {B}"]
+    for t, pages in ((0, range(1, 9)), (1, range(0, 10))):
+        g = [bss_word(-0x10C6 + 2 * (t * 8 + k)) for k in range(8)]
+        top = parchment(pics["PARCH"], g)
+        xs = [x for x, y in top]; ys = [y for x, y in top]
+        assert min(xs) // 32 >= pages[0] and max(xs) // 32 <= pages[-1], "the parchment outside its pages"
+        (build / f"parch{t}.bin").write_bytes(layer2_image(top, pages))
+        defs += [f"P{t}_X0      EQU {min(xs)}", f"P{t}_X1      EQU {max(xs) + 1}",
+                 f"P{t}_Y0      EQU {min(ys)}", f"P{t}_Y1      EQU {max(ys) + 1}",
+                 f"P{t}_FIRST   EQU {pages[0]}            ; its first 8K page of Layer 2's ten"]
+    (build / "st_defs.asm").write_text("\n".join(defs) + "\n")
+    print(f"{len(PICTURES)} pictures to {gfx}, music data {MUSIC_TO - MUSIC_FROM} bytes, "
+          f"DOC.TOS's memory {len(mem)} bytes")
 
 
 if __name__ == "__main__":

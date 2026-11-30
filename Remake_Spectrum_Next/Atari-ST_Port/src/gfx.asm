@@ -70,10 +70,14 @@ l2_addr:
             ld l, a
             ret
 
-; both buffers all colour 0
+; both buffers and the clean copy all colour 0
 clear_buffers:
+            ld b, 10
+            ld c, CLEAN_PAGE
+            call cl_pages
             ld b, 20
             ld c, SCREEN_PAGE
+cl_pages:
 cl_page:
             push bc
             ld a, c
@@ -90,15 +94,15 @@ cl_page:
 
 ; ------------------------------------------------------------------ pictures
 
-; the picture in PIC_PAGE (load_picture) to the back page, its colours to pal_next
-show_picture:
-            ld a, PIC_PAGE + 3      ; its colours (1F40h in its last page)
+; the picture in PIC_PAGE (load_picture) to the clean copy (CLEAN_PAGE: Layer 2's
+; shape, its rows above and below colour 0), its colours to pic_pal, its flag to pic_flag
+picture_to_clean:
+            ld a, PIC_PAGE + 3      ; its colours (1F40h in its last page) and its flag (1F60h)
             call spr_map
             ld hl, $1F40
-            ld de, pal_next
-            ld bc, 32
+            ld de, pic_pal
+            ld bc, 33
             ldir
-            call mark_all
             xor a                   ; the 160 column pairs, 40 to a page
             ld (sp_pair), a
 sp_pairs:
@@ -136,11 +140,13 @@ sp_mod:
             ld l, a
             ld h, 0
             add hl, hl
-            ld d, BACK_PAGE
+            ld d, CLEAN_PAGE
             ld e, 0
             call l2_addr
             ex de, hl               ; DE: column 2p, row 0; D + 1: column 2p + 1
             pop hl                  ; HL: the pair's 200 bytes (2p in the high nibbles)
+            ld a, SCREEN_H / 8
+            ld (sp_n), a
             ld b, HI_TAB >> 8       ; (BC: the high nibble of C, from the table)
             ld a, SCREEN_H / 8
             ld (sp_n), a
@@ -235,18 +241,190 @@ sp_rows:                            ; 8 rows at a time
 
 ; ------------------------------------------------------------------ the palette
 
-; pal_next (16 colours, the Next's two bytes each) to Layer 2's first palette
-set_palette:
-            nextreg $43, $10        ; Layer 2's first palette
-            nextreg $40, 0
-            ld hl, pal_next
-            ld b, 32
-spl_byte:
-            ld a, (hl)
-            nextreg $44, a
+; The shown palette is hw_pal: the ST's 16 colours (words: 0RGB, 3 bits a
+; gun), each written to Layer 2's first palette as the Next's RGB333, which
+; is the same: RRRGGGBB, then the low blue bit. The interrupt's colour
+; cycling writes it too, so the program's own writes are with interrupts off.
+
+; hw_pal's colours A to C to the Next's palette (in the interrupt, or with it off)
+pal_out_range:
+            push af
+            nextreg $40, a          ; (entry A on)
+            ld l, a
+            ld h, 0
+            add hl, hl
+            ld de, hw_pal
+            add hl, de
+            pop af
+            ld b, a
+po_entry:
+            ld e, (hl)              ; E: GB, D: R
             inc hl
-            djnz spl_byte
+            ld d, (hl)
+            inc hl
+            ld a, d                 ; R << 5
+            rrca
+            rrca
+            rrca
+            and $E0
+            ld d, a
+            ld a, e                 ; G << 2
+            rrca
+            rrca
+            and $1C
+            or d
+            ld d, a
+            ld a, e                 ; B >> 1
+            and $07
+            srl a
+            or d
+            nextreg $44, a
+            ld a, e
+            and $01
+            nextreg $44, a
+            ld a, b
+            cp c
+            ret z
+            inc b
+            jp po_entry
+
+; all of hw_pal to the Next's palette (interrupts off meanwhile, then as they were)
+pal_out:
+            ld a, i                 ; (P/V: interrupts on)
+            di
+            push af
+            xor a
+            ld c, 15
+            call pal_out_range
+            pop af
+            ret po
+            ei
             ret
+
+; pic_pal (the picture's colours) shown as they are, its colour cycling on
+set_palette:
+            ld hl, pic_pal
+            ld de, hw_pal
+            ld bc, 32
+            ldir
+            ld a, (pic_flag)
+            ld (cyc_flag), a
+            jp pal_out
+
+; $4356: the shown colours faded to black: each pass, each gun down one (a
+; colour with any left), then two blanks; until a pass finds none left
+fade_out:
+            xor a
+            ld (fd_more), a
+            ld hl, hw_pal
+            ld b, 16
+fo_colour:
+            ld e, (hl)
+            inc hl
+            ld d, (hl)
+            ld a, d                 ; (the colour above 0)
+            or e
+            jp z, fo_next
+            ld a, 1
+            ld (fd_more), a
+            ld a, e
+            and $07
+            jp z, fo_g
+            dec e
+fo_g:
+            ld a, e
+            and $70
+            jp z, fo_r
+            ld a, e
+            sub $10
+            ld e, a
+fo_r:
+            ld a, d
+            and $07
+            jp z, fo_put
+            dec d
+fo_put:
+            ld (hl), d
+            dec hl
+            ld (hl), e
+            inc hl
+fo_next:
+            inc hl
+            djnz fo_colour
+            call pal_out
+            call vblank
+            call vblank
+            ld a, (fd_more)
+            or a
+            jp nz, fade_out
+            ret
+
+; $440A: the shown colours all black, then towards pic_pal: each pass, each gun
+; that differs up one, then a blank; until a pass finds none differ. Then the
+; picture's colours as they are, its colour cycling on, and a blank ($42B4)
+fade_in:
+            ld hl, hw_pal
+            ld b, 32
+fi_black:
+            ld (hl), 0
+            inc hl
+            djnz fi_black
+            call pal_out
+fi_pass:
+            xor a
+            ld (fd_more), a
+            ld hl, hw_pal
+            ld ix, pic_pal
+            ld b, 16
+fi_colour:
+            ld e, (hl)
+            inc hl
+            ld d, (hl)
+            ld a, (ix + 0)
+            cp e
+            jp nz, fi_differ
+            ld a, (ix + 1)
+            cp d
+            jp z, fi_next
+fi_differ:
+            ld a, 1
+            ld (fd_more), a
+            ld a, (ix + 0)          ; blue
+            xor e
+            and $07
+            jp z, fi_g
+            inc e
+fi_g:
+            ld a, (ix + 0)          ; green
+            xor e
+            and $70
+            jp z, fi_r
+            ld a, e
+            add a, $10
+            ld e, a
+fi_r:
+            ld a, (ix + 1)          ; red
+            xor d
+            and $07
+            jp z, fi_put
+            inc d
+fi_put:
+            ld (hl), d
+            dec hl
+            ld (hl), e
+            inc hl
+fi_next:
+            inc hl
+            inc ix
+            inc ix
+            djnz fi_colour
+            call pal_out
+            call vblank
+            ld a, (fd_more)
+            or a
+            jp nz, fi_pass
+            call set_palette
+            jp vblank
 
 ; ------------------------------------------------------------------ what changed
 
@@ -267,7 +445,7 @@ mark_none:
             ret
 
 ; the next vertical blank, then the back page to the screen (the columns that
-; changed), and the colours waiting (pal_late)
+; changed), and the picture's colours if they are waiting (pal_late)
 present:
             call vblank
             call copy_back
@@ -401,6 +579,369 @@ dma_copy:
             db $CF                  ; WR6: load
             db $87                  ; WR6: enable
 DMA_COPY_LEN EQU 16
+
+; ------------------------------------------------------------------ pages
+
+; the clean picture (CLEAN_PAGE) to the back page, all of it marked as changed
+clean_to_back:
+            ld b, 10
+            ld c, 0
+ctb_page:
+            push bc
+            ld a, CLEAN_PAGE
+            add a, c
+            call spr_map
+            pop bc
+            push bc
+            ld a, BACK_PAGE
+            add a, c
+            call win_map
+            ld hl, 0
+            ld de, WINDOW
+            ld bc, $2000
+            call dma_run
+            pop bc
+            inc c
+            djnz ctb_page
+            call bl_done
+            jp mark_all
+
+; ------------------------------------------------------------------ the mouse's pointer
+
+; DOC.TOS's own (its line-A sprite at $3878: a dagger, its point at 1, 1):
+; each of its 16 lines a mask (colour 0) and the dagger (colour 15), drawn on
+; the screen shown, what it covers kept (pointer_off puts that back).
+; ptr_x, ptr_y: where it points (0-304, 0-199), as the ST's mouse.
+
+pointer_on:
+            ld a, 1
+            ld (ptr_shown), a
+            ld hl, (ptr_x)          ; its top left: the point less 1, 1
+            dec hl
+            ld (ptr_left), hl
+            ld a, (ptr_y)
+            dec a
+            ld (ptr_top), a
+            ld ix, pointer_def
+            ld iy, ptr_saved
+            ld a, 0
+            ld (pd_col), a
+pn_column:
+            ld hl, (ptr_left)       ; this column: x = left + col (left of 0 or past 319: none)
+            ld a, (pd_col)
+            ld e, a
+            ld d, 0
+            add hl, de
+            bit 7, h
+            jp nz, pn_skip
+            ld de, 320
+            or a
+            sbc hl, de
+            jp nc, pn_skip
+            add hl, de
+            ld a, (ptr_top)
+            ld e, a
+            ld d, SCREEN_PAGE
+            push hl
+            call l2_addr_any        ; HL: its first row (rows may be above 0: TOP is room)
+            pop de
+            ld a, (pd_col)          ; the bit for this column: in the high byte for 0-7
+            ld c, a
+            ld b, 16
+            ld ix, pointer_def
+pn_row:
+            ld a, (hl)              ; kept
+            ld (iy + 0), a
+            inc iy
+            push bc
+            ld a, c                 ; the mask's bit (words high byte first)
+            cp 8
+            jp nc, pn_low
+            ld e, (ix + 0)
+            ld d, (ix + 2)
+            jp pn_bit
+pn_low:
+            sub 8
+            ld e, (ix + 1)
+            ld d, (ix + 3)
+pn_bit:
+            ld c, a                 ; bit 7 - (col & 7)
+            ld a, 7
+            sub c
+            ld c, a
+            ld b, a
+            inc b
+            ld a, e
+pn_shift_m:
+            rrca
+            djnz pn_shift_m
+            jp nc, pn_no_mask
+            ld (hl), 0
+pn_no_mask:
+            ld b, c
+            inc b
+            ld a, d
+pn_shift_d:
+            rrca
+            djnz pn_shift_d
+            jp nc, pn_no_dagger
+            ld (hl), 15
+pn_no_dagger:
+            pop bc
+            inc l
+            inc ix
+            inc ix
+            inc ix
+            inc ix
+            djnz pn_row
+            jp pn_next
+pn_skip:
+            ld bc, 16               ; (the room kept all the same)
+            add iy, bc
+pn_next:
+            ld a, (pd_col)
+            inc a
+            ld (pd_col), a
+            cp 16
+            jp nz, pn_column
+            ret
+
+; what the pointer covered put back
+pointer_off:
+            ld a, (ptr_shown)
+            or a
+            ret z
+            xor a
+            ld (ptr_shown), a
+            ld iy, ptr_saved
+            ld (pd_col), a
+pf_column:
+            ld hl, (ptr_left)
+            ld a, (pd_col)
+            ld e, a
+            ld d, 0
+            add hl, de
+            bit 7, h
+            jp nz, pf_skip
+            ld de, 320
+            or a
+            sbc hl, de
+            jp nc, pf_skip
+            add hl, de
+            ld a, (ptr_top)
+            ld e, a
+            ld d, SCREEN_PAGE
+            call l2_addr_any
+            ld b, 16
+pf_row:
+            ld a, (iy + 0)
+            ld (hl), a
+            inc iy
+            inc l
+            djnz pf_row
+            jp pf_next
+pf_skip:
+            ld bc, 16
+            add iy, bc
+pf_next:
+            ld a, (pd_col)
+            inc a
+            ld (pd_col), a
+            cp 16
+            jp nz, pf_column
+            ret
+
+; as l2_addr, the row E a signed line (-28 to 227: Layer 2's rows above and below the picture)
+l2_addr_any:
+            push hl
+            ld a, l
+            rlca
+            rlca
+            rlca
+            and 7
+            ld c, a
+            ld a, h
+            add a, a
+            add a, a
+            add a, a
+            or c
+            add a, d
+            call win_map
+            pop hl
+            ld a, l
+            and $1F
+            or WINDOW >> 8
+            ld h, a
+            ld a, e
+            add a, TOP
+            ld l, a
+            ret
+
+; the pointer moved by the cursor keys or a joystick: a pixel a blank at first,
+; faster as they are held (up to 4)
+pointer_move:
+            ld a, i                 ; the mouse's moves since: taken (interrupts off meanwhile, if on)
+            di
+            push af
+            ld hl, (mouse_dx)
+            ld de, (mouse_dy)
+            ld bc, 0
+            ld (mouse_dx), bc
+            ld (mouse_dy), bc
+            pop af
+            jp po, pm_mouse
+            ei
+pm_mouse:
+            ld a, h                 ; x: one pixel a count, as the ST's mouse (0-304, $32CE)
+            or l
+            jp z, pm_mouse_y
+            push de
+            ld de, (ptr_x)
+            add hl, de
+            bit 7, h
+            jp z, pm_mx_pos
+            ld hl, 0
+pm_mx_pos:
+            ld de, 305
+            or a
+            sbc hl, de
+            jp c, pm_mx_ok
+            ld hl, 304 - 305
+pm_mx_ok:
+            add hl, de
+            ld (ptr_x), hl
+            pop de
+pm_mouse_y:
+            ld a, d                 ; y: the count goes up as the mouse goes away (0-199)
+            or e
+            jp z, pm_keys
+            ld a, (ptr_y)
+            ld l, a
+            ld h, 0
+            or a
+            sbc hl, de
+            bit 7, h
+            jp z, pm_my_pos
+            ld hl, 0
+pm_my_pos:
+            ld de, 200
+            or a
+            sbc hl, de
+            jp c, pm_my_ok
+            ld hl, 199 - 200
+pm_my_ok:
+            add hl, de
+            ld a, l
+            ld (ptr_y), a
+pm_keys:
+            ld bc, $FEFE            ; Caps Shift held: the cursor keys (Caps + 5-8)
+            in a, (c)
+            cpl
+            and $01
+            ld e, 0                 ; E: bit 0 right, 1 left, 2 down, 3 up
+            jp z, pm_joy
+            ld b, $F7               ; 5: left
+            in a, (c)
+            cpl
+            and $10
+            jp z, pm_6
+            set 1, e
+pm_6:
+            ld b, $EF               ; 6 down, 7 up, 8 right
+            in a, (c)
+            cpl
+            ld d, a
+            and $10
+            jp z, pm_7
+            set 2, e
+pm_7:
+            ld a, d
+            and $08
+            jp z, pm_8
+            set 3, e
+pm_8:
+            ld a, d
+            and $04
+            jp z, pm_joy
+            set 0, e
+pm_joy:
+            push de
+            call joy_read
+            pop de
+            and $0F
+            or e
+            ld e, a
+            or a
+            jp nz, pm_moving
+            ld (ptr_speed), a       ; none: the next move slow again
+            ret
+pm_moving:
+            ld a, (ptr_speed)       ; the speed: 1 for 6 blanks, then up to 4
+            inc a
+            cp 25
+            jp c, pm_speed
+            ld a, 24
+pm_speed:
+            ld (ptr_speed), a
+            rrca
+            rrca
+            rrca
+            and $03
+            inc a
+            ld d, a                 ; D: pixels
+            bit 0, e
+            jp z, pm_left
+            ld hl, (ptr_x)
+            ld a, l
+            add a, d
+            ld l, a
+            ld a, h
+            adc a, 0
+            ld h, a
+            push de
+            ld de, 304              ; (at most 304, as the ST's own mouse handler, $32CE)
+            or a
+            sbc hl, de
+            jp c, pm_r_ok
+            ld hl, 0
+pm_r_ok:
+            add hl, de
+            pop de
+            ld (ptr_x), hl
+pm_left:
+            bit 1, e
+            jp z, pm_down
+            ld hl, (ptr_x)
+            ld a, l
+            sub d
+            ld l, a
+            ld a, h
+            sbc a, 0
+            ld h, a
+            jp nc, pm_l_ok
+            ld hl, 0
+pm_l_ok:
+            ld (ptr_x), hl
+pm_down:
+            bit 2, e
+            jp z, pm_up
+            ld a, (ptr_y)
+            add a, d
+            cp 200
+            jp c, pm_d_ok
+            ld a, 199
+pm_d_ok:
+            ld (ptr_y), a
+pm_up:
+            bit 3, e
+            ret z
+            ld a, (ptr_y)
+            sub d
+            jp nc, pm_u_ok
+            xor a
+pm_u_ok:
+            ld (ptr_y), a
+            ret
 
 ; ------------------------------------------------------------------ 4:3 (V)
 

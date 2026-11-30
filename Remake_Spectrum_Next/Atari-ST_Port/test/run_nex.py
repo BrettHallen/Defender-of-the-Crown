@@ -13,11 +13,36 @@ esxDOS's file calls on build/sd/DOTC-ATARI). The checks:
   1. the music driver: for each of the eight tunes, one after the other (the
      driver keeps its voices' state from one to the next, as the ST's), the
      Z80 port (src/ym.asm) and the ST's own 68000 driver (test/ym_ref.py) side
-     by side, a frame at a time: the YM's registers 0-10 must be the same after
-     every frame, and the AY must hold them (the periods scaled for its clock)
+     by side, a vertical blank (50 a second) at a time: the YM's registers 0-10
+     must be the same after every one, and the AY must hold them (the periods
+     scaled for its clock)
   2. the pictures: the program shows each of the 43 (right, 42 times), and
      each must be, pixel for pixel and colour for colour, the ST's own
      (tools/convert.py's unpacking of the .NQO file, as DOC.TOS does it)
+  3. the opening: every screen, pixel for pixel and colour for colour, the
+     ST's (the parchment pages as test/pagemodel.py draws them, which is
+     checked against DOC.TOS's own code), each first shown within 0.15 s of
+     when the ST shows it at 60 Hz (the time it took to draw it, from Hatari's
+     recording of the ST, then its waits at 60 a second, the opening's pages
+     at 20 blanks for ten letters), the last page gone as tune 0 ends; then
+     Cedric chosen with the pointer, his welcome and Sherwood Forest's two
+     pages, and tune 1 stopped after them; and, the button
+     pressed during the credits, the choice of character straight after
+     (Sherwood left out, as the ST leaves it)
+  4. a new game: with each of the four characters (and a seed for TOS's
+     random numbers each), the game's tables after its setup ($3228: the
+     territories, the lords, the ladies, the armies, the garrisons, the
+     lords' hate, the month's turns) must be, byte for byte, those of the
+     ST's own program, DOC.TOS, run on the headless ST (test/st_ref.py) with
+     the same seed, the same character and the same clicks
+  5. the month: Cedric chosen, every screen of his first turn (the map, the
+     status panel, the treasure's count, the orders' menu) one of the ST's,
+     the menu lit under the pointer (moved there by the PS/2 mouse) and gone
+     after End Turn (its button) as the ST's, and the next month begun
+  6. Buy Army: a soldier, five (the right button: Space), a knight not
+     afforded (the ST's page), the switch to selling, a soldier sold,
+     Continue: each step's screen, the treasure and the home's garrison as
+     the ST's (the headless ST's samples end at once: test/st_ref.py)
 
 Usage: python3 run_nex.py [BUILD-FOLDER]   (needs pip install z80 machine68k)
 """
@@ -32,6 +57,8 @@ sys.path.insert(0, str(HERE.parent / "tools"))
 sys.path.insert(0, str(HERE))
 import convert                                           # noqa: E402
 from ym_ref import Driver                                # noqa: E402
+import pagemodel                                         # noqa: E402
+import st_ref                                            # noqa: E402
 
 ORDER = [5, 2, 0, 1, 3, 4] + list(range(6, 112))
 PAGE = 8192
@@ -101,6 +128,8 @@ class Next:
         self.border = 0
         self.keys = set()
         self.frames = []                 # (time s, screen RGB bytes)
+        self.tune_end = None             # when the first tune ended (s)
+        self.was_playing = False
         self.stop_at = None              # run() returns when the program gets here (stop())
         self.auto_from = None            # from then on (s), Enter after a wait of 1 s for a key (key_wait)
         self.auto_n, self.auto_at = 0, None   # the Enters so far; at = (n, f): f() before the n-th
@@ -114,6 +143,7 @@ class Next:
         self.poll_n, self.poll_count = 0, 0   # poll_n: instead, at the poll_n-th poll without one (REF_POLL_N)
         self.marks = []                  # the times of those Enters
         self.joy = 0                     # joystick 1: bit 0 right, 1 left, 2 down, 3 up, 4 fire
+        self.mouse = [0, 0, 0xFF]        # the PS/2 mouse: its X and Y counts (Y up), its buttons (0: down)
         self.pokes = []                  # (s, address, word): written to the data segment then
         self.m.set_input_callback(self.port_in)
         self.m.set_output_callback(self.port_out)
@@ -277,6 +307,8 @@ class Next:
                 if not hi & (~row & 0xFF):
                     v &= ~(1 << bit)
             return v & 0xFF
+        if port in (0xFBDF, 0xFFDF, 0xFADF):         # the mouse (Kempston ports)
+            return [self.mouse[0] & 0xFF, self.mouse[1] & 0xFF, self.mouse[2]][(0xFBDF, 0xFFDF, 0xFADF).index(port)]
         if port == 0x193B:               # CTC 1: 256 less channel 0's periods since it was loaded
             return -((self.t - self.ctc0_start) // T_INT - self.ctc1_base) & 0xFF
         return 0xFF
@@ -384,6 +416,10 @@ class Next:
         m.pc = m.memory[v] | m.memory[v + 1] << 8
         m.iff1 = m.iff2 = 0
         self.ints += 1
+        playing = m.memory[self.L["ym_playing"]] != 0
+        if self.was_playing and not playing and self.tune_end is None:
+            self.tune_end = self.t / CPU_HZ
+        self.was_playing = playing
 
     def ret(self):
         m = self.m
@@ -511,7 +547,7 @@ def music(build, L):
         nx.call(L["ym_start"], a=tune)
         ref.start(tune)
         frames, ended = 0, False
-        limit = 6000                          # 2 minutes: every tune ends or has looped by then
+        limit = 6000                          # 2 minutes at 50 Hz: every tune ends or has looped by then
         for f in range(limit):
             nx.call(L["ym_frame"])
             ref.frame()
@@ -533,9 +569,9 @@ def music(build, L):
             assert nx.ay[6] == n and nx.ay[7] == theirs[7] & 0x3F, f"tune {tune}: AY noise/mixer, frame {f + 1}"
             assert nx.ay[8:11] == [v & 31 for v in theirs[8:11]], f"tune {tune}: AY volumes, frame {f + 1}"
         total += frames
-        print(f"1. tune {tune}: {frames} frames identical ({frames / 50:.1f} s), "
+        print(f"1. tune {tune}: {frames} blanks identical ({frames / 50:.1f} s), "
               + ("ended" if ended else "still playing (looped)"))
-    print(f"   {total} frames in all, the AY's periods scaled by {k}/32768")
+    print(f"   {total} blanks in all, the AY's periods scaled by {k}/32768")
 
 
 def expected_screen(name, files):
@@ -548,6 +584,7 @@ def expected_screen(name, files):
 def pictures(build, L, image):
     files = convert.read_disk(image)
     nx = Next(build / "sd" / "DOTC-ATARI" / "DOTC-ATARI.NEX", L, build / "sd" / "DOTC-ATARI")
+    nx.m.memory[L["start_viewer"]] = 1                     # (straight to the pictures)
     nx.run(seconds=1.0)
     for i, name in enumerate(convert.PICTURES):
         assert nx.frames, "nothing shown"
@@ -566,12 +603,366 @@ def pictures(build, L, image):
           f"in {nx.t / CPU_HZ:.1f} s; {nx.calls} file calls")
 
 
+# Hatari's recording of the ST (EmuTOS, 60 Hz): the seconds the ST took to draw each screen of
+# the opening (unpacking a picture, painting a page), which don't depend on the blanks: from the
+# screen before, after the code's own waits. The card; the title (after an 80-blank wait); the
+# landscape (after the title's 300); the credits and story pages (after the page before went).
+DRAW_CARD, DRAW_TITLE, DRAW_SAXLONG = 1.600, 0.400, 0.433
+DRAW_PAGES = [0.983, 1.300, 1.317, 1.283, 1.300, 1.250, 1.450, 1.250]
+PROGRESS = False                                # (6: each step reported as it passes)
+HZ = 60                                         # the game's blanks: an American ST's, as the recording's
+OPENING_RATE = 20                               # the opening's pages: blanks per ten letters (the ST's 30)
+
+
+def opening_times(G):
+    """when each screen of the opening comes: the drawing times and the code's waits, at 60 Hz"""
+    def blanks(parts):
+        txt = b"".join(G.cstr(p) for p in parts)
+        return G.page(14, txt, 0)[2] // 10 * OPENING_RATE
+    t, out = 0.0, [0.0]
+    t += DRAW_CARD; out.append(t)
+    t += blanks(CARD) / HZ; out.append(t)
+    t += 80 / HZ + DRAW_TITLE; out.append(t)
+    t += 300 / HZ + DRAW_SAXLONG; out.append(t)
+    for p, d in zip(PAGES, DRAW_PAGES):
+        t += d; out.append(t)
+        t += blanks(p) / HZ; out.append(t)
+    return out
+
+
+CARD = [0x1ECE, 0x1EFE, 0x1F2E]
+PAGES = [[0x1F50, 0x1F86], [0x1FB4, 0x1FE2], [0x2038, 0x20A6], [0x20D6, 0x2106, 0x2140], [0x2152, 0x2188],
+         [0x21C2, 0x21F8], [0x2220, 0x225A, 0x2296, 0x22CE, 0x2308], [0x233C, 0x2374, 0x23B0]]
+SHERWOOD = [[0x23D2, 0x2432, 0x24AE], [0x2534, 0x2598, 0x2600, 0x2634]]
+
+
+def rgb(px, pal):
+    cols = [bytes((v * 255 + 3) // 7 for v in convert.st_to_333(c)) for c in pal]
+    return b"".join(cols[p] for p in px)
+
+
+def opening_screens(G):
+    """the opening's screens (no key pressed), as the ST shows them: (name, RGB)"""
+    def plain(n):
+        px, pal, flag = G.pic(n)
+        return rgb(px, pal)
+
+    def page(n, parts, t=0):
+        txt = b"".join(G.cstr(p) if isinstance(p, int) else p for p in parts)
+        px, pal, _ = G.page(n, txt, t)
+        return rgb(px, pal)
+    out = [("BACKGRND", plain(8)), ("the card", page(8, CARD)), ("BACKGRND", plain(8)),
+           ("TITLE", plain(32)), ("SAXLONG", plain(14))]
+    for k, p in enumerate(PAGES):
+        out += [(f"page {k + 1}", page(14, p)), ("SAXLONG", plain(14))]
+    return out
+
+
+def opening(build, L, image):
+    files = convert.read_disk(image)
+    G = pagemodel.Game(files)
+    want = opening_screens(G)
+    OPENING_TIMES = opening_times(G)
+    nex = build / "sd" / "DOTC-ATARI" / "DOTC-ATARI.NEX"
+    nx = Next(nex, L, build / "sd" / "DOTC-ATARI")
+    nx.run(until=lambda: len(nx.frames) >= len(want) + 1 or nx.t > 120 * CPU_HZ)
+    got = nx.frames
+    t0 = got[0][0]
+    worst = 0
+    for k, (name, scr) in enumerate(want):
+        t, shot = got[k]
+        if shot != scr:
+            bad = sum(1 for i in range(0, len(scr), 3) if shot[i:i + 3] != scr[i:i + 3])
+            raise AssertionError(f"3. the opening: {name} (screen {k + 1}): {bad} pixels differ")
+        off = (t - t0) - OPENING_TIMES[k]
+        worst = max(worst, abs(off))
+        assert abs(off) <= 0.15, f"3. the opening: {name} shown at {t - t0:.2f} s, the ST's at {OPENING_TIMES[k]:.2f} s"
+    t_end = got[len(want) - 1][0] - t0              # the last page gone: tune 0 ends with it
+    assert nx.tune_end is not None, "3. the opening: tune 0 didn't end"
+    nx.tune_end -= t0
+    assert abs(t_end - nx.tune_end) <= 1.0, f"3. the opening's last page went at {t_end:.2f} s, its tune ended at {nx.tune_end:.2f} s"
+    names = got[len(want)][1]                       # then NAMES, faded in
+    assert names == rgb(*G.pic(42)[:2]), "3. the opening: the choice of character's screen"
+    print(f"3. the opening: {len(want)} screens, each as the ST's, each within {worst:.2f} s of its times "
+          f"(the ST's at 60 Hz, the pages at {OPENING_RATE} blanks for ten letters); the last page gone at "
+          f"{t_end:.2f} s, tune 0 ended at {nx.tune_end:.2f} s; then the choice of character")
+    # the pointer: moved right for a second, then still for two; drawn again only when it moves,
+    # and only while the raster is below the picture and Layer 2 (lines 228-275)
+    lines = []
+
+    def at_pointer(pc):
+        if pc != L["pointer_off"]:
+            return False
+        lines.append(int(nx.t / T_LINE) % 312)
+        nx.m.step_over_breakpoint()
+        return True
+    nx.on_break = at_pointer
+    nx.m.set_breakpoint(L["pointer_off"])
+    nx.run(seconds=nx.t / CPU_HZ + 0.3)
+    x0 = nx.m.memory[L["ptr_x"]] | nx.m.memory[L["ptr_x"] + 1] << 8
+    nx.keys, nx.release_at = {"CAPS", "8"}, nx.t + int(1.0 * CPU_HZ)
+    nx.run(seconds=nx.t / CPU_HZ + 1.0)
+    moved = len(lines)
+    nx.run(seconds=nx.t / CPU_HZ + 2.0)
+    x1 = nx.m.memory[L["ptr_x"]] | nx.m.memory[L["ptr_x"] + 1] << 8
+    y1 = nx.m.memory[L["ptr_y"]]
+    assert x1 > x0, "3. the pointer didn't move"
+    assert moved >= 40, f"3. the pointer drawn {moved} times moving for a second"
+    assert len(lines) - moved <= 1, f"3. the pointer drawn again {len(lines) - moved} times standing still"
+    assert all(228 <= ln < 276 for ln in lines), f"3. the pointer drawn while the display shows it: lines {sorted(set(lines))}"
+    scr = nx.screen()
+    pdef = (build / "pointer.bin").read_bytes()
+    for r in range(16):
+        mask, dagger = struct.unpack_from(">HH", pdef, 4 * r)
+        for c in range(16):
+            x, y = x1 - 1 + c, y1 - 1 + r
+            if not (0 <= x < 320 and 0 <= y < 200) or not (mask | dagger) & 0x8000 >> c:
+                continue
+            want_c = 15 if dagger & 0x8000 >> c else 0
+            pal = G.pic(42)[1]
+            assert scr[3 * (y * 320 + x):3 * (y * 320 + x) + 3] == rgb([want_c], pal), f"3. the pointer at {x}, {y}"
+    nx.m.clear_breakpoint(L["pointer_off"])
+    nx.on_break = None
+    print(f"   the pointer: moved from x {x0} to {x1}, drawn {moved} times, each on raster lines 228-275 "
+          f"(lines {min(lines)}-{max(lines)}); standing still, not drawn again; on the screen as the ST's")
+    # Cedric (top right): the pointer there, the button
+    nx.m.memory[L["ptr_x"]], nx.m.memory[L["ptr_x"] + 1], nx.m.memory[L["ptr_y"]] = 240, 0, 50
+    n = len(nx.frames)
+    nx.run(seconds=nx.t / CPU_HZ + 0.5)
+    nx.keys, nx.release_at = {"ENTER"}, nx.t + int(0.1 * CPU_HZ)
+    nx.run(until=lambda: len(nx.frames) >= n + 8 or nx.t > 200 * CPU_HZ)
+    assert nx.m.memory[L["character"]] == 3, "3. Cedric wasn't chosen"
+    after = [("the welcome", rgb(*G.page(42, b"Welcome, Sir Cedric of Rotherwood!", 1)[:2])),
+             ("NAMES", rgb(*G.pic(42)[:2])), ("NORMLONG", rgb(*G.pic(13)[:2])),
+             ("Sherwood 1", rgb(*G.page(13, b"".join(G.cstr(p) for p in SHERWOOD[0]), 0)[:2])),
+             ("NORMLONG", rgb(*G.pic(13)[:2])),
+             ("Sherwood 2", rgb(*G.page(13, b"".join(G.cstr(p) for p in SHERWOOD[1]), 0)[:2])),
+             ("NORMLONG", rgb(*G.pic(13)[:2]))]
+    shown = [s for t, s in nx.frames[n:]]
+    for k, (name, scr) in enumerate(after):
+        if shown[k] != scr:
+            bad = sum(1 for i in range(0, len(scr), 3) if shown[k][i:i + 3] != scr[i:i + 3])
+            raise AssertionError(f"3. after the choice: {name}: {bad} pixels differ")
+    times = [t for t, s in nx.frames[n:n + len(after)]]
+    for k, (got_s, st_s) in enumerate(((times[1] - times[0], 1.5), (times[4] - times[3], 17.0), (times[6] - times[5], 18.0))):
+        assert abs(got_s - st_s) <= 0.05, f"3. after the choice: shown for {got_s:.2f} s, the ST's {st_s:.2f}"
+    nx.run(seconds=nx.t / CPU_HZ + 0.2)
+    assert nx.m.memory[L["ym_playing"]] == 0, "3. Sherwood's tune still playing after it"
+    print(f"   Cedric chosen: his welcome for {times[1] - times[0]:.2f} s (the ST's 1.50), Sherwood's pages "
+          f"for {times[4] - times[3]:.2f} and {times[6] - times[5]:.2f} s (the ST's 17.00 and 18.00): "
+          f"{len(after)} screens as the ST's; its tune stopped after")
+    # the button during the credits: the rest left out, the choice next, no Sherwood
+    nx = Next(nex, L, build / "sd" / "DOTC-ATARI")
+    nx.run(seconds=22.0)
+    nx.keys, nx.release_at = {"ENTER"}, nx.t + int(0.1 * CPU_HZ)
+    nx.run(until=lambda: nx.frames[-1][1] == names or nx.t > 40 * CPU_HZ)
+    assert nx.frames[-1][1] == names, "3. the button during the credits: no choice of character"
+    t_cut = nx.frames[-1][0] - nx.frames[0][0]
+    nx.m.memory[L["ptr_x"]], nx.m.memory[L["ptr_x"] + 1], nx.m.memory[L["ptr_y"]] = 40, 0, 150
+    n = len(nx.frames)
+    nx.run(seconds=nx.t / CPU_HZ + 0.5)
+    nx.keys, nx.release_at = {"ENTER"}, nx.t + int(0.1 * CPU_HZ)
+    nx.run(seconds=nx.t / CPU_HZ + 6)
+    assert nx.m.memory[L["character"]] == 2, "3. Geoffrey wasn't chosen"
+    assert all(s != rgb(*G.pic(13)[:2]) for t, s in nx.frames[n:]), "3. Sherwood shown after the opening was cut short"
+    print(f"   the button during the credits: the choice at {t_cut:.1f} s; Geoffrey chosen, no Sherwood")
+
+
+# DOC.TOS's tables after a new game's setup: (offset from A4, bytes)
+NEW_GAME_TABLES = {"territories": (-0x1CD8, 19 * 46), "lords": (-0x1972, 7 * 40), "ladies": (-0x1532, 4 * 34),
+                   "armies": (-0x52 + 10, 60), "garrisons": (-0x110 + 10, 180), "hate": (-0x149A + 14, 6 * 14),
+                   "turns": (-0x108C, 16), "lords' numbers": (-0x1D06 + 2, 12), "the player's lord": (-0x1CF6, 2),
+                   "-178h": (-0x178, 2), "-1CAh": (-0x1CA, 4), "-1CEEh": (-0x1CEE, 4)}
+CHOICES = {1: (60, 50), 2: (60, 150), 3: (240, 50), 4: (240, 150)}      # where each character is clicked
+
+
+def new_game(build, L, image):
+    files = convert.read_disk(image)
+    nex = build / "sd" / "DOTC-ATARI" / "DOTC-ATARI.NEX"
+    for character, seed in ((1, 0x1111), (2, 0x1), (3, 0x12345678), (4, 0x3333)):     # (homes 1, 2, 3, 1)
+        x, y = CHOICES[character]
+        # the ST: the credits cut short (a click), the choice, the setup
+        st = st_ref.HeadlessST(files, seed)
+        st.run_frames(1100)
+        st_ref.click(st, 160, 100)
+        while st.frame < 3000 and not (st.frames and st.frame - st.frames[-1][0] > 60):
+            st.run_frames(20)
+        st.snapshot_at(0xD76A)
+        st_ref.click(st, x, y)
+        st.run_frames(1500)
+        assert st.snap, "4. the ST didn't reach the month"
+        ref = bytearray(st.snap[0])
+        B = st.B
+        for name in ("territories", "lords", "ladies"):            # its pointers: as offsets from its A4
+            off, n = NEW_GAME_TABLES[name]
+            for o in range(B + off, B + off + n - 3, 2):
+                v = struct.unpack_from(">I", ref, o)[0]
+                if st.A4 - B <= v < st.A4 + 0x4000:
+                    struct.pack_into(">I", ref, o, (v - st.A4) & 0xFFFFFFFF)
+        # the Next: the same seed, the credits cut short, the same choice
+        nx = Next(nex, L, build / "sd" / "DOTC-ATARI")
+        for k in range(4):
+            nx.m.memory[L["rnd_seed"] + k] = seed >> 8 * k & 255
+        nx.run(seconds=22.0)
+        nx.keys, nx.release_at = {"ENTER"}, nx.t + int(0.1 * CPU_HZ)
+        nx.run(seconds=nx.t / CPU_HZ + 8)
+        nx.m.memory[L["ptr_x"]], nx.m.memory[L["ptr_x"] + 1], nx.m.memory[L["ptr_y"]] = x, 0, y
+        nx.run(seconds=nx.t / CPU_HZ + 0.5)
+        nx.keys, nx.release_at = {"ENTER"}, nx.t + int(0.1 * CPU_HZ)
+        nx.stop(L["month_loop"])
+        nx.run(until=lambda: nx.t > 200 * CPU_HZ)
+        assert nx.m.pc == L["month_loop"], "4. the Next didn't finish the setup"
+        mem = b"".join(bytes(nx.page(12 + k)) for k in range(3))[:B]
+        for name, (off, n) in NEW_GAME_TABLES.items():
+            a, r = mem[B + off:B + off + n], bytes(ref[B + off:B + off + n])
+            if a != r:
+                d = next(i for i in range(n) if a[i] != r[i])
+                raise AssertionError(f"4. character {character}, seed {seed:08X}: {name} differ at +{d}: "
+                                     f"{a[d:d + 8].hex()} / the ST's {r[d:d + 8].hex()}")
+        home = int.from_bytes(mem[B - 0x1CF6:B - 0x1CF4], "big")
+        print(f"4. character {character}, seed {seed:08X}: home lord {home}, after {st.snap[2]} random numbers: "
+              f"the {len(NEW_GAME_TABLES)} tables as the ST's")
+
+
+def month(build, L, image):
+    """5. the month: the player's turn's screen, its orders, End Turn"""
+    files = convert.read_disk(image)
+    seed, (x, y) = 0x12345678, CHOICES[3]
+    st = st_ref.HeadlessST(files, seed)                       # the ST: the credits cut short, Cedric
+    st.run_frames(1100)
+    st_ref.click(st, 160, 100)
+    while st.frame < 3000 and not (st.frames and st.frame - st.frames[-1][0] > 60):
+        st.run_frames(20)
+    n0 = len(st.frames)
+    st_ref.click(st, x, y)
+    st.run_frames(1500)
+    st_screens = [rgb(convert.st_pixels(scr), pal) for f, scr, pal in st.frames[n0:]]
+    st.set_mouse(40, 0xBC, 0)                                 # the pointer on End Turn: lit
+    st.run_frames(20)
+    st_lit = rgb(convert.st_pixels(st.frames[-1][1]), st.frames[-1][2])
+    st_ref.click(st, 40, 0xBC)                                # chosen: the menu gone
+    st.run_frames(10)
+    st_gone = [rgb(convert.st_pixels(scr), pal) for f, scr, pal in st.frames[-3:]]
+    nex = build / "sd" / "DOTC-ATARI" / "DOTC-ATARI.NEX"
+    nx = Next(nex, L, build / "sd" / "DOTC-ATARI")             # the Next: the same
+    for k in range(4):
+        nx.m.memory[L["rnd_seed"] + k] = seed >> 8 * k & 255
+    nx.run(seconds=22.0)
+    nx.keys, nx.release_at = {"ENTER"}, nx.t + int(0.1 * CPU_HZ)
+    nx.run(seconds=nx.t / CPU_HZ + 8)
+    nx.m.memory[L["ptr_x"]], nx.m.memory[L["ptr_x"] + 1], nx.m.memory[L["ptr_y"]] = x, 0, y
+    nx.run(seconds=nx.t / CPU_HZ + 0.5)
+    n = len(nx.frames)
+    nx.keys, nx.release_at = {"ENTER"}, nx.t + int(0.1 * CPU_HZ)
+    nx.run(seconds=nx.t / CPU_HZ + 12)
+    shown = [scr for t, scr in nx.frames[n:]]
+    for i, scr in enumerate(shown[2:]):                       # (after the welcome and the choice's screen)
+        assert scr in st_screens, f"5. the month's screen {i + 1}: not one of the ST's"
+    assert nx.screen() == st_screens[-1], "5. the orders' menu: not the ST's"
+    px0 = nx.m.memory[L["ptr_x"]] | nx.m.memory[L["ptr_x"] + 1] << 8      # the mouse to End Turn
+    py0 = nx.m.memory[L["ptr_y"]]
+    dx, dy = 40 - px0, 0xBC - py0
+    for k in range(1, 21):                                   # over 20 blanks (a count wraps at 256)
+        nx.mouse[0] = (dx * k) // 20
+        nx.mouse[1] = -((dy * k) // 20)                      # (its Y count goes up as it goes away)
+        nx.run(seconds=nx.t / CPU_HZ + 0.02)
+    nx.run(seconds=nx.t / CPU_HZ + 0.3)
+    p = (nx.m.memory[L["ptr_x"]] | nx.m.memory[L["ptr_x"] + 1] << 8, nx.m.memory[L["ptr_y"]])
+    assert p == (40, 0xBC), f"5. the mouse moved the pointer to {p}, not (40, 188)"
+    assert nx.screen() == st_lit, "5. End Turn lit: not as the ST's"
+    nx.mouse[2] = 0xFD                                       # its left button
+    nx.run(seconds=nx.t / CPU_HZ + 0.1)
+    nx.mouse[2] = 0xFF
+    nx.run(seconds=nx.t / CPU_HZ + 0.05)
+    assert nx.frames[-1][1] in st_gone, "5. the menu gone: not as the ST's"
+    nx.run(seconds=nx.t / CPU_HZ + 6)
+    mem = b"".join(bytes(nx.page(12 + k)) for k in range(3))
+    B = st.B
+    m = int.from_bytes(mem[B - 0x107A:B - 0x1078], "big")
+    assert m == 1 and nx.m.memory[L["ym_playing"]] == 0, f"5. End Turn: month {m}"
+    print(f"5. the month: the map, the status panel, the treasure counted (each of {len(shown) - 2} screens "
+          f"one of the ST's), the orders' menu, End Turn lit under the pointer (moved by the mouse): all as "
+          f"the ST's; End Turn (the mouse's button): the next month")
+
+
+# Buy Army's clicks (x, y, button: 1 the left, 2 the right) and how long after each to look (s):
+# the order; a soldier; 5 soldiers; a knight (not enough: the ST's page, while it's up); the switch
+# to selling; a soldier sold; Continue (the orders again)
+BUY_STEPS = [(40, 0xAB, 1, 2.4), (30, 0x9A, 1, 2.4), (30, 0x9A, 2, 2.4), (30, 0xA3, 1, 1.0),
+             (30, 0x8D, 1, 2.4), (30, 0x9A, 1, 2.4), (30, 0xBE, 1, 2.4)]
+
+
+def buy_army_st(image):
+    """the ST's side of check 6: each step's screen and (treasure, soldiers, knights, catapults)"""
+    files = convert.read_disk(image)
+    seed, (x, y) = 0x12345678, CHOICES[3]
+    st = st_ref.HeadlessST(files, seed)
+    st.run_frames(1100)
+    st_ref.click(st, 160, 100)
+    while st.frame < 3000 and not (st.frames and st.frame - st.frames[-1][0] > 60):
+        st.run_frames(20)
+    st_ref.click(st, x, y)
+    st.run_frames(1500)
+    v = lambda off: st.mem.r16s(st.A4 + off)
+    home = v(-0x1972 + 3 * 40 + 6)
+    fields = (-0x1972 + 3 * 40 + 0x14, -0x110 + home * 10 + 4, -0x110 + home * 10 + 6, -0x110 + home * 10 + 8)
+    want = []
+    for bx, by, bt, wait in BUY_STEPS:
+        st.set_mouse(bx, by, 0)
+        st.run_frames(10)
+        st.set_mouse(buttons=bt)
+        st.run_frames(6)
+        st.set_mouse(buttons=0)
+        st.run_frames(int(wait * 50))
+        want.append((rgb(convert.st_pixels(st.frames[-1][1]), st.frames[-1][2]), [v(f) for f in fields]))
+    return want, fields, st.B
+
+
+def buy_army(build, L, image, st_side=None, skip_at=22.0):
+    """6. Buy Army: each step's screen and the treasure and the home's garrison, as the ST's"""
+    want, fields, B = st_side or buy_army_st(image)
+    seed, (x, y) = 0x12345678, CHOICES[3]
+    nex = build / "sd" / "DOTC-ATARI" / "DOTC-ATARI.NEX"
+    nx = Next(nex, L, build / "sd" / "DOTC-ATARI")
+    for k in range(4):
+        nx.m.memory[L["rnd_seed"] + k] = seed >> 8 * k & 255
+    nx.run(seconds=skip_at)                                  # (the button during the credits)
+    nx.keys, nx.release_at = {"ENTER"}, nx.t + int(0.1 * CPU_HZ)
+    nx.run(seconds=nx.t / CPU_HZ + 8)
+    nx.m.memory[L["ptr_x"]], nx.m.memory[L["ptr_x"] + 1], nx.m.memory[L["ptr_y"]] = x, 0, y
+    nx.run(seconds=nx.t / CPU_HZ + 0.5)
+    nx.keys, nx.release_at = {"ENTER"}, nx.t + int(0.1 * CPU_HZ)
+    nx.run(seconds=nx.t / CPU_HZ + 4)
+    for k, (bx, by, bt, wait) in enumerate(BUY_STEPS):
+        nx.m.memory[L["ptr_x"]], nx.m.memory[L["ptr_x"] + 1], nx.m.memory[L["ptr_y"]] = bx, 0, by
+        nx.run(seconds=nx.t / CPU_HZ + 0.2)
+        nx.keys, nx.release_at = ({"ENTER"} if bt == 1 else {"SPACE"}), nx.t + int(0.12 * CPU_HZ)
+        nx.run(seconds=nx.t / CPU_HZ + min(wait, 1.0))
+        mem = b"".join(bytes(nx.page(12 + p)) for p in range(3))
+        got = [int.from_bytes(mem[B + f:B + f + 2], "big", signed=True) for f in fields]
+        scr, vals = want[k]
+        assert got == vals, f"6. Buy Army, step {k + 1}: treasure, soldiers, knights, catapults {got}, the ST's {vals}"
+        if nx.screen() != scr:
+            bad = sum(1 for i in range(0, len(scr), 3) if nx.screen()[i:i + 3] != scr[i:i + 3])
+            raise AssertionError(f"6. Buy Army, step {k + 1}: {bad} pixels differ")
+        if k == 3:
+            nx.run(seconds=nx.t / CPU_HZ + 3)                 # (the page gone)
+        if PROGRESS:
+            print(f"   step {k + 1} as the ST's", flush=True)
+    print(f"6. Buy Army: {len(BUY_STEPS)} steps (a soldier, five with the right button, a knight not afforded "
+          f"and the ST's page, selling, Continue): every screen, the treasure and the garrison as the ST's")
+
+
 def main():
     build = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / "build"
     image = sys.argv[2] if len(sys.argv) > 2 else str(HERE.parent.parent.parent / "Original_Atari" / "Defender_of_the_Crown.st")
     L = load_map(build / "main.map")
     music(build, L)
     pictures(build, L, image)
+    opening(build, L, image)
+    new_game(build, L, image)
+    month(build, L, image)
+    buy_army(build, L, image)
     print("all checks passed")
 
 

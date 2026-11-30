@@ -12,8 +12,9 @@
 ;
 ; The music data (tools/convert.py: build/music.bin) is the driver's $0FD0 to
 ; $1BF3 as it is: the 68000's words big-endian, its offsets from the driver's
-; start (MB here). ym_frame runs 50 times a second (the ST's VBL, $0BB6); the
-; ST at 60 Hz skipped every sixth, so the tunes keep the same speed.
+; start (MB here). ym_frame runs at each of the ST's vertical blanks ($0BB6),
+; 50 a second, as a European ST's (at 60 Hz the driver left out every sixth, so
+; the tunes kept the same speed: ym_60hz).
 ;
 ; A voice (the driver's $2A bytes at $0B30, $0B5A, $0B84; here V_SIZE):
 V_FLAGS     EQU 0       ; $00  bit 0 every other frame, 1 drum, 2 portamento, 3 slide, 7 slide up
@@ -142,6 +143,15 @@ ym_frame:
             ld a, (ym_playing)
             or a
             ret z
+            ld a, (ym_60hz)             ; (at 60 Hz, as an ST on a US monitor: every sixth frame
+            or a                        ; left out, so the tunes keep their 50 Hz speed; at 50 Hz,
+            jp z, yf_run                ; as here, every frame)
+            ld hl, ym_skip
+            dec (hl)
+            jp nz, yf_run
+            ld (hl), 6
+            ret
+yf_run:
             ld (yf_sp), sp              ; (command 8Eh stops the tune: back to the caller from there)
             ld a, (ym_noise)
             ld (ym_noise_out), a
@@ -659,6 +669,8 @@ ym_speed:     db 0                      ; $0BAF
 ym_noise:     db 0                      ; $0BB0: the noise period
 ym_noise_out: db 0                      ; $0BB1: ... this frame's
 ym_mix:       db $FF                    ; $0BB2: the voices' mixer bits
+ym_skip:      db 6                      ; $0BB3: frames to the next left out (at 60 Hz)
+ym_60hz:      db 0                      ; ($FF820A bit 1 clear: 60 Hz; here 50)
 ym_scale:     dw 28672                  ; the AY's clock / the ST's 2 MHz, * 32768 (sys.asm sets it)
 ys_tune:      db 0
 yf_sp:        dw 0

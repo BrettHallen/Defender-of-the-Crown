@@ -14,9 +14,12 @@ Defender-of-the-Crown/
     README.md                    both Next versions; mostly the IBM PC one
     IBM-PC_Port/                 build.sh, src/ (Z80), tools/ (Python), test/, build/sd/DOTC-IBM/
     Atari-ST_Port/               this one
+    Territory_Editor/            TERREDIT.BAS (the territory editor) for both versions: its text, make_bas.py, terr_dat.py, build.sh
     test_videos/                 the user's recordings of the IBM PC port on his Next
     Defender_of_the_Crown_for_Spectrum_Next_Player_Guide.pdf
 ```
+
+**Names:** the IBM PC build is `DOTC-IBM`: its SD card folder `build/sd/DOTC-IBM/` holds `DOTC-IBM.NEX` and `DOTC-IBM-TEST.NEX`. The Atari ST build should be `DOTC-ATARI` (`DOTC-ATARI.NEX`), so both can sit side by side on the card. Files inside a game's folder (`DOTC_GFX/`, `TERR.DAT`) are opened relative to it, so they keep their names.
 
 The IBM PC port reads everything from the player's own `GAME.DAT` at build time, so the repository has no game data in it. Do the same for the Atari ST: convert from the user's own Atari ST files in a build script.
 
@@ -129,7 +132,8 @@ The IBM PC port reads everything from the player's own `GAME.DAT` at build time,
   - `TERRDEF.DAT` keeps the game's own values, for the editor's reset.
   - `TERREDIT.BAS` lists the territories and edits gold and vassals; S saves, R resets, Q quits.
   - Every prompt is kept to 32 columns with room for the answer, because a wrapped input line scrolls the screen. The user caught that.
-- **`tools/make_bas.py`** turns BASIC as text (`src/territories.txt`) into a +3DOS `.BAS` file that autostarts. Its output matches Remy Sharp's `txt2bas` byte for byte, without needing Node. It knows only the 48K keywords, which NextBASIC runs as they are.
+- **The editor is shared**, in `Remake_Spectrum_Next/Territory_Editor/` (its README has the details). Its `build.sh` makes `TERREDIT.BAS` from `TERREDIT.txt`. A version's `build.sh` runs it and copies `TERREDIT.BAS` beside the `.NEX`. Its converter writes `TERR.DAT` and `TERRDEF.DAT` with `terr_dat.territories_file()`, passing the game's own 18 names, castle flags, gold and vassals. The Atari ST version should do the same, rather than keep its own copy of `make_bas.py`.
+- **`make_bas.py`** (in `Territory_Editor/`) turns BASIC as text into a +3DOS `.BAS` file that autostarts. Its output matches Remy Sharp's `txt2bas` byte for byte, without needing Node. It knows only the 48K keywords, which NextBASIC runs as they are.
 
 ## How the IBM PC port was checked
 

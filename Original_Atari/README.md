@@ -41,6 +41,12 @@ Picture contents: title, Saxon/Norman castles (`SCASTLE`, `NCASTLE`, `SAXLONG`, 
 - All game text is plain ASCII English in the data segment: event messages, story screens, credits, cast list, territory names, and menu captions.
 - Picture slot table: initialised at text+$79C6 (16-byte records holding a pointer to the `.nqo` name). Loader at text+$3DB8, using `Dsetpath "pics"` then `Fopen`.
 - Disassembly: `analysis/disasm/DOC_TOS.s` (addresses are text-relative).
+- Decompiled: `analysis/decompiled/DOC_TOS.c`, by Ghidra 11.2.1 (510 of the 515 functions, jump-table thunks included). It's a reading aid, not compilable. Data and BSS are named by their offset from A4 (`B_1352` is -$1352(a4), `D_1ece` is $1ECE(a4)), strings are noted where they're used, and known functions are named.
+- At start-up the program moves its data segment up past the BSS, so A4 sits between them: negative offsets are BSS, positive are data. Its tables (pictures, page types, letter widths, characters) are filled by one straight-line routine at text+$7960-$A93C.
+- Picture numbers follow its table of pictures (0 ALPHA … 42 NAMES). Each entry holds the picture's slot and three parchment colours from its own palette. Pictures are unpacked into six screen-sized slots (`pic_slot` $3CAE); `show_picture` ($420E) switches the screen to a slot, fading if a flag is set ($4356 out, $440A in).
+- The vertical-blank routine ($37C4, in the VBL queue) counts the game's waits down (50 a second on a European ST, 60 on a US one), cycles the colours a picture's flag byte names (every 8th blank, $3AC4), and lets the cursor keys move the mouse pointer ($3B2C).
+- The opening: `f_13962` (card, title, credits and story pages), the choice of character `f_1004C`, Sherwood Forest `f_13BF0`. A parchment page is `text_page` ($132E6): PARCH's planes painted as stencils ($4A84) in the picture's colours, the text laid out by $13580 in the ALPHA font ($5234), shown for (letters ÷ 10) × 30 blanks.
+- `Hatari_Recording/` holds a recording of the ST running the opening in Hatari, which the Spectrum Next port's timings are checked against.
 
 ## Protection
 At text+$35FE the game builds the filename `A:p` with obfuscated arithmetic, then `Pexec`s it. Afterwards it reads system variable `$43A` as the 32-bit key for `MUSIC.DAT`. On this disk `P` is a cracker's stub that just stores `$46DE4E55` in `$43A`.

@@ -8,9 +8,10 @@
 ; The timer: CTC channel 0 interrupts every 256 * 64 clocks (about 1709 a
 ; second at 28 MHz). Each period adds its length, in 65536ths of a 50 Hz
 ; frame (ctc_step, by the video timing), to frame_acc: each time it wraps is
-; one of the ST's vertical blanks (50 a second, as a European ST's colour
-; monitor), when the music driver runs (ym_frame) and the keys are latched.
-; ticks counts them. CTC channel 1 counts channel 0's periods, so those of an
+; one of the ST's vertical blanks (50 a second, as a European ST's, and the
+; Next's own), when DOC.TOS's own vertical-blank routine ran ($37C4: its
+; countdowns, which the game's waits count, its colour cycling) and the music
+; driver (ym_frame), and the keys are latched. ticks counts them. CTC channel 1 counts channel 0's periods, so those of an
 ; interrupt lost (the DMA holding the CPU, interrupts off while a file is
 ; read) are counted all the same.
 ;
@@ -41,6 +42,15 @@ ctc_isr:
 ci_period:
             ld hl, ctc_count        ; the interrupts, for short waits
             inc (hl)
+            ld de, (blank_step)
+            ld hl, (blank_acc)      ; the game's blanks, 60 a second (its waits)
+            add hl, de
+            ld (blank_acc), hl
+            jp nc, ci_50
+            ld hl, (blanks)
+            inc hl
+            ld (blanks), hl
+ci_50:
             ld de, (ctc_step)
             ld hl, (frame_acc)      ; the ST's vertical blanks, 50 a second
             add hl, de
@@ -50,6 +60,7 @@ ci_period:
             inc hl
             ld (ticks), hl
             call key_latch
+            call colour_cycle
             call ym_frame
 ci_next:
             ld hl, ci_n
@@ -68,6 +79,7 @@ ci_done:
 ; at each vertical blank: the keys down in each of the keyboard's 8 rows, kept
 ; until the program next reads the keys (scan_keys), so a quick tap counts
 key_latch:
+            call mouse_latch
             ld hl, key_seen
             ld bc, $FEFE
 kl_row:
@@ -82,6 +94,39 @@ kl_row:
             ld hl, joy_seen
             or (hl)
             ld (hl), a
+            ret
+
+; the PS/2 mouse (the Kempston mouse's ports: X at FBDFh, Y at FFDFh, counts
+; that wrap at 256, Y up): what it has moved since the last blank, added to
+; mouse_dx and mouse_dy for pointer_move. Once it has moved, mouse_on: its
+; buttons count too (a Next with no mouse moving never reads them).
+mouse_latch:
+            ld bc, $FBDF
+            ld hl, mouse_lx
+            call ml_axis
+            ld hl, (mouse_dx)
+            add hl, de
+            ld (mouse_dx), hl
+            ld bc, $FFDF
+            ld hl, mouse_ly
+            call ml_axis
+            ld hl, (mouse_dy)
+            add hl, de
+            ld (mouse_dy), hl
+            ret
+ml_axis:
+            in a, (c)               ; DE = the count now less the last (signed)
+            ld e, (hl)
+            ld (hl), a
+            sub e
+            ld e, a
+            ld d, 0
+            ret z
+            ld a, 1
+            ld (mouse_on), a
+            bit 7, e
+            ret z
+            dec d
             ret
 
 ; A = the joysticks (Mega Drive / Kempston, ports 1Fh and 37h): bit 0 right, 1
@@ -101,6 +146,69 @@ jr_two:
             or c
             and $7F
             ret
+
+; $3AC4: every 8th blank, the picture's colours cyc_first to cyc_last (its flag
+; byte) moved up one, the last to the first, in the shown palette (hw_pal)
+colour_cycle:
+            ld hl, cyc_count
+            ld a, (hl)
+            or a
+            jp z, cc_due
+            dec (hl)
+            ret
+cc_due:
+            ld (hl), 7
+            ld a, (cyc_flag)
+            ld c, a                 ; C: the last, B: the first
+            and $0F
+            ld e, a
+            ld a, c
+            rrca
+            rrca
+            rrca
+            rrca
+            and $0F
+            ld b, a
+            cp e
+            ret nc                  ; (the first not below the last: nothing moves)
+            ld d, 0                 ; HL: the last's word
+            ld hl, hw_pal
+            add hl, de
+            add hl, de
+            ld a, (hl)              ; (its colour, kept)
+            ld (cc_saved), a
+            inc hl
+            ld a, (hl)
+            ld (cc_saved + 1), a
+            dec hl
+            ld a, e
+            sub b
+            ld c, a                 ; C: the moves
+cc_move:
+            dec hl
+            ld a, (hl)              ; the one before it, up
+            inc hl
+            inc hl
+            ld (hl), a
+            dec hl
+            dec hl
+            dec hl
+            ld a, (hl)
+            inc hl
+            inc hl
+            ld (hl), a
+            dec hl
+            dec hl
+            dec c
+            jp nz, cc_move
+            ld a, (cc_saved)        ; the last's to the first
+            ld (hl), a
+            inc hl
+            ld a, (cc_saved + 1)
+            ld (hl), a
+            ld a, b                 ; those colours to the Next's palette
+            ld c, e
+            jp pal_out_range
 
 ; anything else (none is enabled): acknowledge all
 other_isr:
@@ -328,6 +436,190 @@ key_none:
 idle:
             ret
 
+; ------------------------------------------------------------------ the ST's mouse button
+
+; NZ if the "mouse button" is down: Enter or a joystick's fire
+button_down:
+            ld bc, $BFFE            ; Enter: row BFh, bit 0
+            in a, (c)
+            cpl
+            and $01
+            ret nz
+            ld a, (mouse_on)        ; the mouse's left button (FADFh bit 1, 0 when down)
+            or a
+            jp z, bd_joy
+            ld bc, $FADF
+            in a, (c)
+            cpl
+            and $02
+            ret nz
+bd_joy:
+            call joy_read
+            and $70
+            ret
+
+; NZ if the ST's right mouse button is down: the mouse's right, or Space
+right_down:
+            ld bc, $7FFE            ; Space: row 7Fh, bit 0
+            in a, (c)
+            cpl
+            and $01
+            ret nz
+            ld a, (mouse_on)
+            or a
+            ret z
+            ld bc, $FADF
+            in a, (c)
+            cpl
+            and $01
+            ret
+
+; NZ if the button or S (skip: only where the button cuts a wait short) is down
+skip_down:
+            call button_down
+            ret nz
+            ld bc, $FDFE            ; S: row FDh, bit 1
+            in a, (c)
+            cpl
+            and $02
+            ret
+
+; $6158: until the button (and S) is up
+wait_release:
+            call skip_down
+            jp nz, wr_held
+            call right_down         ; (and the right button: Space, the mouse's)
+            ret z
+wr_held:
+            call idle
+            jp wait_release
+
+; ------------------------------------------------------------------ the waits
+
+; The game's waits count blanks at 60 a second (blanks), as on the American
+; machines it was timed on (Hatari's recording is of one): its tunes keep the
+; same speed at 50 Hz and 60 (ym_60hz), its waits don't, so at 50 Hz (a
+; European ST) every page stays up a fifth longer than its music lasts.
+
+; HL blanks
+wait_frames:
+            ld (wf_n), hl
+            ld hl, (blanks)
+            ld (wf_t), hl
+wf_loop:
+            call wf_left
+            ret c
+            call idle
+            jp wf_loop
+
+; $4D92: the button up first, then HL blanks or until it goes down (or S): NZ if it did
+wait_click:
+            push hl
+            call wait_release
+            pop hl
+            ld (wf_n), hl
+            ld hl, (blanks)
+            ld (wf_t), hl
+wc_loop:
+            call wf_left
+            jp c, wc_over
+            call vblank
+            call skip_down
+            ret nz
+            jp wc_loop
+wc_over:
+            xor a                   ; (Z: not pressed)
+            ret
+
+; carry when wf_n blanks have passed since wf_t
+wf_left:
+            ld hl, (blanks)
+            ld de, (wf_t)
+            or a
+            sbc hl, de
+            ld de, (wf_n)
+            or a
+            sbc hl, de
+            ccf
+            ret
+
+; the time now noted (a screen just shown): pace_until counts from it
+pace_mark:
+            ld hl, (blanks)
+            ld (pace_t), hl
+            ret
+
+; until HL blanks after pace_mark, less the one present waits for (at once if
+; they have passed): the time the ST took to draw what comes next, which the
+; Next takes much less of
+pace_until:
+            ld a, h
+            or l
+            jp z, pu_now
+            dec hl
+pu_now:
+            ex de, hl
+pu_wait:
+            ld hl, (blanks)
+            ld bc, (pace_t)
+            or a
+            sbc hl, bc
+            sbc hl, de
+            ret nc
+            push de
+            call idle
+            pop de
+            jp pu_wait
+
+; until the Next's raster is below the picture and Layer 2 (lines 228-275, before
+; the next frame's top): drawing on the screen shown then (the pointer) is never
+; seen half done, whether the picture is stretched (V) or not. The ST's blanks
+; come from the CTC, not the display, so they drift across it.
+raster_clear:
+            call raster_line
+            ld de, 228
+            or a
+            sbc hl, de
+            jp c, raster_clear
+            ld de, 276 - 228
+            or a
+            sbc hl, de
+            jp nc, raster_clear
+            ret
+
+; the next time the raster comes below the picture and Layer 2 (once a frame
+; of the display's: the pointer moved and drawn there, never seen half done)
+raster_next:
+            call raster_line
+            ld de, 228
+            or a
+            sbc hl, de
+            jp c, raster_clear
+            ld de, 276 - 228
+            or a
+            sbc hl, de
+            jp c, raster_next       ; (in the gap still: the next one)
+            jp raster_clear
+
+; HL = the raster's line (NextRegs 1Eh, 1Fh; interrupts off between the port's
+; select and read, as the interrupt routine uses the Next registers too)
+raster_line:
+            ld bc, REG_SELECT
+            di
+            ld a, $1E
+            out (c), a
+            inc b
+            in a, (c)
+            and $01
+            ld h, a
+            dec b
+            ld a, $1F
+            out (c), a
+            inc b
+            in l, (c)
+            ei
+            ret
+
 ; the next vertical blank
 vblank:
             ld hl, (ticks)
@@ -356,6 +648,8 @@ files_on:
             ret
 
 files_off:
+            ld a, (ovl_cur)         ; (the overlay back in slot 1)
+            nextreg $51, a
             nextreg $52, DS_PAGE
             nextreg $53, DS_PAGE + 1
             nextreg $54, DS_PAGE + 2
@@ -414,9 +708,70 @@ lp_failed:
             scf
             ret
 
+; TERR.DAT, beside DOTC-ATARI.NEX (../Territory_Editor/TERREDIT.BAS edits it):
+; each territory's gold a month and vassals, into DOC.TOS's table of
+; territories (+6 the gold, +4 the vassals: the garrison's soldiers at the
+; start), as the IBM PC port's. Its 16-byte records: "DOTC TERRITORIES", then
+; territories 1-18: the name (12 letters), 1 for a castle, the gold, the
+; vassals, 0; after a +3DOS header if it has one. Without the file the table
+; stays as it is, and a value over 127 is left out.
+terr_load:
+            ld ix, terr_file
+            ld a, PIC_PAGE
+            ld b, 1
+            call load_file
+            jp nc, tl_read
+            xor a                   ; (no red border: it needn't be there)
+            out ($FE), a
+            ret
+tl_read:
+            ld a, PIC_PAGE
+            call win_map
+            ld hl, WINDOW
+            ld a, (hl)
+            cp 'P'                  ; "PLUS3DOS": the header first
+            jp nz, tl_head
+            ld de, 128
+            add hl, de
+tl_head:
+            ld a, (hl)
+            cp 'D'
+            ret nz
+            inc hl
+            ld a, (hl)
+            cp 'O'
+            ret nz
+            ld de, 16 + 13 - 1      ; territory 1's gold
+            add hl, de
+            ld ix, TERRS + 46       ; territory 1's record
+            ld b, 18
+tl_terr:
+            ld a, (hl)              ; the gold: +6 (high byte first)
+            cp 128
+            jp nc, tl_vassals
+            ld (ix + 6), 0
+            ld (ix + 7), a
+tl_vassals:
+            inc hl
+            ld a, (hl)              ; the vassals: +4
+            cp 128
+            jp nc, tl_next
+            ld (ix + 4), 0
+            ld (ix + 5), a
+tl_next:
+            ld de, 15               ; the next record's gold
+            add hl, de
+            ld de, 46               ; the next territory
+            add ix, de
+            djnz tl_terr
+            ret
+
 ; A = picture 0-42 (tools/convert.py PICTURES): DOTC_GFX/<its name>.PIC into
 ; PIC_PAGE's 4 pages; carry if it can't be read
 load_picture:
+            ld c, PIC_PAGE
+; picture A to 4 pages from C
+load_pic_at:
             ld l, a                 ; its name: 8 letters (0s after a shorter one)
             ld h, 0
             add hl, hl
@@ -446,6 +801,6 @@ lpi_ext:
             inc hl
             ld (hl), 0
             ld ix, pic_name
-            ld a, PIC_PAGE
+            ld a, c
             ld b, 4
             jp load_file
