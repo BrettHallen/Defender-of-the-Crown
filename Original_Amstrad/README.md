@@ -113,7 +113,6 @@ Done so far:
 ## Goals
 
 - English translation of the CPC version, in `CPC_Improved_EN` (the text is in its `ASM/TEXTE_*.ASM` files)
-- Re-use the CPC source as the basis for the ZX Spectrum Next remake (both machines are Z80-based)
 
 ## Sources
 
