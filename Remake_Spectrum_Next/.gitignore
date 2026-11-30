@@ -1,4 +1,4 @@
 __pycache__/
-# the reference, built by test/ref/build.sh
-test/ref/ref
-test/ref/dump_tandy
+# the reference, built by IBM-PC_Port/test/ref/build.sh
+IBM-PC_Port/test/ref/ref
+IBM-PC_Port/test/ref/dump_tandy

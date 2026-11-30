@@ -29,8 +29,13 @@ Build and run as in its [README](/Remake/README.md), or the [Quick Reference](/R
 ## [Amstrad CPC](/Original_Amstrad)
 Brice Rive's Z80 source for Ubi Soft's 1989 Amstrad CPC port, which was only released in French, and Megachur's improved version of it, which fixes the princess bug and loads ordinary disk files. The goals are an English translation and reduce disk loading/swapping (originally two disks/four sides). Credits and sources are in its [README](/Original_Amstrad/README.md).
 
+## [Atari ST](/Original_Atari)
+The 1987 Atari ST version, from a single-disk .ST image, as a basis for the Spectrum Next's Atari ST port: its 43 pictures (320×200, 16 colours from 512) decoded to [PNGs](/Original_Atari/analysis/png), its encrypted MUSIC.DAT unlocked (a three-voice YM2149 music player with eight tunes, and twelve digitised samples exported as [WAVs](/Original_Atari/analysis/samples)), and disassemblies of DOC.TOS and the sound driver. The `tools/` scripts extract the disk, convert the .NQO pictures and decrypt the music. The formats, the protection and the findings are in its [README](/Original_Atari/README.md).
+
 ## [Spectrum Next remake](/Remake_Spectrum_Next)
-A version for the ZX Spectrum Next from the booter's Tandy 1000 program: its pictures on Layer 2 (320×256) and its music on the AY chips, converted at build time from your own GAME.DAT. So far the opening: the credits, the title with its sparkles, the cast, the choice of character and Sherwood, checked screen by screen against the Mac remake.
+Versions for the ZX Spectrum Next, in Z80 assembly:
+- [IBM-PC_Port](/Remake_Spectrum_Next/IBM-PC_Port): the whole game, from the booter's Tandy 1000 program: its pictures on Layer 2 (320×256) and its music on the AY chips, converted at build time from your own GAME.DAT, and checked screen by screen against the Mac remake. With a [Player's Guide](/Remake_Spectrum_Next/Defender_of_the_Crown_for_Spectrum_Next_Player_Guide.pdf).
+- [Atari-ST_Port](/Remake_Spectrum_Next/Atari-ST_Port): a version from the Atari ST's, to come ([its analysis](/Original_Atari)).
 
 ## [Analysis](/Analysis)
 What every file holds ([file reference](/Analysis/DOTC_file_reference.md)), the [findings](/Analysis/README.md) and what was checked against the originals, the game's rules as read from the code ([game logic](/Analysis/GAME_LOGIC.md)), the two PC versions compared ([DOC.EXE against the booter](/Analysis/DOC_vs_AB.md)), the printed manual checked against the code ([manual vs code](/Analysis/MANUAL_vs_CODE.md)), and the disassemblies of DOC.EXE, the booter's loader and its three game programs (CGA, EGA and Tandy 1000).

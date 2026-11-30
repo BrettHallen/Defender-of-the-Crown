@@ -1,8 +1,12 @@
 # Defender of the Crown - Spectrum Next remake
-A version of Defender of the Crown for the ZX Spectrum Next, built from the booter's **Tandy 1000** program (`AC` in GAME.DAT), in Z80 assembly. It follows the [Mac remake](../Remake)'s port of the original, routine by routine. The pictures are shown pixel for pixel on Layer 2 (320×256, 256 colours), and the three-voice music is played by the original's own driver on the Next's AY chips.
+Versions of Defender of the Crown for the ZX Spectrum Next, in Z80 assembly, in two folders:
+- **[IBM-PC_Port](IBM-PC_Port)**: the complete game, built from the IBM PC booter's **Tandy 1000** program (`AC` in GAME.DAT). It follows the [Mac remake](../Remake)'s port of the original, routine by routine. The pictures are shown pixel for pixel on Layer 2 (320×256, 256 colours), and the three-voice music is played by the original's own driver on the Next's AY chips. This README is about this version.
+- **[Atari-ST_Port](Atari-ST_Port)**: a version from the Atari ST's, to come (the Atari ST version's analysis is in [../Original_Atari](../Original_Atari)).
+
+The [Player's Guide](Defender_of_the_Crown_for_Spectrum_Next_Player_Guide.pdf) and the videos of the IBM PC version on a real Next (`test_videos/`) are here beside them.
 
 ## TL;DR Summary
-Copy the DOTC folder in [build/sd/](/Remake_Spectrum_Next/build/sd) (contains DOTC.NEX and DOTC_GFX folder) to your SD card and run the NEX file.
+Copy the DOTC folder in [IBM-PC_Port/build/sd/](/Remake_Spectrum_Next/IBM-PC_Port/build/sd) (contains DOTC.NEX and DOTC_GFX folder) to your SD card and run the NEX file.
 
 ## Status: the whole game
 `DOTC.NEX` plays the whole game, from the opening to the end, as the original did in Tandy mode:
@@ -44,6 +48,7 @@ Checked on a real Next so far: the opening, including its pictures, colours, mus
 A note of the music sometimes holds on a little too long: the Mac remake's Tandy music does the same, so it is the original's.
 
 ## How it works
+The paths here are in `IBM-PC_Port/`.
 - **`tools/convert.py`** reads GAME.DAT as the Mac remake does (`Remake/src/dat.c`, `assets.c`) and writes:
   - the 20 Tandy pictures for the SD card (`sd/DOTC/DOTC_GFX/CA.PIC`-`CT.PIC`): each in four 8K pages, as 160 pairs of columns at 4 bits a pixel, with its 16 palette registers. `preview/` holds a PNG of each as the Next will show it;
   - the data segment (`ds.bin`: BH, the game's texts, tables and variables);
@@ -54,7 +59,7 @@ A note of the music sometimes holds on a little too long: the Mac remake's Tandy
   - **`sys.asm`**: the CTC interrupt, which keeps the original's clocks (the BIOS's 18.2 ticks a second, the PC display's 60 retraces a second, and the music driver's own rate) and the speaker tune's timing. The interrupt comes about 1,700 times a second, from CTC channel 0. Channel 1 counts channel 0's periods, so each interrupt knows how many have passed since the last. An interrupt the Next couldn't take in time is lost (a long DMA copy holds the CPU, and interrupts are off while a file is read), but its time still counts, and the music keeps its tempo however busy the screen is. Also the keys, read as the PC's scan codes, the waits, the S skip, and loading pictures through esxDOS;
   - **`gfx.asm`**: two Layer 2 buffers standing for the original's screen and back page. The game draws on the back page, and `present` copies the columns that changed to the screen with the DMA. It also has the Tandy program's drawing: rectangles, sprites (copied, XORed or masked), letters, pixels, the palette, and pictures unpacked from the cache;
   - **`opening.asm`**: `new_game`'s opening (AB 10B2), the dialog boxes and their menus (7A80), the sparkles (179A), the choice of character and the campfire (18C9);
-  - **`game.asm`**: the game's logic, as the Mac remake's `game.c` and `month.c`: the random numbers (seeded from the Next's real-time clock, if it has one), the month (1B44), the map (4013), the status panel (90A3), the events (2F4E), the orders (1A91) and the options (1957);
+  - **`game.asm`**: the game's logic, as the Mac remake's `game.c` and `month.c`: the random numbers (seeded from the Next's real-time clock, as the original from the PC's; on a Next without a clock, or with it unset, seeded again when you choose your character, from how long that took, or every game would be set up the same), the month (1B44), the map (4013), the status panel (90A3), the events (2F4E), the orders (1A91) and the options (1957);
   - **`defs.asm`**: the constants the program and its overlays share.
 - **The overlays** (`src/ov_*.asm`) hold the rest of the game's logic, as the 16K of code at A000h-DFFFh can't. Each is an 8K page, assembled at 2000h after the program (they call it by the labels in its map: `tools/syms.py`). A stub in the program pages one into slot 1 while it runs, and puts back what was there after (`ovl_go`):
   - **`ov_setup.asm`**: the setup of a new game (AB 21CC-2556);
@@ -84,6 +89,7 @@ A note of the music sometimes holds on a little too long: the Mac remake's Tandy
 The Z80 code follows Tomaž Kragelj's [ZX Spectrum Next Assembly Developer Guide](https://github.com/tomaz/zx-next-dev-guide) for Layer 2, the palette and the AY (Turbosound), Klive IDE's [book](https://kliveide.net/en/book/) for the CTC and the hardware IM2 controller, the Next wiki for the DMA, and the [NextZXOS and esxDOS APIs](https://gitlab.com/thesmog358/tbblue/-/blob/master/docs/nextzxos/NextZXOS_and_esxDOS_APIs.pdf) document for the file calls.
 
 ## The checks
+In `IBM-PC_Port/`, as above.
 **`test/run_nex.py`** runs `DOTC.NEX` without a Next. It loads the file as NextZXOS does and runs it on a Z80 emulator at its own speed, with a model of the Next around it: the MMU, the NEXTREG instructions, Layer 2 and its palette, the DMA, the AY, the keyboard, the CTC's interrupt every 16,384 T-states through the IM2 controller (one held while the CPU can't take it, the others lost, as on the Next), channel 1 counting its periods, and esxDOS's file calls. It checks:
 1. **The music driver.** For each of the eight songs, the Z80 driver and a Python copy of the Mac remake's run side by side, for up to four minutes. After every one of the driver's interrupts, the AY must hold what the Tandy chip would.
 2. **The opening, against the Mac remake itself.** `test/ref` builds the remake's own game and drawing code without SDL, on a virtual clock, and records every screen it shows in Tandy mode (see its README). The Next must show exactly the same screens, pixel for pixel and colour for colour, each first shown at about the same time. It is checked three ways: with no keys up to the choice of character, with S pressed during the credits, and with a character chosen, through Sherwood. The choice of character is the one screen that comes at another time: when the Tandy music ends, about 15 s before the reference's, which the check also checks.
@@ -109,21 +115,21 @@ python3 -m pip install --user zxbasic
 
 Then:
 ```sh
-cd Remake_Spectrum_Next
-./build.sh                 # uses ../Original_IBM/ega/GAME.DAT
+cd Remake_Spectrum_Next/IBM-PC_Port
+./build.sh                 # uses ../../Original_IBM/ega/GAME.DAT
 ./build.sh /path/to/GAME.DAT
 ```
-This writes `build/sd/DOTC/`, the game's folder: `DOTC.NEX`, with the pictures in `DOTC_GFX/`, and the territories' file and its editor (`TERR.DAT`, `TERRDEF.DAT`, `TERREDIT.BAS`). Beside it, `DOTC_TEST.NEX` is the same game with three keys for testing the endings without hours of play: hold **W**, **L** or **H** as Your Orders? comes up, then give any order. When the month is over, **W** wins (the three Norman castles are yours), **L** loses them to a Saxon rival, and **H** loses your home castle to a Norman.
+This writes `IBM-PC_Port/build/sd/DOTC/`, the game's folder: `DOTC.NEX`, with the pictures in `DOTC_GFX/`, and the territories' file and its editor (`TERR.DAT`, `TERRDEF.DAT`, `TERREDIT.BAS`). Beside it, `DOTC_TEST.NEX` is the same game with three keys for testing the endings without hours of play: hold **W**, **L** or **H** as Your Orders? comes up, then give any order. When the month is over, **W** wins (the three Norman castles are yours), **L** loses them to a Saxon rival, and **H** loses your home castle to a Norman.
 
-To run the checks, install the emulator (`python3 -m pip install --user z80`), record the reference (`test/ref/README.md`), then:
+To run the checks, install the emulator (`python3 -m pip install --user z80`), record the reference ([`IBM-PC_Port/test/ref/README.md`](IBM-PC_Port/test/ref/README.md)), then, in `IBM-PC_Port/`:
 ```sh
 python3 test/run_nex.py build
 ```
 
 ## Running
-- **On the Next:** copy the `DOTC` folder (from `build/sd/`) to the SD card, open it in the NextZXOS Browser and run `DOTC.NEX`. It reads the pictures from `DOTC_GFX/`, beside it. It needs core 3.1.5 or later (any Next from the second Kickstarter has one). If a picture can't be read, the border turns red.
+- **On the Next:** copy the `DOTC` folder (from `IBM-PC_Port/build/sd/`) to the SD card, open it in the NextZXOS Browser and run `DOTC.NEX`. It reads the pictures from `DOTC_GFX/`, beside it. It needs core 3.1.5 or later (any Next from the second Kickstarter has one). If a picture can't be read, the border turns red.
 - **The territories (for fun):** each territory's gold a month and vassals are in `TERR.DAT`, beside `DOTC.NEX`, which the game reads when it starts, as the Mac remake's `Territories.ini`. Run **`TERREDIT.BAS`** from the Browser to change them: it lists the 18 territories with their gold and vassals. Type a territory's number, then its new gold and vassals (0 to 127; **Enter** alone keeps a value). **S** saves, **R** puts back the values the game came with (from `TERRDEF.DAT`; then **S** to keep them), **Q** quits. The vassals of the six territories with a castle are not used: they are the lords' homes, whose garrisons the game sets itself. Without `TERR.DAT` the game plays with its own values. The build writes `TERR.DAT` afresh, so copying a new build's `DOTC` folder to the card puts the game's values back: keep your own `TERR.DAT` aside first.
-- **On the Mac:** open it in a Next emulator such as [ZEsarUX](https://github.com/chernandezba/zesarux) or [#CSpect](http://www.cspect.org) (CSpect needs Mono on macOS), with `build/sd` as its SD card folder.
+- **On the Mac:** open it in a Next emulator such as [ZEsarUX](https://github.com/chernandezba/zesarux) or [#CSpect](http://www.cspect.org) (CSpect needs Mono on macOS), with `IBM-PC_Port/build/sd` as its SD card folder.
 
 ## Speed
 The sword fight draws each frame in about 25-35 ms, where the original's drew in no time and then waited three refreshes of the PC's 60. The Next takes that drawing out of the wait, so the frames come exactly as often as the original's, 20 a second (they used to come about 15% slower). The first frame of each fight is held as the original holds it, so the keys are read at the same moments as there. The joust's lance already kept its pace. The battles and the outcome of a joust over the stands are drawn a little slower than the original's (a battle about 2% longer).

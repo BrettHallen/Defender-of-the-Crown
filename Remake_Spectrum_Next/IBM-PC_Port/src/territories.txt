@@ -1,0 +1,30 @@
+10 REM Defender of the Crown: the territories' gold and vassals (TERR.DAT, read by DOTC.NEX when it starts)
+20 CLEAR 49151: LET a=49152: LET f$="TERR.DAT"
+30 LOAD f$ CODE a
+40 BORDER 0: PAPER 0: INK 7: CLS
+50 PRINT AT 0,0; INK 6;"Defender of the Crown: territory"
+60 PRINT AT 1,0; INK 5;"No Territory    Gold Vassals"
+70 FOR t=1 TO 18: LET r=a+16*t: LET n$="": FOR i=0 TO 11: LET n$=n$+CHR$ PEEK (r+i): NEXT i
+80 PRINT AT t+1,0;t;TAB 3;n$;TAB 17;PEEK (r+13);"  ";TAB 22;PEEK (r+14);"  ";TAB 26;("castle" AND PEEK (r+12)): NEXT t
+90 PRINT AT 20,0; INK 4;"0-127; castles' vassals unused"
+100 REM each prompt short enough for its answer and the cursor on the line (32 columns): no scrolling
+105 INPUT "1-18 [S]ave [R]eset [Q]uit: ";LINE c$
+110 IF c$="q" OR c$="Q" THEN CLS: STOP
+120 IF c$="s" OR c$="S" THEN SAVE f$ CODE a,304: PRINT AT 21,0; INK 4;"Saved for the next game start": GO TO 105
+130 IF c$="r" OR c$="R" THEN LOAD "TERRDEF.DAT" CODE a: GO TO 40
+140 LET i$=c$: GO SUB 300: IF NOT ok THEN GO TO 105
+150 LET t=VAL c$: IF t<1 OR t>18 THEN GO TO 105
+160 LET r=a+16*t: LET n$="": FOR i=0 TO 11: IF PEEK (r+i)<>32 THEN LET n$=n$+CHR$ PEEK (r+i)
+165 NEXT i
+170 LET k$=n$+" gold: ": LET p=r+13: GO SUB 200
+180 LET k$=n$+" vassals: ": LET p=r+14: GO SUB 200
+190 GO TO 40
+200 REM a number 0-127 into p (Enter alone: unchanged)
+210 INPUT (k$);LINE i$: IF i$="" THEN RETURN
+220 GO SUB 300: IF NOT ok THEN GO TO 210
+230 IF VAL i$>127 THEN GO TO 210
+240 POKE p,VAL i$: RETURN
+300 REM ok: i$ holds 1 to 3 digits
+310 LET ok=LEN i$>0 AND LEN i$<4: IF NOT ok THEN RETURN
+320 FOR i=1 TO LEN i$: IF i$(i)<"0" OR i$(i)>"9" THEN LET ok=0
+330 NEXT i: RETURN
