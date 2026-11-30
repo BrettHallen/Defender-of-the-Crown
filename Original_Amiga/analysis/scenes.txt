@@ -1,0 +1,501 @@
+charge.scene: flags 0000, background, 0 cycle record(s), 1 sequence(s), 17 sprite(s), 0 byte(s) left over
+    seq    id   100 (0002)  17 steps  x,y:frame  123,118:16 120,119:15 117,119:14 116,116:13 112,118:12 110,118:11 105,117:10 102,118:9 99,116:8 96,117:7 92,118:6 91,118:5 81,116:4 80,117:3 75,117:2 69,118:1 66,117:0
+    sprite  0:  48x 87, planes 01111 (mask 0F, byte 3 10)
+    sprite  1:  48x 87, planes 01111 (mask 0F, byte 3 10)
+    sprite  2:  48x 87, planes 01111 (mask 0F, byte 3 10)
+    sprite  3:  48x 87, planes 01111 (mask 0F, byte 3 10)
+    sprite  4:  48x 86, planes 01111 (mask 0F, byte 3 10)
+    sprite  5:  48x 86, planes 01111 (mask 0F, byte 3 10)
+    sprite  6:  48x 86, planes 01111 (mask 0F, byte 3 10)
+    sprite  7:  32x 85, planes 01111 (mask 0F, byte 3 10)
+    sprite  8:  32x 79, planes 01111 (mask 0F, byte 3 10)
+    sprite  9:  32x 73, planes 01111 (mask 0F, byte 3 10)
+    sprite 10:  32x 71, planes 01111 (mask 0F, byte 3 10)
+    sprite 11:  32x 65, planes 01111 (mask 0F, byte 3 10)
+    sprite 12:  32x 58, planes 01111 (mask 0F, byte 3 10)
+    sprite 13:  32x 58, planes 01111 (mask 0F, byte 3 10)
+    sprite 14:  32x 50, planes 01111 (mask 0F, byte 3 10)
+    sprite 15:  32x 51, planes 01111 (mask 0F, byte 3 10)
+    sprite 16:  16x 47, planes 01111 (mask 0F, byte 3 10)
+closing.scene: flags 0000, background, 1 cycle record(s), 3 sequence(s), 3 sprite(s), 0 byte(s) left over
+    cycle  0001060e0000000000028b0a0000
+    seq    id     2 (0008)   2 steps  x,y:frame  56,21:2
+    seq    id     1 (0008)   2 steps  x,y:frame  55,20:1
+    seq    id     0 (0008)   2 steps  x,y:frame  55,20:0
+    sprite  0: 224x 47, planes 01111 (mask 0F, byte 3 00)
+    sprite  1: 224x 47, planes 10000 (mask 10, byte 3 0F)
+    sprite  2: 224x 43, planes 01111 (mask 0F, byte 3 00)
+dead.scene: flags 0001, no background, 0 cycle record(s), 1 sequence(s), 1 sprite(s), 0 byte(s) left over
+    seq    id     1 (0008)   2 steps  x,y:frame  5,5:0
+    sprite  0: 320x187, planes 00011 (mask 03, byte 3 00)
+gallery.scene: flags 0000, background, 0 cycle record(s), 14 sequence(s), 34 sprite(s), 0 byte(s) left over
+    seq    id  4000 (0000)   6 steps  x,y:frame  106,123:33 106,123:33 106,123:32 106,123:33 106,123:33 0,0:0
+    seq    id  3000 (0008)   3 steps  x,y:frame  223,112:31 222,112:31
+    seq    id  2300 (0008)   3 steps  x,y:frame  151,108:29 138,109:30
+    seq    id  2200 (0008)   3 steps  x,y:frame  229,84:27 249,100:28
+    seq    id  2100 (0008)   7 steps  x,y:frame  232,91:25 259,78:26 0,0:0 0,0:0 0,0:0 0,0:0
+    seq    id  2000 (0008)   7 steps  x,y:frame  254,125:23 0,0:0 0,0:0 0,0:0 278,91:24 0,0:0
+    seq    id  1500 (0000)   2 steps  x,y:frame  86,92:22 0,0:0
+    seq    id  1400 (0000)   2 steps  x,y:frame  18,102:21 0,0:0
+    seq    id  1300 (0000)   2 steps  x,y:frame  96,89:20 0,0:0
+    seq    id  1200 (0000)   5 steps  x,y:frame  115,70:16 115,70:17 115,70:18 115,70:19 0,0:0
+    seq    id  1100 (0000)   5 steps  x,y:frame  156,44:15 156,44:14 156,44:13 156,44:12 0,0:0
+    seq    id  1000 (0000)  10 steps  x,y:frame  162,3:11 162,3:10 162,3:9 162,3:8 162,3:7 162,3:6 162,3:5 162,3:4 162,3:3 0,0:0
+    seq    id   120 (0000)   3 steps  x,y:frame  64,111:2 64,111:2 0,0:0
+    seq    id   100 (0000)   4 steps  x,y:frame  68,146:1 68,147:0 68,146:1 0,0:0
+    sprite  0:  16x 40, planes 11111 (mask 1F, byte 3 00)
+    sprite  1:  16x 41, planes 11111 (mask 1F, byte 3 00)
+    sprite  2:  48x 26, planes 11111 (mask 1F, byte 3 00)
+    sprite  3:  32x 47, planes 11111 (mask 1F, byte 3 00)
+    sprite  4:  32x 47, planes 11111 (mask 1F, byte 3 00)
+    sprite  5:  32x 47, planes 11111 (mask 1F, byte 3 00)
+    sprite  6:  32x 47, planes 11111 (mask 1F, byte 3 00)
+    sprite  7:  32x 47, planes 11111 (mask 1F, byte 3 00)
+    sprite  8:  32x 47, planes 11111 (mask 1F, byte 3 00)
+    sprite  9:  32x 47, planes 11111 (mask 1F, byte 3 00)
+    sprite 10:  32x 47, planes 11111 (mask 1F, byte 3 00)
+    sprite 11:  32x 47, planes 11111 (mask 1F, byte 3 00)
+    sprite 12:  16x 24, planes 11111 (mask 1F, byte 3 00)
+    sprite 13:  16x 24, planes 11111 (mask 1F, byte 3 00)
+    sprite 14:  16x 24, planes 11111 (mask 1F, byte 3 00)
+    sprite 15:  16x 24, planes 11111 (mask 1F, byte 3 00)
+    sprite 16:  16x 18, planes 11111 (mask 1F, byte 3 00)
+    sprite 17:  16x 18, planes 11111 (mask 1F, byte 3 00)
+    sprite 18:  16x 18, planes 11111 (mask 1F, byte 3 00)
+    sprite 19:  16x 18, planes 11111 (mask 1F, byte 3 00)
+    sprite 20:  16x  7, planes 11111 (mask 1F, byte 3 00)
+    sprite 21:  16x  4, planes 11111 (mask 1F, byte 3 00)
+    sprite 22:  16x  7, planes 11111 (mask 1F, byte 3 00)
+    sprite 23:  16x 15, planes 11111 (mask 1F, byte 3 00)
+    sprite 24:  16x 15, planes 11111 (mask 1F, byte 3 00)
+    sprite 25:  16x 16, planes 11111 (mask 1F, byte 3 00)
+    sprite 26:  16x  9, planes 11111 (mask 1F, byte 3 00)
+    sprite 27:  16x  6, planes 11011 (mask 1B, byte 3 00)
+    sprite 28:  16x  5, planes 11111 (mask 1F, byte 3 00)
+    sprite 29:  16x  5, planes 11111 (mask 1F, byte 3 00)
+    sprite 30:  16x  7, planes 11111 (mask 1F, byte 3 00)
+    sprite 31:  32x  5, planes 11111 (mask 1F, byte 3 00)
+    sprite 32:  64x 21, planes 11111 (mask 1F, byte 3 00)
+    sprite 33:  64x 21, planes 11111 (mask 1F, byte 3 00)
+joust.scene: flags 0000, background, 0 cycle record(s), 6 sequence(s), 13 sprite(s), 0 byte(s) left over
+    seq    id     5 (0000)   2 steps  x,y:frame  74,145:12 0,0:0
+    seq    id     4 (0000)   8 steps  x,y:frame  10,0:9 -4,0:10 -2,1:10 -1,2:10 5,3:11 0,4:11 0,5:11 0,0:0
+    seq    id     3 (0000)   9 steps  x,y:frame  10,0:5 6,0:5 4,-5:6 3,3:7 1,2:7 4,4:8 0,3:8 0,4:8 0,0:0
+    seq    id     2 (0000)   2 steps  x,y:frame  124,137:4 0,0:0
+    seq    id     1 (0000)   9 steps  x,y:frame  -10,0:1 5,0:2 2,1:2 1,2:2 8,-4:3 0,4:3 0,5:3 0,6:3 0,0:0
+    seq    id     0 (0000)   3 steps  x,y:frame  -10,0:0 -6,0:0 0,0:0
+    sprite  0:  64x 15, planes 11111 (mask 1F, byte 3 00)
+    sprite  1:  80x 22, planes 11111 (mask 1F, byte 3 00)
+    sprite  2:  80x 23, planes 11111 (mask 1F, byte 3 00)
+    sprite  3:  80x 26, planes 11111 (mask 1F, byte 3 00)
+    sprite  4: 112x 26, planes 11111 (mask 1F, byte 3 00)
+    sprite  5:  64x 22, planes 11111 (mask 1F, byte 3 00)
+    sprite  6:  96x 27, planes 11111 (mask 1F, byte 3 00)
+    sprite  7:  96x 25, planes 11111 (mask 1F, byte 3 00)
+    sprite  8:  96x 23, planes 11111 (mask 1F, byte 3 00)
+    sprite  9:  80x 28, planes 11111 (mask 1F, byte 3 00)
+    sprite 10:  80x 27, planes 11111 (mask 1F, byte 3 00)
+    sprite 11:  80x 21, planes 11111 (mask 1F, byte 3 00)
+    sprite 12: 128x 25, planes 11111 (mask 1F, byte 3 00)
+love.scene: flags 0000, background, 1 cycle record(s), 4 sequence(s), 13 sprite(s), 0 byte(s) left over
+    cycle  00010b0f00000000000145850000
+    seq    id     4 (0005)  22 steps  x,y:frame  228,68:12 225,68:12 223,68:12 220,68:12 218,68:12 215,68:12 212,68:12 211,68:12 208,68:12 206,68:12 204,68:12 201,68:12 200,68:12 196,68:12 193,68:12 191,68:12 188,68:12 187,68:12 184,68:12 181,68:12 179,68:12
+    seq    id     3 (0005)  22 steps  x,y:frame  228,132:6 222,132:7 217,132:8 218,132:9 218,132:10 215,132:11 209,132:7 205,132:8 206,132:9 206,132:10 204,132:11 198,132:7 194,132:8 194,132:9 193,132:10 191,132:11 185,132:7 181,132:8 182,132:9 181,132:10 179,132:6
+    seq    id     2 (0005)  11 steps  x,y:frame  78,59:5 78,59:5 83,59:5 85,59:5 89,59:5 93,59:5 97,59:5 99,59:5 103,59:5 107,59:5
+    seq    id     1 (0005)  11 steps  x,y:frame  53,122:4 53,122:4 58,122:2 59,122:1 62,122:0 67,122:3 72,122:2 73,122:1 76,122:0 82,122:4
+    sprite  0:  80x 78, planes 11011 (mask 1B, byte 3 04)
+    sprite  1:  80x 78, planes 11011 (mask 1B, byte 3 04)
+    sprite  2:  80x 78, planes 11111 (mask 1F, byte 3 00)
+    sprite  3:  64x 78, planes 11011 (mask 1B, byte 3 04)
+    sprite  4:  64x 78, planes 11011 (mask 1B, byte 3 04)
+    sprite  5:  48x 63, planes 11111 (mask 1F, byte 3 00)
+    sprite  6:  64x 68, planes 11111 (mask 1F, byte 3 00)
+    sprite  7:  64x 68, planes 11111 (mask 1F, byte 3 00)
+    sprite  8:  64x 68, planes 11111 (mask 1F, byte 3 00)
+    sprite  9:  64x 68, planes 11111 (mask 1F, byte 3 00)
+    sprite 10:  64x 68, planes 11111 (mask 1F, byte 3 00)
+    sprite 11:  64x 68, planes 11111 (mask 1F, byte 3 00)
+    sprite 12:  32x 64, planes 11111 (mask 1F, byte 3 00)
+love2.scene: flags 0000, background, 0 cycle record(s), 7 sequence(s), 12 sprite(s), 0 byte(s) left over
+    seq    id   410 (0004)  16 steps  x,y:frame  133,60:8 133,60:9 133,60:10 133,60:10 133,60:10 133,60:10 133,60:8 133,60:8 133,60:11 133,60:11 133,60:10 133,60:10 133,60:10 133,60:11 133,60:10
+    seq    id   400 (0008)   2 steps  x,y:frame  101,22:7
+    seq    id   310 (0000)   5 steps  x,y:frame  136,62:6 136,62:6 136,62:6 136,62:6 0,0:0
+    seq    id   210 (0000)  16 steps  x,y:frame  132,61:0 132,61:1 132,61:2 132,61:2 132,61:2 132,61:2 132,61:0 132,61:0 132,61:3 132,61:3 132,61:2 132,61:2 132,61:2 132,61:3 132,61:2 0,0:0
+    seq    id   200 (0008)   2 steps  x,y:frame  105,19:5
+    seq    id   110 (0000)  16 steps  x,y:frame  132,61:0 132,61:1 132,61:2 132,61:2 132,61:2 132,61:2 132,61:0 132,61:0 132,61:3 132,61:3 132,61:2 132,61:2 132,61:2 132,61:3 132,61:2 0,0:0
+    seq    id   100 (0008)   2 steps  x,y:frame  79,19:4
+    sprite  0:  48x  7, planes 11111 (mask 1F, byte 3 00)
+    sprite  1:  48x  7, planes 11111 (mask 1F, byte 3 00)
+    sprite  2:  48x  7, planes 11111 (mask 1F, byte 3 00)
+    sprite  3:  48x  7, planes 11111 (mask 1F, byte 3 00)
+    sprite  4: 176x181, planes 11111 (mask 1F, byte 3 00)
+    sprite  5: 128x135, planes 11111 (mask 1F, byte 3 00)
+    sprite  6:  48x  8, planes 11111 (mask 1F, byte 3 00)
+    sprite  7: 128x108, planes 11111 (mask 1F, byte 3 00)
+    sprite  8:  48x  8, planes 11111 (mask 1F, byte 3 00)
+    sprite  9:  48x  8, planes 11111 (mask 1F, byte 3 00)
+    sprite 10:  48x  8, planes 11111 (mask 1F, byte 3 00)
+    sprite 11:  48x  8, planes 11111 (mask 1F, byte 3 00)
+love3.scene: flags 0000, background, 0 cycle record(s), 1 sequence(s), 10 sprite(s), 0 byte(s) left over
+    seq    id     1 (0004)  11 steps  x,y:frame  37,22:0 45,22:1 52,21:2 60,22:3 71,24:4 76,25:5 80,27:6 82,30:7 85,30:8 89,30:9
+    sprite  0: 224x177, planes 10000 (mask 10, byte 3 0F)
+    sprite  1: 208x177, planes 10000 (mask 10, byte 3 0F)
+    sprite  2: 208x178, planes 10000 (mask 10, byte 3 0F)
+    sprite  3: 192x177, planes 10000 (mask 10, byte 3 0F)
+    sprite  4: 192x175, planes 10000 (mask 10, byte 3 0F)
+    sprite  5: 176x174, planes 10000 (mask 10, byte 3 0F)
+    sprite  6: 176x172, planes 10000 (mask 10, byte 3 0F)
+    sprite  7: 176x169, planes 10000 (mask 10, byte 3 0F)
+    sprite  8: 160x169, planes 10000 (mask 10, byte 3 0F)
+    sprite  9: 160x169, planes 10000 (mask 10, byte 3 0F)
+playerwin.scene: flags 0001, no background, 0 cycle record(s), 1 sequence(s), 1 sprite(s), 0 byte(s) left over
+    seq    id     1 (0008)   2 steps  x,y:frame  0,0:0
+    sprite  0: 320x176, planes 00011 (mask 03, byte 3 00)
+playerwin2.scene: flags 0001, no background, 0 cycle record(s), 1 sequence(s), 1 sprite(s), 0 byte(s) left over
+    seq    id     1 (0008)   2 steps  x,y:frame  0,0:0
+    sprite  0: 320x184, planes 01111 (mask 0F, byte 3 00)
+saxonwin.scene: flags 0001, no background, 0 cycle record(s), 1 sequence(s), 1 sprite(s), 0 byte(s) left over
+    seq    id     1 (0008)   2 steps  x,y:frame  0,0:0
+    sprite  0: 288x 94, planes 00011 (mask 03, byte 3 00)
+splash.scene: flags 0001, no background, 0 cycle record(s), 1 sequence(s), 1 sprite(s), 0 byte(s) left over
+    seq    id     1 (0008)   2 steps  x,y:frame  45,15:0
+    sprite  0: 240x154, planes 00001 (mask 01, byte 3 00)
+splash2.scene: flags 0000, background, 1 cycle record(s), 0 sequence(s), 0 sprite(s), 0 byte(s) left over
+    cycle  0001091f000000000001631d0000
+topview.scene: flags 0000, background, 0 cycle record(s), 2 sequence(s), 27 sprite(s), 0 byte(s) left over
+    seq    id   200 (0005)  12 steps  x,y:frame  51,84:20 52,86:21 53,86:22 53,85:23 55,86:24 59,86:25 64,86:26 70,86:24 75,86:25 79,86:26 85,87:24
+    seq    id   100 (0005)  49 steps  x,y:frame  149,71:13 151,71:14 153,71:15 156,71:16 159,71:17 161,71:18 164,71:19 167,71:14 170,71:15 172,71:16 176,71:17 179,71:18 182,71:19 185,71:14 188,71:15 191,71:16 194,71:17 197,71:18 201,71:19 203,71:14 206,71:15 209,72:16 212,72:17 215,72:18 220,72:19 223,72:14 225,72:15 228,72:16 230,72:17 232,72:18 236,71:19 240,71:12 244,73:11 248,75:10 246,76:9 243,77:8 238,78:7 236,78:0 233,81:1 232,82:2 229,82:3 225,82:4 222,82:5 217,82:6 213,82:3 208,82:4 204,82:5 200,82:6
+    sprite  0:  32x 17, planes 11111 (mask 1F, byte 3 00)
+    sprite  1:  32x 15, planes 11111 (mask 1F, byte 3 00)
+    sprite  2:  32x 15, planes 11111 (mask 1F, byte 3 00)
+    sprite  3:  32x 14, planes 11111 (mask 1F, byte 3 00)
+    sprite  4:  32x 14, planes 11111 (mask 1F, byte 3 00)
+    sprite  5:  32x 14, planes 11111 (mask 1F, byte 3 00)
+    sprite  6:  32x 14, planes 11111 (mask 1F, byte 3 00)
+    sprite  7:  32x 17, planes 11111 (mask 1F, byte 3 00)
+    sprite  8:  16x 18, planes 11111 (mask 1F, byte 3 00)
+    sprite  9:  16x 18, planes 11111 (mask 1F, byte 3 00)
+    sprite 10:  16x 18, planes 11111 (mask 1F, byte 3 00)
+    sprite 11:  16x 18, planes 11111 (mask 1F, byte 3 00)
+    sprite 12:  16x 18, planes 11111 (mask 1F, byte 3 00)
+    sprite 13:  32x 16, planes 11111 (mask 1F, byte 3 00)
+    sprite 14:  32x 16, planes 11111 (mask 1F, byte 3 00)
+    sprite 15:  32x 16, planes 11111 (mask 1F, byte 3 00)
+    sprite 16:  32x 16, planes 11111 (mask 1F, byte 3 00)
+    sprite 17:  32x 16, planes 11111 (mask 1F, byte 3 00)
+    sprite 18:  32x 16, planes 11111 (mask 1F, byte 3 00)
+    sprite 19:  32x 16, planes 11111 (mask 1F, byte 3 00)
+    sprite 20:  32x 17, planes 11111 (mask 1F, byte 3 00)
+    sprite 21:  32x 15, planes 11111 (mask 1F, byte 3 00)
+    sprite 22:  32x 15, planes 11111 (mask 1F, byte 3 00)
+    sprite 23:  32x 15, planes 11111 (mask 1F, byte 3 00)
+    sprite 24:  32x 14, planes 11111 (mask 1F, byte 3 00)
+    sprite 25:  32x 14, planes 11111 (mask 1F, byte 3 00)
+    sprite 26:  32x 14, planes 11111 (mask 1F, byte 3 00)
+trumps.scene: flags 0000, background, 0 cycle record(s), 0 sequence(s), 0 sprite(s), 0 byte(s) left over
+char.scene: flags 0000, background, 0 cycle record(s), 0 sequence(s), 0 sprite(s), 0 byte(s) left over
+gmap.scene: flags 0000, background, 1 cycle record(s), 15 sequence(s), 22 sprite(s), 0 byte(s) left over
+    cycle  0001161f00000000000145850000
+    seq    id  7000 (0008)  13 steps  x,y:frame  108,8:10 108,8:11 108,8:12 108,8:13 108,8:14 108,8:15 108,8:16 108,8:17 108,8:18 108,8:19 108,8:20 108,8:21
+    seq    id  6000 (0008)   5 steps  x,y:frame  167,0:6 167,0:7 167,0:8 167,0:9
+    seq    id  5000 (0002)   5 steps  x,y:frame  28,15:5 31,14:4 32,12:3 38,13:2 31,14:1
+    seq    id    11 (0001)   2 steps  x,y:frame  274,160:0 0,0:0
+    seq    id    10 (0001)   2 steps  x,y:frame  205,164:0 0,0:0
+    seq    id     9 (0001)   2 steps  x,y:frame  157,163:0 0,0:0
+    seq    id     8 (0001)   2 steps  x,y:frame  278,134:0 0,0:0
+    seq    id     7 (0001)   2 steps  x,y:frame  184,142:0 0,0:0
+    seq    id     6 (0001)   2 steps  x,y:frame  236,119:0 0,0:0
+    seq    id     5 (0001)   2 steps  x,y:frame  193,111:0 0,0:0
+    seq    id     4 (0001)   2 steps  x,y:frame  93,128:0 0,0:0
+    seq    id     3 (0001)   2 steps  x,y:frame  248,97:0 0,0:0
+    seq    id     2 (0001)   2 steps  x,y:frame  163,75:0 0,0:0
+    seq    id     1 (0001)   2 steps  x,y:frame  126,90:0 0,0:0
+    seq    id     0 (0001)   2 steps  x,y:frame  212,53:0 0,0:0
+    sprite  0:  16x  8, planes 01111 (mask 0F, byte 3 00)
+    sprite  1: 144x 85, planes 11111 (mask 1F, byte 3 00)
+    sprite  2: 144x 86, planes 11111 (mask 1F, byte 3 00)
+    sprite  3: 144x 87, planes 11111 (mask 1F, byte 3 00)
+    sprite  4: 144x 85, planes 11111 (mask 1F, byte 3 00)
+    sprite  5: 144x 84, planes 11111 (mask 1F, byte 3 00)
+    sprite  6:  80x 80, planes 11111 (mask 1F, byte 3 00)
+    sprite  7:  80x 71, planes 11111 (mask 1F, byte 3 00)
+    sprite  8:  80x 71, planes 11111 (mask 1F, byte 3 00)
+    sprite  9:  80x 71, planes 11111 (mask 1F, byte 3 00)
+    sprite 10:  48x 53, planes 11111 (mask 1F, byte 3 00)
+    sprite 11:  48x 53, planes 11111 (mask 1F, byte 3 00)
+    sprite 12:  48x 53, planes 11111 (mask 1F, byte 3 00)
+    sprite 13:  48x 52, planes 11111 (mask 1F, byte 3 00)
+    sprite 14:  48x 51, planes 11111 (mask 1F, byte 3 00)
+    sprite 15:  48x 53, planes 11111 (mask 1F, byte 3 00)
+    sprite 16:  48x 53, planes 11111 (mask 1F, byte 3 00)
+    sprite 17:  48x 53, planes 11111 (mask 1F, byte 3 00)
+    sprite 18:  48x 53, planes 11111 (mask 1F, byte 3 00)
+    sprite 19:  48x 46, planes 11111 (mask 1F, byte 3 00)
+    sprite 20:  48x 47, planes 11111 (mask 1F, byte 3 00)
+    sprite 21:  48x 49, planes 11111 (mask 1F, byte 3 00)
+map.scene: flags 0000, background, 0 cycle record(s), 19 sequence(s), 5 sprite(s), 0 byte(s) left over
+    seq    id   100 (0001)   2 steps  x,y:frame  0,0:4 0,0:0
+    seq    id    17 (0001)   2 steps  x,y:frame  249,150:1 0,0:0
+    seq    id    16 (0001)   2 steps  x,y:frame  207,143:1 0,0:0
+    seq    id    15 (0001)   2 steps  x,y:frame  170,149:1 0,0:0
+    seq    id    14 (0001)   2 steps  x,y:frame  122,162:1 0,0:0
+    seq    id    13 (0001)   2 steps  x,y:frame  242,121:1 0,0:0
+    seq    id    12 (0001)   2 steps  x,y:frame  205,114:1 0,0:0
+    seq    id    11 (0001)   2 steps  x,y:frame  177,114:1 0,0:0
+    seq    id    10 (0001)   2 steps  x,y:frame  263,90:1 0,0:0
+    seq    id     9 (0001)   2 steps  x,y:frame  232,98:1 0,0:0
+    seq    id     8 (0001)   2 steps  x,y:frame  191,89:1 0,0:0
+    seq    id     7 (0001)   2 steps  x,y:frame  161,90:1 0,0:0
+    seq    id     6 (0001)   2 steps  x,y:frame  130,112:1 0,0:0
+    seq    id     5 (0001)   2 steps  x,y:frame  228,62:1 0,0:0
+    seq    id     4 (0001)   2 steps  x,y:frame  200,65:1 0,0:0
+    seq    id     3 (0001)   2 steps  x,y:frame  170,49:1 0,0:0
+    seq    id     2 (0001)   2 steps  x,y:frame  137,74:1 0,0:0
+    seq    id     1 (0001)   2 steps  x,y:frame  208,26:1 0,0:0
+    seq    id     0 (0001)   2 steps  x,y:frame  167,17:1 0,0:0
+    sprite  0:  16x 10, planes 11111 (mask 1F, byte 3 00)
+    sprite  1:  16x 10, planes 11111 (mask 1F, byte 3 00)
+    sprite  2:  16x 11, planes 11111 (mask 1F, byte 3 00)
+    sprite  3:  16x  7, planes 11111 (mask 1F, byte 3 00)
+    sprite  4:  16x 10, planes 11101 (mask 1D, byte 3 00)
+open.scene: flags 0001, no background, 0 cycle record(s), 1 sequence(s), 1 sprite(s), 0 byte(s) left over
+    seq    id     1 (0008)   2 steps  x,y:frame  0,0:0
+    sprite  0: 320x190, planes 00011 (mask 03, byte 3 00)
+playerwin.scene: flags 0001, no background, 0 cycle record(s), 1 sequence(s), 1 sprite(s), 0 byte(s) left over
+    seq    id     1 (0008)   2 steps  x,y:frame  0,0:0
+    sprite  0: 320x176, planes 00011 (mask 03, byte 3 00)
+presiege.scene: flags 0000, background, 2 cycle record(s), 1 sequence(s), 1 sprite(s), 0 byte(s) left over
+    cycle  00010104000000000003d0900000
+    cycle  00010104000000000001b2070000
+    seq    id     1 (0008)   2 steps  x,y:frame  67,98:0
+    sprite  0: 176x 21, planes 11111 (mask 1F, byte 3 00)
+presiege2.scene: flags 0000, background, 1 cycle record(s), 1 sequence(s), 1 sprite(s), 0 byte(s) left over
+    cycle  0001090e0000000000022e090000
+    seq    id     1 (0008)   2 steps  x,y:frame  0,114:0
+    sprite  0: 304x 16, planes 11111 (mask 1F, byte 3 00)
+raidrespect.scene: flags 0001, no background, 0 cycle record(s), 1 sequence(s), 1 sprite(s), 0 byte(s) left over
+    seq    id     1 (0008)   2 steps  x,y:frame  0,0:0
+    sprite  0: 288x171, planes 00011 (mask 03, byte 3 00)
+raidscore.scene: flags 0001, no background, 0 cycle record(s), 1 sequence(s), 1 sprite(s), 0 byte(s) left over
+    seq    id     1 (0008)   2 steps  x,y:frame  0,0:0
+    sprite  0: 320x188, planes 00011 (mask 03, byte 3 00)
+raidwin.scene: flags 0001, no background, 0 cycle record(s), 1 sequence(s), 1 sprite(s), 0 byte(s) left over
+    seq    id     1 (0008)   2 steps  x,y:frame  0,0:0
+    sprite  0: 320x159, planes 00011 (mask 03, byte 3 00)
+rescued.scene: flags 0001, no background, 0 cycle record(s), 1 sequence(s), 1 sprite(s), 0 byte(s) left over
+    seq    id     1 (0008)   2 steps  x,y:frame  0,0:0
+    sprite  0: 304x175, planes 00011 (mask 03, byte 3 00)
+saxonwin.scene: flags 0001, no background, 0 cycle record(s), 1 sequence(s), 1 sprite(s), 0 byte(s) left over
+    seq    id     1 (0008)   2 steps  x,y:frame  0,0:0
+    sprite  0: 288x 94, planes 00011 (mask 03, byte 3 00)
+sherwood.scene: flags 0000, background, 1 cycle record(s), 4 sequence(s), 4 sprite(s), 0 byte(s) left over
+    cycle  00010b0f00000000000145850000
+    seq    id   517 (0008)   2 steps  x,y:frame  2,2:3
+    seq    id   516 (0008)   2 steps  x,y:frame  2,2:2
+    seq    id     2 (0008)   2 steps  x,y:frame  2,3:1
+    seq    id     1 (0008)   2 steps  x,y:frame  2,3:0
+    sprite  0: 192x100, planes 11111 (mask 1F, byte 3 00)
+    sprite  1: 176x 99, planes 11111 (mask 1F, byte 3 00)
+    sprite  2: 192x131, planes 11111 (mask 1F, byte 3 00)
+    sprite  3: 192x134, planes 11111 (mask 1F, byte 3 00)
+siege.scene: flags 0000, background, 2 cycle record(s), 25 sequence(s), 29 sprite(s), 0 byte(s) left over
+    cycle  00010b0f000000000001e8480000
+    cycle  00010104000000000001b2070000
+    seq    id  2014 (0008)   2 steps  x,y:frame  281,163:2
+    seq    id  2013 (0008)   2 steps  x,y:frame  276,166:2
+    seq    id  2012 (0008)   2 steps  x,y:frame  264,165:2
+    seq    id  2011 (0008)   2 steps  x,y:frame  287,168:2
+    seq    id  2010 (0008)   2 steps  x,y:frame  267,161:2
+    seq    id  2009 (0008)   2 steps  x,y:frame  269,170:2
+    seq    id  2008 (0008)   2 steps  x,y:frame  279,173:2
+    seq    id  2007 (0008)   2 steps  x,y:frame  290,174:2
+    seq    id  2006 (0008)   2 steps  x,y:frame  292,179:2
+    seq    id  2005 (0008)   2 steps  x,y:frame  261,174:2
+    seq    id  2004 (0008)   2 steps  x,y:frame  270,178:2
+    seq    id  2003 (0008)   2 steps  x,y:frame  271,183:2
+    seq    id  2002 (0008)   2 steps  x,y:frame  287,184:2
+    seq    id  2001 (0008)   2 steps  x,y:frame  277,188:2
+    seq    id  2000 (0008)   2 steps  x,y:frame  235,177:2
+    seq    id  1002 (0008)   2 steps  x,y:frame  96,185:1
+    seq    id  1001 (0008)   2 steps  x,y:frame  103,180:1
+    seq    id  1000 (0008)   2 steps  x,y:frame  73,178:28
+    seq    id     7 (0000)   2 steps  x,y:frame  0,0:27 0,0:0
+    seq    id     6 (0008)   2 steps  x,y:frame  0,0:3
+    seq    id     5 (0008)   2 steps  x,y:frame  0,0:3
+    seq    id     4 (0023)   7 steps  x,y:frame  156,138:0 156,135:26 160,120:25 160,120:25 160,120:25 160,120:25 156,135:26
+    seq    id     3 (0004)  14 steps  x,y:frame  161,0:24 161,0:23 161,0:22 162,0:21 163,0:20 163,0:19 165,0:18 166,0:17 167,0:16 167,0:15 168,0:14 169,0:13 169,0:13
+    seq    id     2 (0008)   7 steps  x,y:frame  156,76:12 156,76:11 156,76:10 156,76:9 156,76:8 156,76:7
+    seq    id     1 (0000)   7 steps  x,y:frame  0,59:6 0,0:0 0,59:5 0,0:0 0,59:4 0,0:0 0,0:0
+    sprite  0:  32x 30, planes 11111111 (mask FF, byte 3 19)
+    sprite  1:  32x  9, planes 11111111 (mask FF, byte 3 19)
+    sprite  2:  32x 10, planes 11111111 (mask FF, byte 3 19)
+    sprite  3:  32x 17, planes 11111111 (mask FF, byte 3 19)
+    sprite  4: 160x 41, planes 11111111 (mask FF, byte 3 19)
+    sprite  5: 112x 41, planes 11111111 (mask FF, byte 3 19)
+    sprite  6: 160x 41, planes 11111111 (mask FF, byte 3 19)
+    sprite  7:  32x 44, planes 11111111 (mask FF, byte 3 19)
+    sprite  8:  32x 44, planes 11111111 (mask FF, byte 3 19)
+    sprite  9:  32x 39, planes 11111111 (mask FF, byte 3 19)
+    sprite 10:  32x 29, planes 11111111 (mask FF, byte 3 19)
+    sprite 11:  32x 19, planes 11111111 (mask FF, byte 3 19)
+    sprite 12:  32x 15, planes 11111111 (mask FF, byte 3 19)
+    sprite 13:  16x  3, planes 11111111 (mask FF, byte 3 19)
+    sprite 14:  16x  4, planes 11111111 (mask FF, byte 3 19)
+    sprite 15:  16x  5, planes 11111111 (mask FF, byte 3 19)
+    sprite 16:  16x  6, planes 11111111 (mask FF, byte 3 19)
+    sprite 17:  16x  7, planes 11111111 (mask FF, byte 3 19)
+    sprite 18:  16x  8, planes 11111111 (mask FF, byte 3 19)
+    sprite 19:  16x  8, planes 11111111 (mask FF, byte 3 19)
+    sprite 20:  16x  9, planes 11111111 (mask FF, byte 3 19)
+    sprite 21:  16x 10, planes 11111111 (mask FF, byte 3 19)
+    sprite 22:  16x 11, planes 11111111 (mask FF, byte 3 19)
+    sprite 23:  16x 12, planes 11111111 (mask FF, byte 3 19)
+    sprite 24:  16x 13, planes 11111111 (mask FF, byte 3 19)
+    sprite 25:  32x 50, planes 11111111 (mask FF, byte 3 19)
+    sprite 26:  32x 35, planes 11111111 (mask FF, byte 3 19)
+    sprite 27:  16x  5, planes 11111111 (mask FF, byte 3 19)
+    sprite 28:  32x 17, planes 11111111 (mask FF, byte 3 19)
+siege2.scene: flags 0000, background, 2 cycle record(s), 24 sequence(s), 26 sprite(s), 0 byte(s) left over
+    cycle  00010b0f000000000001e8480000
+    cycle  00010104000000000001b2070000
+    seq    id  2014 (0008)   2 steps  x,y:frame  281,163:2
+    seq    id  2013 (0008)   2 steps  x,y:frame  276,166:2
+    seq    id  2012 (0008)   2 steps  x,y:frame  264,165:2
+    seq    id  2011 (0008)   2 steps  x,y:frame  287,168:2
+    seq    id  2010 (0008)   2 steps  x,y:frame  267,161:2
+    seq    id  2009 (0008)   2 steps  x,y:frame  269,170:2
+    seq    id  2008 (0008)   2 steps  x,y:frame  279,173:2
+    seq    id  2007 (0008)   2 steps  x,y:frame  290,174:2
+    seq    id  2006 (0008)   2 steps  x,y:frame  292,179:2
+    seq    id  2005 (0008)   2 steps  x,y:frame  261,174:2
+    seq    id  2004 (0008)   2 steps  x,y:frame  270,178:2
+    seq    id  2003 (0008)   2 steps  x,y:frame  271,183:2
+    seq    id  2002 (0008)   2 steps  x,y:frame  287,184:2
+    seq    id  2001 (0008)   2 steps  x,y:frame  277,188:2
+    seq    id  2000 (0008)   2 steps  x,y:frame  235,177:2
+    seq    id  1002 (0008)   2 steps  x,y:frame  96,185:1
+    seq    id  1001 (0008)   2 steps  x,y:frame  103,180:1
+    seq    id  1000 (0008)   2 steps  x,y:frame  73,178:25
+    seq    id     7 (0000)   2 steps  x,y:frame  0,0:24 0,0:0
+    seq    id     6 (0008)   2 steps  x,y:frame  0,0:3
+    seq    id     5 (0008)   2 steps  x,y:frame  0,0:3
+    seq    id     4 (0023)   7 steps  x,y:frame  156,138:0 156,135:23 160,120:22 160,120:22 160,120:22 160,120:22 156,135:23
+    seq    id     3 (0004)  14 steps  x,y:frame  161,0:21 161,0:20 161,0:19 162,0:18 163,0:17 163,0:16 165,0:15 166,0:14 167,0:13 167,0:12 168,0:11 169,0:10 169,0:10
+    seq    id     2 (0008)   7 steps  x,y:frame  156,76:9 156,76:8 156,76:7 156,76:6 156,76:5 156,76:4
+    sprite  0:  32x 30, planes 11111111 (mask FF, byte 3 18)
+    sprite  1:  32x  9, planes 11111111 (mask FF, byte 3 18)
+    sprite  2:  32x 10, planes 11111111 (mask FF, byte 3 18)
+    sprite  3:  32x 17, planes 11111111 (mask FF, byte 3 18)
+    sprite  4:  32x 44, planes 11111111 (mask FF, byte 3 18)
+    sprite  5:  32x 44, planes 11111111 (mask FF, byte 3 18)
+    sprite  6:  32x 39, planes 11111111 (mask FF, byte 3 18)
+    sprite  7:  32x 29, planes 11111111 (mask FF, byte 3 18)
+    sprite  8:  32x 19, planes 11111111 (mask FF, byte 3 18)
+    sprite  9:  32x 15, planes 11111111 (mask FF, byte 3 18)
+    sprite 10:  16x  3, planes 11111111 (mask FF, byte 3 18)
+    sprite 11:  16x  4, planes 11111111 (mask FF, byte 3 18)
+    sprite 12:  16x  5, planes 11111111 (mask FF, byte 3 18)
+    sprite 13:  16x  6, planes 11111111 (mask FF, byte 3 18)
+    sprite 14:  16x  7, planes 11111111 (mask FF, byte 3 18)
+    sprite 15:  16x  8, planes 11111111 (mask FF, byte 3 18)
+    sprite 16:  16x  8, planes 11111111 (mask FF, byte 3 18)
+    sprite 17:  16x  9, planes 11111111 (mask FF, byte 3 18)
+    sprite 18:  16x 10, planes 11111111 (mask FF, byte 3 18)
+    sprite 19:  16x 11, planes 11111111 (mask FF, byte 3 18)
+    sprite 20:  16x 12, planes 11111111 (mask FF, byte 3 18)
+    sprite 21:  16x 13, planes 11111111 (mask FF, byte 3 18)
+    sprite 22:  32x 50, planes 11111111 (mask FF, byte 3 18)
+    sprite 23:  32x 35, planes 11111111 (mask FF, byte 3 18)
+    sprite 24:  16x  5, planes 11111111 (mask FF, byte 3 18)
+    sprite 25:  32x 17, planes 11111111 (mask FF, byte 3 18)
+splash3.scene: flags 0001, no background, 0 cycle record(s), 1 sequence(s), 1 sprite(s), 0 byte(s) left over
+    seq    id     1 (0008)   2 steps  x,y:frame  0,0:0
+    sprite  0: 320x182, planes 00011 (mask 03, byte 3 00)
+splash4.scene: flags 0001, no background, 0 cycle record(s), 1 sequence(s), 1 sprite(s), 0 byte(s) left over
+    seq    id     1 (0008)   2 steps  x,y:frame  0,0:0
+    sprite  0: 320x195, planes 00011 (mask 03, byte 3 00)
+surprise.scene: flags 0000, background, 1 cycle record(s), 2 sequence(s), 2 sprite(s), 0 byte(s) left over
+    cycle  00010307000000000001b2070000
+    seq    id     2 (0008)   2 steps  x,y:frame  74,132:1
+    seq    id     1 (0008)   2 steps  x,y:frame  74,132:0
+    sprite  0: 192x 76, planes 11111 (mask 1F, byte 3 00)
+    sprite  1: 192x 80, planes 11111 (mask 1F, byte 3 00)
+surprise2.scene: flags 0001, no background, 0 cycle record(s), 1 sequence(s), 1 sprite(s), 0 byte(s) left over
+    seq    id     1 (0008)   2 steps  x,y:frame  72,14:0
+    sprite  0: 176x 88, planes 00011 (mask 03, byte 3 00)
+surprise3.scene: flags 0001, no background, 0 cycle record(s), 1 sequence(s), 1 sprite(s), 0 byte(s) left over
+    seq    id     1 (0008)   2 steps  x,y:frame  72,14:0
+    sprite  0: 176x 88, planes 00011 (mask 03, byte 3 00)
+surprise4.scene: flags 0001, no background, 0 cycle record(s), 1 sequence(s), 1 sprite(s), 0 byte(s) left over
+    seq    id     1 (0008)   2 steps  x,y:frame  0,0:0
+    sprite  0: 320x 51, planes 00011 (mask 03, byte 3 00)
+sword.scene: flags 0001, no background, 0 cycle record(s), 12 sequence(s), 21 sprite(s), 0 byte(s) left over
+    seq    id  2102 (0040)   1 steps  x,y:frame  0,0:0
+    seq    id  2101 (0040)   1 steps  x,y:frame  0,0:0
+    seq    id  2100 (0062)  35 steps  x,y:frame  0,0:14 -2,0:15 0,0:14 -2,0:15 -7,0:16 -1,0:15 0,0:14 0,0:15 2,0:14 -2,0:15 0,0:15 0,0:15 2,0:14 -6,-13:19 0,0:19 0,0:19 8,29:20 0,0:20 218,131:14 220,133:18 219,134:17 207,137:18 206,138:17 194,141:18 193,142:17 181,145:18 180,146:17 168,149:18 167,150:17 155,153:18 154,154:17 142,157:18 141,158:17 129,161:18 114,163:14
+    seq    id  2002 (0040)   1 steps  x,y:frame  0,0:0
+    seq    id  2001 (0040)   1 steps  x,y:frame  0,0:0
+    seq    id  2000 (0062)  14 steps  x,y:frame  0,0:10 0,0:11 0,0:12 0,0:11 0,0:10 0,0:11 0,0:12 0,0:11 0,0:12 0,0:11 0,0:10 0,0:11 0,0:11 0,0:10
+    seq    id  1102 (0040)   1 steps  x,y:frame  0,0:0
+    seq    id  1101 (0040)   1 steps  x,y:frame  0,0:0
+    seq    id  1100 (0062)  37 steps  x,y:frame  0,0:3 1,0:4 3,0:3 1,0:4 -4,0:5 9,0:4 3,0:3 -3,0:4 -1,0:3 1,0:4 0,0:4 0,0:4 -1,0:3 9,-10:8 0,0:8 0,0:8 -30,25:9 0,0:9 1,0:4 0,0:4 110,163:3 134,161:6 141,159:7 147,157:6 154,155:7 160,153:6 167,151:7 173,149:6 180,147:7 186,145:6 193,143:7 199,141:6 206,139:7 212,137:6 219,135:7 225,133:6 214,131:3
+    seq    id  1002 (0040)   1 steps  x,y:frame  0,0:0
+    seq    id  1001 (0040)   1 steps  x,y:frame  0,0:0
+    seq    id  1000 (0062)  17 steps  x,y:frame  0,0:0 0,0:1 0,0:2 0,0:1 0,0:0 0,0:1 0,0:2 0,0:1 0,0:2 0,0:1 0,0:0 0,0:1 0,0:1 0,0:0 0,0:1 0,0:2 0,0:2
+    sprite  0:  48x 21, planes 11111 (mask 1F, byte 3 00)
+    sprite  1:  48x 24, planes 11111 (mask 1F, byte 3 00)
+    sprite  2:  64x 23, planes 11111 (mask 1F, byte 3 00)
+    sprite  3:  32x 23, planes 11111 (mask 1F, byte 3 00)
+    sprite  4:  48x 23, planes 11111 (mask 1F, byte 3 00)
+    sprite  5:  48x 23, planes 11111 (mask 1F, byte 3 00)
+    sprite  6:  32x 24, planes 11111 (mask 1F, byte 3 00)
+    sprite  7:  16x 23, planes 11111 (mask 1F, byte 3 00)
+    sprite  8:  48x 33, planes 11111 (mask 1F, byte 3 00)
+    sprite  9:  80x  8, planes 11111 (mask 1F, byte 3 00)
+    sprite 10:  48x 25, planes 11111 (mask 1F, byte 3 00)
+    sprite 11:  48x 24, planes 11111 (mask 1F, byte 3 00)
+    sprite 12:  64x 22, planes 11111 (mask 1F, byte 3 00)
+    sprite 13:  48x 28, planes 11111 (mask 1F, byte 3 00)
+    sprite 14:  32x 23, planes 11111 (mask 1F, byte 3 00)
+    sprite 15:  32x 23, planes 11111 (mask 1F, byte 3 00)
+    sprite 16:  48x 23, planes 11111 (mask 1F, byte 3 00)
+    sprite 17:  16x 23, planes 11111 (mask 1F, byte 3 00)
+    sprite 18:  32x 24, planes 11111 (mask 1F, byte 3 00)
+    sprite 19:  48x 36, planes 11111 (mask 1F, byte 3 00)
+    sprite 20:  64x  7, planes 11111 (mask 1F, byte 3 00)
+sword2.scene: flags 0000, background, 1 cycle record(s), 4 sequence(s), 4 sprite(s), 0 byte(s) left over
+    cycle  00010b0f0000000000022e090000
+    seq    id     7 (0004)   1 steps  x,y:frame  
+    seq    id     6 (0004)   2 steps  x,y:frame  140,44:2
+    seq    id     5 (0004)   2 steps  x,y:frame  90,-6:0
+    seq    id     1 (0004)   2 steps  x,y:frame  306,115:1
+    sprite  0:  16x  6, planes 00111 (mask 07, byte 3 18)
+    sprite  1:  16x 85, planes 11111 (mask 1F, byte 3 00)
+    sprite  2:  48x 56, planes 11111 (mask 1F, byte 3 00)
+    sprite  3:  16x  6, planes 00111 (mask 07, byte 3 18)
+sword3.scene: flags 0000, background, 1 cycle record(s), 8 sequence(s), 16 sprite(s), 0 byte(s) left over
+    cycle  00010b0f0000000000022e090000
+    seq    id     3 (0008)   4 steps  x,y:frame  0,0:13 0,0:14 0,0:15
+    seq    id     2 (0008)   4 steps  x,y:frame  0,0:10 0,0:11 0,0:12
+    seq    id     1 (0008)   4 steps  x,y:frame  0,0:7 0,0:8 0,0:9
+    seq    id     0 (0008)   4 steps  x,y:frame  0,0:4 0,0:5 0,0:6
+    seq    id   104 (0008)   2 steps  x,y:frame  0,98:3
+    seq    id   103 (0008)   2 steps  x,y:frame  305,106:2
+    seq    id   101 (0008)   2 steps  x,y:frame  143,57:1
+    seq    id   100 (0008)   2 steps  x,y:frame  0,136:0
+    sprite  0:  16x 55, planes 11111 (mask 1F, byte 3 00)
+    sprite  1: 192x116, planes 11111 (mask 1F, byte 3 00)
+    sprite  2:  16x 52, planes 11111 (mask 1F, byte 3 00)
+    sprite  3:  48x 75, planes 11111 (mask 1F, byte 3 00)
+    sprite  4:  80x 37, planes 10000 (mask 10, byte 3 0F)
+    sprite  5:  96x 41, planes 10000 (mask 10, byte 3 0F)
+    sprite  6: 112x 40, planes 10000 (mask 10, byte 3 0F)
+    sprite  7:  32x 36, planes 10000 (mask 10, byte 3 0F)
+    sprite  8:  32x 36, planes 10000 (mask 10, byte 3 0F)
+    sprite  9:  48x 36, planes 10000 (mask 10, byte 3 0F)
+    sprite 10:  80x 46, planes 10000 (mask 10, byte 3 0F)
+    sprite 11:  96x 45, planes 10000 (mask 10, byte 3 0F)
+    sprite 12: 112x 41, planes 10000 (mask 10, byte 3 0F)
+    sprite 13:  32x 36, planes 10000 (mask 10, byte 3 0F)
+    sprite 14:  32x 36, planes 10000 (mask 10, byte 3 0F)
+    sprite 15:  48x 36, planes 10000 (mask 10, byte 3 0F)
