@@ -1,7 +1,7 @@
 # Defender of the Crown - Spectrum Next remake
 Versions of Defender of the Crown for the ZX Spectrum Next, in Z80 assembly, in two folders:
 - **[IBM-PC_Port](IBM-PC_Port)**: the complete game, built from the IBM PC booter's **Tandy 1000** program (`AC` in GAME.DAT). It follows the [Mac remake](../Remake)'s port of the original, routine by routine. The pictures are shown pixel for pixel on Layer 2 (320×256, 256 colours), and the three-voice music is played by the original's own driver on the Next's AY chips. This README is about this version.
-- **[Atari-ST_Port](Atari-ST_Port)**: a version from the Atari ST's, to come (the Atari ST version's analysis is in [../Original_Atari](../Original_Atari)).
+- **[Atari-ST_Port](Atari-ST_Port)**: a version from the Atari ST's, under way: so far its 43 pictures in the ST's own colours and its music, played by the ST's own driver ported to the Z80 (see its [README](Atari-ST_Port/README.md); the Atari ST version's analysis is in [../Original_Atari](../Original_Atari)).
 
 The [Player's Guide](Defender_of_the_Crown_for_Spectrum_Next_Player_Guide.pdf) and the videos of the IBM PC version on a real Next (`test_videos/`) are here beside them.
 
