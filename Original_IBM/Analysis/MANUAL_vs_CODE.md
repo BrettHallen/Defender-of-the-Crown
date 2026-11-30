@@ -1,6 +1,6 @@
 # The manual against the PC code
 
-What the printed manual and the reference cards say, checked against the PC game as read from its code (`GAME_LOGIC.md`; the booter's EGA program, and DOC.EXE where it differs). The manual is the one booklet shipped with every computer version (1986, written for the Amiga original); each version added its own reference card. No scan of the IBM PC card has been found, so the two cards in `../Documentation` are other versions':
+What the printed manual and the reference cards say, checked against the PC game as read from its code (`GAME_LOGIC.md`; the booter's EGA program, and DOC.EXE where it differs). The manual is the one booklet shipped with every computer version (1986, written for the Amiga original); each version added its own reference card. No scan of the IBM PC card has been found, so the two cards in `../../Documentation` are other versions':
 
 - `Defender_of_the_Crown_Manual_C64.pdf`: the booklet (14 pages, scanned without a text layer; read here by OCR), with the **Commodore 64** reference card (©1987, "Special thanks to Palace Software", who did that port) at its end.
 - `Defender_of_the_Crown_Reference_Card_Apple.pdf`: the **Apple IIGS** reference card (©1988, "Programmed by Ivan Manley of Manley & Associates"), with its own Questions & Answers.

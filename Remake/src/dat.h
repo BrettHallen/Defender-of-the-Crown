@@ -8,7 +8,7 @@
  * dat.h: the original files. GAME.DAT (the booter's two floppy images: a
  * directory on each disk, LZW-packed files) and the 1987 DOS version's .LIB
  * files (BSAVE images with COMPRESS pictures and 2-bit sprites).
- * See Analysis/DOTC_file_reference.md.
+ * See Original_IBM/Analysis/DOTC_file_reference.md.
  */
 #ifndef DOTC_DAT_H
 #define DOTC_DAT_H

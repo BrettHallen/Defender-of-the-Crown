@@ -7,7 +7,7 @@
  *
  * month.c: the month (AB 1B44), the map (4013), the status panel (90A3),
  * the orders (1A91), the options (1957), the events (2F4E) and Buy Home Army
- * (39C7). See Analysis/GAME_LOGIC.md.
+ * (39C7). See Original_IBM/Analysis/GAME_LOGIC.md.
  */
 #include "month.h"
 #include "game.h"

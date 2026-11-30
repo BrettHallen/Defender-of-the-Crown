@@ -7,9 +7,9 @@ This note is for the Atari ST thread. It sums up the Spectrum Next version of De
 ```
 Defender-of-the-Crown/
   Original_IBM/ega/GAME.DAT      the IBM PC booter's disk image, the IBM PC port's only input
+  Original_IBM/Analysis/         the IBM PC version's analysis (GAME_LOGIC.md, DOC_vs_AB.md, ...), with Graphics/ and Sound/ beside it
   Original_Atari/                the Atari ST version and its analysis (the other thread)
   Remake/                        the Mac remake (C, SDL3): the IBM PC port's reference, routine by routine
-  Analysis/                      the IBM PC version's analysis (GAME_LOGIC.md, DOC_vs_AB.md, ...)
   Remake_Spectrum_Next/
     README.md                    both Next versions; mostly the IBM PC one
     IBM-PC_Port/                 build.sh, src/ (Z80), tools/ (Python), test/, build/sd/DOTC-IBM/

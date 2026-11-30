@@ -8,7 +8,7 @@
  * war.c: the armies (AB 2016-21CC), set_owner (423D), side_falls (2406),
  * attack and apply_result (31D5, 33E5), the battles (5781 battle,
  * 57BB battle_shown, 600C battle_auto, 60EB battle_round) and the sieges
- * (74B5, 78A9). See Analysis/GAME_LOGIC.md, "Conquest".
+ * (74B5, 78A9). See Original_IBM/Analysis/GAME_LOGIC.md, "Conquest".
  *
  * The numbers are the original's 16-bit words: the divisions are signed
  * (idiv), the products keep their low word.

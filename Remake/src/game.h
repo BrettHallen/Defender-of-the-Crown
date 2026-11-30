@@ -6,13 +6,13 @@
  * IBM PC versions by Master Designer Software (1987 DOS) and the booter (GAME.DAT)
  *
  * game.h: the game, ported from the booter's EGA program AB routine by
- * routine (addresses and names as in Analysis/AB.ASM and GAME_LOGIC.md).
+ * routine (addresses and names as in Original_IBM/Analysis/AB.ASM and GAME_LOGIC.md).
  *
  * The game's data lives where the original kept it: the data file BH is the
  * data segment (DS = 1200h), and the game reads and writes it at the same
  * offsets (side DS:009F, territories DS:0695 ...), with the original's
  * 16-bit words, signed or unsigned as each comparison was. That keeps its
- * quirks (Analysis/GAME_LOGIC.md lists them).
+ * quirks (Original_IBM/Analysis/GAME_LOGIC.md lists them).
  */
 #ifndef DOTC_GAME_H
 #define DOTC_GAME_H
@@ -33,7 +33,7 @@ static inline unsigned UW(int o)     { return (uint16_t)(ds[o & 0xFFFF] | (ds[(o
 static inline void SW(int o, int v)  { ds[o & 0xFFFF] = (uint8_t)v; ds[(o + 1) & 0xFFFF] = (uint8_t)(v >> 8); }
 static inline const char *STR(int o) { return (const char *)&ds[(uint16_t)o]; }
 
-/* the records (Analysis/tools/ds_names.txt) */
+/* the records (Original_IBM/Analysis/tools/ds_names.txt) */
 #define SIDE(i)      (0x009F + 24 * (i))
 #define  S_NAME      0
 #define  S_PORTRAIT  4
@@ -145,7 +145,7 @@ extern int g_terr_gold[19], g_terr_vassals[19];
 
 /* The rules (--rules=, the settings' rules): the booter's (false), or the 1987 DOS
  * version's (true): its random numbers, its computer lords' odds, its signed
- * comparisons, its waits that wait (../Analysis/DOC_vs_AB.md). One game runs under
+ * comparisons, its waits that wait (../Original_IBM/Analysis/DOC_vs_AB.md). One game runs under
  * either, whatever the video mode. */
 extern bool g_dos_rules;
 void set_dos_rules(bool on);

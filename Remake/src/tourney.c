@@ -9,7 +9,7 @@
  * of it (joust_round 6475, choose_opponent 7094), the knights riding in
  * (joust_approach 6850), the joust down the lane (joust 6EC2, lance_step
  * 6B09) and its outcome over the stands (joust_outcome 6C59). See
- * Analysis/GAME_LOGIC.md, "Tournaments".
+ * Original_IBM/Analysis/GAME_LOGIC.md, "Tournaments".
  *
  * Checked in DOSBox (EGA): the 51 steps of the lance take 51 frames (60 a
  * second) and the outcome's 41 frames as many, their one-tick waits ending at

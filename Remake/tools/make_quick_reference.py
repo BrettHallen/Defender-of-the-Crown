@@ -219,7 +219,7 @@ s += table(["File or folder", "Contents"], [
     ["Logs/", "The " + c("--log") + " files, one per game, named by the date, time and the lord you chose"],
 ], [48, 126], mono_first=True)
 s.append(P("The game itself has no saved games, as in the original. Full details: the remake’s " + c("README.md") + "; the game’s "
-           "rules as read from the code: " + c("Analysis/GAME_LOGIC.md") + "; the two versions compared: " + c("Analysis/DOC_vs_AB.md") + ".", small))
+           "rules as read from the code: " + c("Original_IBM/Analysis/GAME_LOGIC.md") + "; the two versions compared: " + c("Original_IBM/Analysis/DOC_vs_AB.md") + ".", small))
 
 out = sys.argv[1] if len(sys.argv) > 1 else "DOTC_Remake_Quick_Reference.pdf"
 doc = BaseDocTemplate(out, pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=18 * mm, bottomMargin=20 * mm,

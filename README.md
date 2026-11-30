@@ -53,7 +53,10 @@ The basis for the Mac remake and DOTC-IBM. Two different PC versions:
 - `cga/`: the 1987 DOS release (DOC.EXE + .LIB graphics), CGA only.
 - `ega/`: a later self-booting release (GameSYS 4.0 by Interactive Designs) with CGA, EGA and Tandy 1000 16-colour graphics, kept as one disk image file (GAME.DAT) and started from DOS with DEFENDER.COM.
 
-Its analysis is in [Analysis](#analysis), [Documentation](#documentation), [Sound](#sound) and [Graphics](#graphics) below.
+Beside them:
+- [Analysis](/Original_IBM/Analysis): what every file holds ([file reference](/Original_IBM/Analysis/DOTC_file_reference.md)), the [findings](/Original_IBM/Analysis/README.md) and what was checked against the originals, the game's rules as read from the code ([game logic](/Original_IBM/Analysis/GAME_LOGIC.md)), the two PC versions compared ([DOC.EXE against the booter](/Original_IBM/Analysis/DOC_vs_AB.md)), the printed manual checked against the code ([manual vs code](/Original_IBM/Analysis/MANUAL_vs_CODE.md)), and the disassemblies of DOC.EXE, the booter's loader and its three game programs (CGA, EGA and Tandy 1000).
+- [Sound](/Original_IBM/Sound): `tandymusic.py` plays the Tandy 1000 version's three-voice music and `speakermusic.py` the PC-speaker music (shared by the DOS version and the booter's CGA and EGA builds) into WAV files; both are ports of the original players.
+- [Graphics](/Original_IBM/Graphics): the pictures and sprites of both PC versions, decoded by `extract_graphics.py`: [DOS CGA](/Original_IBM/Graphics/CGA_DOS), [booter CGA](/Original_IBM/Graphics/Booter_CGA) and [booter EGA/Tandy](/Original_IBM/Graphics/Booter_EGA), with the EGA build's [sprites](/Original_IBM/Graphics/Booter_EGA/sprites).
 
 ### [Atari ST](/Original_Atari)
 The 1987 Atari ST version, the basis for DOTC-ATARI, from a single-disk .ST image: its 43 pictures (320×200, 16 colours from 512) decoded to [PNGs](/Original_Atari/analysis/png), its encrypted MUSIC.DAT unlocked (a three-voice YM2149 music player with eight tunes, and twelve digitised samples exported as [WAVs](/Original_Atari/analysis/samples)), and disassemblies of DOC.TOS and the sound driver. The `tools/` scripts extract the disk, convert the .NQO pictures and decrypt the music. The formats, the protection and the findings are in its [README](/Original_Atari/README.md).
@@ -64,14 +67,5 @@ The Amiga version, from its two .ADF disk images, as a reference for DOTC-ATARI:
 ### [Amstrad CPC](/Original_Amstrad)
 Ubi Soft's 1989 port: see [above](#amstrad-cpc-english-translation).
 
-## [Analysis](/Analysis)
-The IBM PC versions' analysis: what every file holds ([file reference](/Analysis/DOTC_file_reference.md)), the [findings](/Analysis/README.md) and what was checked against the originals, the game's rules as read from the code ([game logic](/Analysis/GAME_LOGIC.md)), the two PC versions compared ([DOC.EXE against the booter](/Analysis/DOC_vs_AB.md)), the printed manual checked against the code ([manual vs code](/Analysis/MANUAL_vs_CODE.md)), and the disassemblies of DOC.EXE, the booter's loader and its three game programs (CGA, EGA and Tandy 1000).
-
 ## [Documentation](/Documentation)
 Scans of the printed manual and the Commodore 64 and Apple IIGS reference cards (no scan of the IBM PC's card has been found). And a [strategy guide](/Documentation/DOTC_PC_Strategy_Guide.pdf) for the PC version, written from its code.
-
-## [Sound](/Sound)
-`tandymusic.py` plays the Tandy 1000 version's three-voice music and `speakermusic.py` the PC-speaker music (shared by the DOS version and the booter's CGA and EGA builds) into WAV files; both are ports of the original players.
-
-## [Graphics](/Graphics)
-The pictures and sprites of both PC versions, decoded by `extract_graphics.py`: [DOS CGA](/Graphics/CGA_DOS), [booter CGA](/Graphics/Booter_CGA) and [booter EGA/Tandy](/Graphics/Booter_EGA), with the EGA build's [sprites](/Graphics/Booter_EGA/sprites).

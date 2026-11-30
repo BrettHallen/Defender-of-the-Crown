@@ -6,7 +6,7 @@
  * IBM PC versions by Master Designer Software (1987 DOS) and the booter (GAME.DAT)
  *
  * sound.c: the PC speaker, its tunes (AB 9520-96FF) and the Tandy music
- * driver (AC 7444-7C53, as Sound/tandymusic.py), played through SDL3 audio.
+ * driver (AC 7444-7C53, as Original_IBM/Sound/tandymusic.py), played through SDL3 audio.
  */
 #include "sound.h"
 

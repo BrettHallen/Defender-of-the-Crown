@@ -9,7 +9,7 @@
  * ai_choose_order (2D84), ai_do_order (2D10), the search for a target
  * (2704 target_value, 2803 ai_find_target, 28B8 ai_search), buying (2A9E
  * ai_buy, 2A3C best_site_for_castle) and the Normans' raids (4428 ai_raid,
- * 43F6 choose_raid_victim). See Analysis/GAME_LOGIC.md, "The computer lords".
+ * 43F6 choose_raid_victim). See Original_IBM/Analysis/GAME_LOGIC.md, "The computer lords".
  *
  * Everything a lord decides, and why, goes to the log (--log; the values of
  * all the targets it looked at with --log=verbose).

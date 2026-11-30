@@ -8,7 +8,7 @@
  * raid.c: Go Raiding (AB 45AC) with choose_raid_target (4538), raid (45EC),
  * The Attack and The Defense (5449 raid_attack, 5571 raid_defense), the
  * sword fight (4F24, with sword_pose 4CAC/4DE8 and bar_shorten 4C5C), and
- * the offer to rescue a kidnapped lady (4316). See Analysis/GAME_LOGIC.md,
+ * the offer to rescue a kidnapped lady (4316). See Original_IBM/Analysis/GAME_LOGIC.md,
  * "Raids".
  *
  * The fight keeps its state where the original did, in the data segment:

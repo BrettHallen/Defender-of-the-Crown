@@ -8,7 +8,7 @@
  * conquest.c: the player's Seek Conquest (AB 35E0) with choose_destination
  * (3585), send_army (3135), Robin (2E37 see_robin, 2E84 robin_men),
  * Transfer Forces (3721), and Read Map (4084, territory_info 3DB4). The
- * battles and sieges themselves are in war.c. See Analysis/GAME_LOGIC.md.
+ * battles and sieges themselves are in war.c. See Original_IBM/Analysis/GAME_LOGIC.md.
  */
 #include "conquest.h"
 #include "war.h"

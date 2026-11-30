@@ -6,7 +6,7 @@
  * IBM PC versions by Master Designer Software (1987 DOS) and the booter (GAME.DAT)
  *
  * assets.c: decoding the four modes' pictures and sprites (see assets.h and
- * Analysis/DOTC_file_reference.md).
+ * Original_IBM/Analysis/DOTC_file_reference.md).
  */
 #include "assets.h"
 #include "dat.h"

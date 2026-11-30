@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes DOTC_PC_Strategy_Guide.pdf (needs reportlab and the DejaVu fonts):
-    python3 Analysis/tools/make_strategy_guide.py [OUT.pdf]
-Every number in it comes from the game's code, as written up in Analysis/GAME_LOGIC.md."""
+    python3 Original_IBM/Analysis/tools/make_strategy_guide.py [OUT.pdf]
+Every number in it comes from the game's code, as written up in Original_IBM/Analysis/GAME_LOGIC.md."""
 import sys, os
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
@@ -110,7 +110,7 @@ s.append(P("Defender of the Crown — Strategy Guide", title))
 s.append(P("The IBM PC version (1987): how the game really works, read from its code", subtitle))
 s.append(P("The printed manual was written for the Amiga original and is vague, and in places wrong, about the PC game. "
            "Everything in this guide comes from the PC program itself, disassembled and read routine by routine "
-           "(<i>Analysis/GAME_LOGIC.md</i> has the details). It describes the booter version (CGA, EGA and Tandy), which the remake plays "
+           "(<i>Original_IBM/Analysis/GAME_LOGIC.md</i> has the details). It describes the booter version (CGA, EGA and Tandy), which the remake plays "
            "by default; where the 1987 DOS version (DOC.EXE, the remake’s <font face='Mono'>--rules=dos</font>) differs, it says so. "
            "Some of the original’s flaws are noted as <b>quirks</b>; the remake keeps them unless told to fix them (<font face='Mono'>--fix=</font>)."))
 
