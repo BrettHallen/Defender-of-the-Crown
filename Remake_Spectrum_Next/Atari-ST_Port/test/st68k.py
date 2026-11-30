@@ -132,8 +132,8 @@ def main():
     sys.path.insert(0, str(here))
     import convert
     import pagemodel
-    image = sys.argv[1] if len(sys.argv) > 1 else str(here.parent.parent.parent / "Original_Atari" / "Defender_of_the_Crown.st")
-    files = convert.read_disk(image)
+    image = sys.argv[1] if len(sys.argv) > 1 else str(here.parent.parent.parent / "Original_Atari" / "Disk_Images" / "Defender_of_the_Crown.st")
+    files = convert.game_files(image)
     names = convert.PICTURES
     st = ST(files["DOC.TOS"], {n: files[f"PICS/{n}.NQO"] for n in names}, names)
     G = pagemodel.Game(files)

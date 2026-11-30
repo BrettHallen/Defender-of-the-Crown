@@ -32,6 +32,7 @@ convert.py: everything the Next needs, from your own Atari ST disk image
 Usage: python3 convert.py IMAGE.ST BUILD-FOLDER
 """
 import struct
+import stx
 import sys
 from pathlib import Path
 
@@ -46,8 +47,9 @@ W, H = 320, 200
 # ------------------------------------------------------------------ the disk
 
 def read_disk(path):
-    """the .ST image's files: {'PICS/TITLE.NQO': bytes, ...}"""
-    img = Path(path).read_bytes()
+    """the image's files: {'PICS/TITLE.NQO': bytes, ...} (a .ST, a Pasti .STX,
+    or a .zip holding either)"""
+    img = stx.read_image(path)
     bps = struct.unpack_from("<H", img, 11)[0]
     spc, res, nfat = img[13], struct.unpack_from("<H", img, 14)[0], img[16]
     nroot, spf = struct.unpack_from("<H", img, 17)[0], struct.unpack_from("<H", img, 22)[0]
@@ -284,10 +286,54 @@ def territories(mem, B):
     return bytes(h) + bytes(recs)
 
 
+def damaged(d):
+    """a file with a cluster's worth (1 KB) of zeros where a cluster begins:
+    one lost from the disk (BATSPR.NQO and LCSHAD5.NQO on one image)"""
+    return any(d[k:k + 1024] == bytes(1024) for k in range(0, len(d) - 1023, 1024))
+
+
+def mend(files, image, quiet=False):
+    """each damaged picture taken from the other dumps of the disks beside the
+    image (.ST, .STX or .zip): the copy most of them agree on, of the same size
+    and whole (a dump can have a bad sector of its own: COURT.NQO and
+    NORMLONG.NQO in two of the one-disk cracks)"""
+    here = Path(image).resolve().parent
+    others = [p for p in sorted(here.iterdir()) if p.suffix.lower() in (".st", ".stx", ".zip") and p.resolve() != Path(image).resolve()]
+    wanted = [n for n in sorted(files) if n.startswith("PICS/") and damaged(files[n])]
+    if not wanted:
+        return
+    found = {n: {} for n in wanted}
+    for p in others:
+        try:
+            theirs = read_disk(p)
+        except Exception:
+            continue
+        for n in wanted:
+            good = theirs.get(n)
+            if good and len(good) == len(files[n]) and not damaged(good):
+                found[n].setdefault(good, []).append(p.name)
+    for n in wanted:
+        if found[n]:
+            good, where = max(found[n].items(), key=lambda kv: len(kv[1]))
+            files[n] = good
+            if not quiet:
+                print(f"{n}: damaged on {Path(image).name}, taken from {where[0]} (the same on {len(where)} of the dumps)")
+        elif not quiet:
+            print(f"{n}: damaged on {Path(image).name}, and on every other dump beside it")
+
+
+def game_files(image):
+    """the image's files, mended from the dumps beside it (as the build's)"""
+    files = read_disk(image)
+    mend(files, image, quiet=True)
+    return files
+
+
 def main():
     if len(sys.argv) != 3:
         raise SystemExit("usage: convert.py IMAGE.ST BUILD-FOLDER")
     files = read_disk(sys.argv[1])
+    mend(files, sys.argv[1])
     build = Path(sys.argv[2])
     gfx = build / "sd" / "DOTC-ATARI" / PIC_FOLDER
     gfx.mkdir(parents=True, exist_ok=True)

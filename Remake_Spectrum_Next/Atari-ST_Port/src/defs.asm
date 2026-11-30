@@ -93,5 +93,8 @@ PIC_STATUS  EQU 7
 
 OV_GFX      EQU 2                       ; ov_gfx.asm: the drawing (8K, at 2000h in slot 1 while it runs)
 OV_MONTH    EQU 3                       ; ov_month.asm: the month
+OV_AI       EQU 6                       ; ov_ai.asm: the computer's lords' turns
+OV_BATTLE   EQU 7                       ; ov_battle.asm: a battle the player is in
+OV_EVENT    EQU 8                       ; ov_event.asm: the month's events
 SLOT_PAGE   EQU 16                      ; the pictures drawn from: 4 pages each (a .PIC file as read)
 NUM_SLOTS   EQU 6

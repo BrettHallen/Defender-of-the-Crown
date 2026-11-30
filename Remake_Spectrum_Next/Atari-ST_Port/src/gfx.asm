@@ -314,6 +314,9 @@ set_palette:
 ; $4356: the shown colours faded to black: each pass, each gun down one (a
 ; colour with any left), then two blanks; until a pass finds none left
 fade_out:
+            xor a                   ; (the colours cycled no more: the blank's cycling
+            ld (cyc_flag), a        ; would turn them under the fade, which never ends)
+fo_pass:
             xor a
             ld (fd_more), a
             ld hl, hw_pal
@@ -356,13 +359,15 @@ fo_next:
             call vblank
             ld a, (fd_more)
             or a
-            jp nz, fade_out
+            jp nz, fo_pass
             ret
 
 ; $440A: the shown colours all black, then towards pic_pal: each pass, each gun
 ; that differs up one, then a blank; until a pass finds none differ. Then the
 ; picture's colours as they are, its colour cycling on, and a blank ($42B4)
 fade_in:
+            xor a                   ; (none cycled until it's done: set_palette's)
+            ld (cyc_flag), a
             ld hl, hw_pal
             ld b, 32
 fi_black:

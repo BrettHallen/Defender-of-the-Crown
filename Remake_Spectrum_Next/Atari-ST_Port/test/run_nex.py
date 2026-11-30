@@ -41,8 +41,15 @@ esxDOS's file calls on build/sd/DOTC-ATARI). The checks:
      after End Turn (its button) as the ST's, and the next month begun
   6. Buy Army: a soldier, five (the right button: Space), a knight not
      afforded (the ST's page), the switch to selling, a soldier sold,
-     Continue: each step's screen, the treasure and the home's garrison as
-     the ST's (the headless ST's samples end at once: test/st_ref.py)
+     Continue (the turn over): each step's screen, the treasure and the
+     home's garrison as the ST's (after Continue, the next month's screen
+     waits for the other lords' turns; the headless ST's samples end at once:
+     test/st_ref.py)
+  7. a castle: 30 crowns and Leicester given to the player (on both), Buy
+     Army's Castle, the map's question, his home and another's refused,
+     Leicester built: its castle, gold, garrison and the treasure, and the
+     screens (but the pages', which their pace shows at other moments), as
+     the ST's
 
 Usage: python3 run_nex.py [BUILD-FOLDER]   (needs pip install z80 machine68k)
 """
@@ -582,7 +589,7 @@ def expected_screen(name, files):
 
 
 def pictures(build, L, image):
-    files = convert.read_disk(image)
+    files = convert.game_files(image)
     nx = Next(build / "sd" / "DOTC-ATARI" / "DOTC-ATARI.NEX", L, build / "sd" / "DOTC-ATARI")
     nx.m.memory[L["start_viewer"]] = 1                     # (straight to the pictures)
     nx.run(seconds=1.0)
@@ -659,7 +666,7 @@ def opening_screens(G):
 
 
 def opening(build, L, image):
-    files = convert.read_disk(image)
+    files = convert.game_files(image)
     G = pagemodel.Game(files)
     want = opening_screens(G)
     OPENING_TIMES = opening_times(G)
@@ -777,7 +784,7 @@ CHOICES = {1: (60, 50), 2: (60, 150), 3: (240, 50), 4: (240, 150)}      # where 
 
 
 def new_game(build, L, image):
-    files = convert.read_disk(image)
+    files = convert.game_files(image)
     nex = build / "sd" / "DOTC-ATARI" / "DOTC-ATARI.NEX"
     for character, seed in ((1, 0x1111), (2, 0x1), (3, 0x12345678), (4, 0x3333)):     # (homes 1, 2, 3, 1)
         x, y = CHOICES[character]
@@ -826,7 +833,7 @@ def new_game(build, L, image):
 
 def month(build, L, image):
     """5. the month: the player's turn's screen, its orders, End Turn"""
-    files = convert.read_disk(image)
+    files = convert.game_files(image)
     seed, (x, y) = 0x12345678, CHOICES[3]
     st = st_ref.HeadlessST(files, seed)                       # the ST: the credits cut short, Cedric
     st.run_frames(1100)
@@ -894,7 +901,7 @@ BUY_STEPS = [(40, 0xAB, 1, 2.4), (30, 0x9A, 1, 2.4), (30, 0x9A, 2, 2.4), (30, 0x
 
 def buy_army_st(image):
     """the ST's side of check 6: each step's screen and (treasure, soldiers, knights, catapults)"""
-    files = convert.read_disk(image)
+    files = convert.game_files(image)
     seed, (x, y) = 0x12345678, CHOICES[3]
     st = st_ref.HeadlessST(files, seed)
     st.run_frames(1100)
@@ -928,7 +935,7 @@ def buy_army(build, L, image, st_side=None, skip_at=22.0):
         nx.m.memory[L["rnd_seed"] + k] = seed >> 8 * k & 255
     nx.run(seconds=skip_at)                                  # (the button during the credits)
     nx.keys, nx.release_at = {"ENTER"}, nx.t + int(0.1 * CPU_HZ)
-    nx.run(seconds=nx.t / CPU_HZ + 8)
+    nx.run(seconds=nx.t / CPU_HZ + 4)
     nx.m.memory[L["ptr_x"]], nx.m.memory[L["ptr_x"] + 1], nx.m.memory[L["ptr_y"]] = x, 0, y
     nx.run(seconds=nx.t / CPU_HZ + 0.5)
     nx.keys, nx.release_at = {"ENTER"}, nx.t + int(0.1 * CPU_HZ)
@@ -942,20 +949,101 @@ def buy_army(build, L, image, st_side=None, skip_at=22.0):
         got = [int.from_bytes(mem[B + f:B + f + 2], "big", signed=True) for f in fields]
         scr, vals = want[k]
         assert got == vals, f"6. Buy Army, step {k + 1}: treasure, soldiers, knights, catapults {got}, the ST's {vals}"
+        if (bx, by) == (30, 0xBE):                            # Continue: the turn over, the next month's
+            break                                             # (its screen: after the other lords' turns, not yet)
         if nx.screen() != scr:
             bad = sum(1 for i in range(0, len(scr), 3) if nx.screen()[i:i + 3] != scr[i:i + 3])
             raise AssertionError(f"6. Buy Army, step {k + 1}: {bad} pixels differ")
         if k == 3:
-            nx.run(seconds=nx.t / CPU_HZ + 3)                 # (the page gone)
+            nx.run(seconds=nx.t / CPU_HZ + 1.5)               # (the page gone)
         if PROGRESS:
             print(f"   step {k + 1} as the ST's", flush=True)
     print(f"6. Buy Army: {len(BUY_STEPS)} steps (a soldier, five with the right button, a knight not afforded "
-          f"and the ST's page, selling, Continue): every screen, the treasure and the garrison as the ST's")
+          f"and the ST's page, selling, Continue): every screen, the treasure and the garrison as the ST's "
+          f"(after Continue, the turn over: the treasure and the garrison)")
+
+
+CASTLE_T = 9                                                  # Leicester: given to the player, no castle
+
+
+def castle_steps(w):
+    """check 7's clicks (x, y, button, look after s; button 0: only look again): Buy Army, Castle,
+    then on the map his home (a castle already), another lord's, Leicester (built)"""
+    at = lambda t: (w(-0x1CD8 + 46 * t + 0x14) + 2, w(-0x1CD8 + 46 * t + 0x16) + 2)
+    (hx, hy), (ox, oy), (tx, ty) = at(8), at(12), at(CASTLE_T)
+    return [(40, 0xAB, 1, 2.4), (30, 0xB5, 1, 3.0), (hx, hy, 1, 1.0), (hx, hy, 0, 2.0), (ox, oy, 1, 1.0),
+            (ox, oy, 0, 2.0), (tx, ty, 1, 8.0)]
+
+
+CASTLE_FIELDS = [-0x1972 + 3 * 40 + 0x14, -0x1CD8 + 46 * CASTLE_T + 2, -0x1CD8 + 46 * CASTLE_T + 6,
+                 -0x110 + CASTLE_T * 10 + 4, -0x115C]
+CASTLE_LOOK = (0, 1, 2, 5, 6)                                  # (the others: a page, up or gone, by its pace)
+
+
+def castle_st(image):
+    """the ST's side of check 7"""
+    st = st_ref.HeadlessST(convert.game_files(image), 0x12345678)
+    st.run_frames(1100)
+    st_ref.click(st, 160, 100)
+    while st.frame < 3000 and not (st.frames and st.frame - st.frames[-1][0] > 60):
+        st.run_frames(20)
+    st_ref.click(st, *CHOICES[3])
+    st.run_frames(1500)
+    v = lambda off: st.mem.r16s(st.A4 + off)
+    st.mem.w16(st.A4 - 0x1972 + 3 * 40 + 0x14, 30)            # 30 crowns, and Leicester his
+    st.mem.w16(st.A4 - 0x1CD8 + 46 * CASTLE_T, 3)
+    steps, out = castle_steps(v), []
+    for x, y, bt, wait in steps:
+        if bt:
+            st.set_mouse(x, y, 0)
+            st.run_frames(10)
+            st.set_mouse(buttons=bt)
+            st.run_frames(6)
+            st.set_mouse(buttons=0)
+        st.run_frames(int(wait * 50))
+        out.append((rgb(convert.st_pixels(st.frames[-1][1]), st.frames[-1][2]), [v(f) for f in CASTLE_FIELDS]))
+    return steps, out
+
+
+def castle(build, L, image, st_side=None, skip_at=22.0):
+    """7. a castle: Buy Army's, the territory chosen on the map, as the ST's"""
+    steps, out = st_side or castle_st(image)
+    nx = Next(build / "sd" / "DOTC-ATARI" / "DOTC-ATARI.NEX", L, build / "sd" / "DOTC-ATARI")
+    for k in range(4):
+        nx.m.memory[L["rnd_seed"] + k] = 0x12345678 >> 8 * k & 255
+    nx.run(seconds=skip_at)
+    nx.keys, nx.release_at = {"ENTER"}, nx.t + int(0.1 * CPU_HZ)
+    nx.run(seconds=nx.t / CPU_HZ + 4)
+    x, y = CHOICES[3]
+    nx.m.memory[L["ptr_x"]], nx.m.memory[L["ptr_x"] + 1], nx.m.memory[L["ptr_y"]] = x, 0, y
+    nx.run(seconds=nx.t / CPU_HZ + 0.5)
+    nx.keys, nx.release_at = {"ENTER"}, nx.t + int(0.1 * CPU_HZ)
+    nx.run(seconds=nx.t / CPU_HZ + 4)
+    a4 = L["A4"] if "A4" in L else 0x4000 + 9522
+    v = lambda off: int.from_bytes(bytes(nx.m.memory[a4 + off:a4 + off + 2]), "big", signed=True)
+
+    def put(off, val):
+        nx.m.memory[a4 + off], nx.m.memory[a4 + off + 1] = val >> 8 & 255, val & 255
+    put(-0x1972 + 3 * 40 + 0x14, 30)
+    put(-0x1CD8 + 46 * CASTLE_T, 3)
+    for k, ((bx, by, bt, wait), (scr, vals)) in enumerate(zip(steps, out)):
+        if bt:
+            nx.m.memory[L["ptr_x"]], nx.m.memory[L["ptr_x"] + 1], nx.m.memory[L["ptr_y"]] = bx & 255, bx >> 8, by
+            nx.run(seconds=nx.t / CPU_HZ + 0.2)
+            nx.keys, nx.release_at = {"ENTER"}, nx.t + int(0.12 * CPU_HZ)
+        nx.run(seconds=nx.t / CPU_HZ + wait + (0.1 if bt else 0))
+        got = [v(f) for f in CASTLE_FIELDS]
+        assert got == vals, f"7. a castle, step {k + 1}: treasure, castle, gold, garrison, -115Ch {got}, the ST's {vals}"
+        if k in CASTLE_LOOK and nx.screen() != scr:
+            bad = sum(1 for i in range(0, len(scr), 3) if nx.screen()[i:i + 3] != scr[i:i + 3])
+            raise AssertionError(f"7. a castle, step {k + 1}: {bad} pixels differ")
+    print(f"7. a castle: Buy Army's Castle, the map's question, his home and another lord's refused (the ST's "
+          f"pages), Leicester built: its castle, gold, garrison and the treasure, and the screens, as the ST's")
 
 
 def main():
     build = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / "build"
-    image = sys.argv[2] if len(sys.argv) > 2 else str(HERE.parent.parent.parent / "Original_Atari" / "Defender_of_the_Crown.st")
+    image = sys.argv[2] if len(sys.argv) > 2 else str(HERE.parent.parent.parent / "Original_Atari" / "Disk_Images" / "Defender_of_the_Crown.st")
     L = load_map(build / "main.map")
     music(build, L)
     pictures(build, L, image)
@@ -963,6 +1051,7 @@ def main():
     new_game(build, L, image)
     month(build, L, image)
     buy_army(build, L, image)
+    castle(build, L, image)
     print("all checks passed")
 
 

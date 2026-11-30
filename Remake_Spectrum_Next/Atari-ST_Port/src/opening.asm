@@ -283,6 +283,8 @@ text_page_buf:
             ret z
             ld a, (fading)          ; (no fading for the page)
             ld (tp_fading), a
+            ld a, 1                 ; (the page up: anim_tick draws nothing under it)
+            ld (page_up), a
             xor a
             ld (fading), a
             ld a, (cur_pic)         ; the parchment's colours: the picture's entry, words 2-4
@@ -356,6 +358,8 @@ tp_done:
             ld (pal_late), a
             call present
             call pace_mark
+            xor a
+            ld (page_up), a
             ld a, (tp_fading)
             ld (fading), a
             ret

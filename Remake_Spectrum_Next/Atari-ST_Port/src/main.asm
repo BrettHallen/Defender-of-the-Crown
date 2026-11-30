@@ -182,6 +182,17 @@ hi_fill:
             call terr_load          ; the territories' gold and vassals, if changed (TERR.DAT)
             call opening
             ld (opening_cut), a
+            ld hl, A4 - $141E       ; $36F0: the catapult's (anim_tick) state
+            ld (hl), $FF
+            inc hl
+            ld (hl), $FF
+            ld hl, A4 - $141C + 1
+            ld (hl), 15
+            ld hl, A4 - $141A + 1
+            ld (hl), 15
+            ld hl, A4 - $1420 + 1
+            ld (hl), $42
+new_games:                          ; $3732: each game (after an ending, the next)
             ld a, 1                 ; from now on, pictures fade out and in (-$1408)
             ld (fading), a
             call hate_init          ; $542A
@@ -190,7 +201,8 @@ hi_fill:
             or a
             call z, sherwood
             call new_game           ; $3228
-            jp month_loop           ; $3782: the months (ov_month.asm), to the game's end
+            call month_loop         ; $3782: the months (ov_month.asm), to the game's end
+            jp new_games
 
 viewer:
             xor a
@@ -323,6 +335,42 @@ month_loop:                         ; $3782: the months, for ever
             call ovl_go
             db OV_MONTH
             dw $2000
+terr_redraw:                        ; $F4F6: territory A drawn on the map again, shown
+            call ovl_go
+            db OV_MONTH
+            dw $2003
+terr_taken:                         ; $12538: territory A to lord B (9: none), flashed on the map
+            call ovl_go
+            db OV_MONTH
+            dw $2006
+ai_turn:                            ; $F72C: side A's turn (a computer's lord)
+            call ovl_go
+            db OV_AI
+            dw $2000
+battle:                             ; $16EE: a battle the player is in (pb_a, pb_d, pb_t, pb_x) -> A: the result
+            call ovl_go
+            db OV_BATTLE
+            dw $2000
+siege_ask:                          ; $1125C: territory A besieged by lord B: the player's army in? -> A: 1 yes
+            call ovl_go
+            db OV_BATTLE
+            dw $2003
+siege_scene:                        ; $11E4C: the siege of the player's castle (pb_a, pb_d, pb_x: the wall)
+            call ovl_go
+            db OV_BATTLE
+            dw $2006
+event:                              ; $10286's events: event A (1-10) to lord B
+            call ovl_go
+            db OV_EVENT
+            dw $2000
+ending_lost:                        ; $13C94: the game lost
+            call ovl_go
+            db OV_EVENT
+            dw $2003
+ending_won:                         ; $13DE0: the game won
+            call ovl_go
+            db OV_EVENT
+            dw $2006
 pic_slot:                           ; $3CAE: A = the picture -> A = its slot (read from the card if need be)
             call ovl_go
             db OV_GFX
@@ -363,6 +411,10 @@ keep_screen:                        ; the back page to the clean copy (restore_r
             call ovl_go
             db OV_GFX
             dw $201B
+pixel_at:                           ; $4CAA: A = the colour of bp_slot's (bp_sx, bp_sy)
+            call ovl_go
+            db OV_GFX
+            dw $201E
 
 ; ------------------------------------------------------------------ data
 
@@ -417,6 +469,8 @@ pic_flag:   db 0                ; its flag: the colours cycled (first, last nibb
 hw_pal:     ds 32               ; the colours shown
 cyc_flag:   db 0                ; the colours cycled now ($140A)
 cyc_count:  db 0                ; blanks to the next move ($1338)
+an_last:    dw 0                ; anim_tick's blank
+page_up:    db 0                ; a parchment page up (text_page_buf)
 cc_saved:   dw 0
 fd_more:    db 0
 pal_late:   db 0                ; 1: set_palette with the next present
@@ -495,6 +549,10 @@ tx_col:     db 0
 tx_flag:    db 0                ; (1: to its first space)
 tx_width:   dw 0
 digit_mode: db 0                ; ($-1438: numbers in ALPHA's coloured figures)
+pb_a:       db 0                ; the battle's attacker, defender, territory, wall (ov_battle)
+pb_d:       db 0
+pb_t:       db 0
+pb_x:       dw 0
 slot_pic:   db $FF, $FF, $FF, $FF, $FF, $FF     ; the picture in each slot
 slot_next:  db 0                ; the next to be taken when all are
 sp_pair:    db 0

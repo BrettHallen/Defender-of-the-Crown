@@ -15,10 +15,113 @@
 #include "defs.asm"
 #include "../build/main_syms.asm"
 
-BUY_ARMY_ON EQU 1                       ; (Buy Army: under way, not yet checked against the ST)
-
             org $2000
             jp o_month_loop         ; 2000h: month_loop
+            jp o_terr_redraw        ; 2003h: terr_redraw
+            jp o_terr_taken         ; 2006h: terr_taken
+
+; $12538: territory A to lord B (9: to none): the map drawn again ($F442), the
+; territory flashed in its new colour and its old, twice, 8 blanks each, then
+; drawn as it is ($F4F6)
+o_terr_taken:
+            ld (td_t), a
+            ld a, b
+            ld (tt_new), a
+            ld a, (td_t)
+            call terr_rec
+            push hl
+            call wget               ; the old colour (9: none)
+            ld a, h
+            and l
+            inc a
+            ld a, 9
+            jp z, tt_old
+            ld a, l
+            call tt_colour
+tt_old:
+            ld (tt_old_col), a
+            pop hl
+            ld a, (tt_new)          ; the owner, and the new colour
+            cp 9
+            jp nz, tt_lord
+            ld de, $FFFF
+            call st_put
+            ld a, 9
+            jp tt_set
+tt_lord:
+            ld e, a
+            ld d, 0
+            call st_put
+            ld a, (tt_new)
+            call tt_colour
+tt_set:
+            ld (tt_new_col), a
+            call map_screen         ; $F442(1)
+            ld a, PIC_TACTSPR
+            call pic_slot
+            ld (ms_spr), a
+            ld hl, 8                ; $4DCE(1)
+            call wait_frames
+            ld b, 2
+tt_flash:
+            push bc
+            ld a, (tt_new_col)
+            call tt_shape
+            ld a, (tt_old_col)
+            call tt_shape
+            pop bc
+            djnz tt_flash
+            call terr_draw
+            call show
+            ld hl, 8
+            jp wait_frames
+; A = lord A's colour (V_COLOURS, its low byte)
+tt_colour:
+            add a, a
+            ld e, a
+            ld d, 0
+            ld hl, V_COLOURS + 1
+            add hl, de
+            ld a, (hl)
+            ret
+; the territory's shape (TACTSPR's plane 1) in colour A, shown, 8 blanks
+tt_shape:
+            ld (bp_col), a
+            ld a, 1
+            ld (bp_plane), a
+            ld a, (ms_spr)
+            ld (bp_slot), a
+            ld a, (td_t)
+            call terr_rec
+            ld de, 8
+            add hl, de
+            ld de, bp_sx
+            ld b, 6
+tts_field:
+            ld a, (hl)
+            inc hl
+            ld c, (hl)
+            inc hl
+            ex de, hl
+            ld (hl), c
+            inc hl
+            ld (hl), a
+            inc hl
+            ex de, hl
+            djnz tts_field
+            call blit_plane
+            call show
+            ld hl, 8
+            jp wait_frames
+
+; territory A drawn on the back page again ($F4F6), and shown
+o_terr_redraw:
+            ld (td_t), a
+            ld a, PIC_TACTSPR
+            call pic_slot
+            ld (ms_spr), a
+            call terr_draw
+            jp show
 
 ; ------------------------------------------------------------------ helpers
 
@@ -84,8 +187,25 @@ o_month_loop:
             ld de, $FFFE
             call st_put
 ml_month:
-            call month              ; ($3782: until the game is over: not yet)
+            ld hl, (A4 - $132A)     ; $3782: until the game's over (A4 - 132Ah, the
+            ld a, h                 ; game restarted; A4 - 132Ch, over)
+            or l
+            ld hl, (A4 - $132C)
+            or h
+            or l
+            jp nz, ml_over
+            call month
             jp ml_month
+ml_over:
+            ld hl, (A4 - $132E)     ; won: $13DE0; else lost, unless restarted: $13C94
+            ld a, h
+            or l
+            jp nz, ending_won
+            ld hl, (A4 - $132A)
+            ld a, h
+            or l
+            ret nz
+            jp ending_lost
 
 month:
             ld a, (V_PLAYER + 1)    ; $5ACC: the player's income
@@ -93,7 +213,9 @@ month:
             ld hl, A4 - $1CA        ; $D544
             ld de, 0
             call st_put
+            call events             ; $10286
             ld hl, A4 - $140C
+            ld de, 0
             call st_put
             ld b, 7                 ; each side's turn, from V_SIDE's (7 of them, as the ST)
 mo_side:
@@ -124,15 +246,106 @@ mo_next_side:
             ld b, a
             ld a, (mo_s)
             cp b
-            call z, player_turn     ; ($F72C, the computer's: not yet)
+            jp nz, mo_ai
+            call player_turn        ; $D7FE
+            jp mo_turned
+mo_ai:
+            call ai_turn            ; $F72C
+mo_turned:
             pop bc
+            call over_q             ; $52F2: over? A4 - 132Ch set, the month ends
+            jp z, mo_on
+            ld hl, A4 - $132C
+            ld de, 1
+            call st_put
+            jp mo_done
+mo_on:
             djnz mo_side
+mo_done:
             ld hl, V_MONTH          ; the month done
             call wget
             inc hl
             ex de, hl
             ld hl, V_MONTH
             jp st_put
+
+; $52F2: NZ if the game's over: restarted (A4 - 132Ah = 1); the player holding
+; the three Norman castles (11, 13, 15: won, A4 - 132Eh set); his home not his;
+; or a lord holding all 18
+over_q:
+            push bc
+            call oq_check
+            pop bc
+            ret
+oq_check:
+            ld hl, (A4 - $132A)     ; (high byte first: 1 is H = 1, L = 0)
+            ld a, h
+            cp 1
+            jp nz, oq_won
+            ld a, l
+            or a
+            jp z, oq_yes
+oq_won:
+            ld a, (V_PLAYER + 1)
+            ld b, a
+            ld c, 11
+            call oq_holds
+            jp nz, oq_home
+            ld c, 13
+            call oq_holds
+            jp nz, oq_home
+            ld c, 15
+            call oq_holds
+            jp nz, oq_home
+            ld hl, A4 - $132E
+            ld de, 1
+            call st_put
+            jp oq_yes
+oq_home:
+            ld a, (V_PLAYER + 1)    ; $5C04: his home his?
+            call lord_rec
+            ld de, 6
+            add hl, de
+            call wget
+            ld c, l
+            ld a, (V_PLAYER + 1)
+            ld b, a
+            call oq_holds
+            jp nz, oq_yes
+            ld b, 1                 ; $53BC: a lord holding them all
+oq_lord:
+            ld c, 1
+oq_terr:
+            call oq_holds
+            jp nz, oq_next_lord
+            inc c
+            ld a, c
+            cp 19
+            jp c, oq_terr
+            jp oq_yes
+oq_next_lord:
+            inc b
+            ld a, b
+            cp 7
+            jp c, oq_lord
+            xor a
+            ret
+oq_yes:
+            or 1
+            ret
+; Z if lord B holds territory C (BC kept)
+oq_holds:
+            push bc
+            ld a, c
+            call terr_rec
+            call wget
+            pop bc
+            ld a, h
+            or a
+            ret nz
+            ld a, l
+            cp b
+            ret
 
 ; $5ACC: HL = lord A's income, the territories' it holds (kept at +12h)
 income:
@@ -172,6 +385,143 @@ in_next:
             ld hl, (in_sum)
             ret
 
+; ------------------------------------------------------------------ $10286: the month's events
+
+; $10200: a lord the month's event falls to (each lord's number less 1, 2 if
+; he's away from home, at least 1; then from the side whose turn it is, the
+; first whose rand_range(1, his number) is 1, at home), the event (1-10, or
+; none), then his number again: rand_range(15, 20). The events themselves:
+; not yet (their random numbers too)
+events:
+            ld a, 1                 ; $101D6: the numbers
+ev_number:
+            ld (ev_s), a
+            call lord_rec
+            ld de, 6                ; $5BD2: at home (+8 where he is, +6 his home)?
+            add hl, de
+            push hl
+            call wget
+            ex (sp), hl
+            inc hl
+            inc hl
+            call wget
+            pop de
+            or a
+            sbc hl, de
+            ld b, 1
+            jp z, ev_less
+            ld b, 2
+ev_less:
+            call ev_n_addr
+            push hl
+            call wget
+            ld e, b
+            ld d, 0
+            or a
+            sbc hl, de
+            ld a, h                 ; at least 1
+            bit 7, a
+            jp nz, ev_one
+            or l
+            jp nz, ev_put
+ev_one:
+            ld hl, 1
+ev_put:
+            ex de, hl
+            pop hl
+            call st_put
+            ld a, (ev_s)
+            inc a
+            cp 7
+            jp c, ev_number
+            ld a, (V_SIDE + 1)      ; $10200
+            ld (ev_s), a
+            ld a, 6
+ev_try:
+            ld (ev_k), a
+            ld a, (ev_s)
+            cp 7
+            jp c, ev_side
+            ld a, 1
+            ld (ev_s), a
+ev_side:
+            call ev_n_addr
+            call wget
+            ld b, 1
+            ld c, l
+            call rand_range
+            ld a, h
+            or a
+            jp nz, ev_next
+            ld a, l
+            cp 1
+            jp nz, ev_next
+            ld a, (ev_s)            ; $5C04: his home his?
+            call lord_rec
+            ld de, 6
+            add hl, de
+            call wget
+            ld a, l
+            call terr_rec
+            call wget
+            ld a, (ev_s)
+            cp l
+            jp nz, ev_next
+            ld a, h
+            or a
+            jp z, ev_happens
+ev_next:
+            ld hl, ev_s
+            inc (hl)
+            ld a, (ev_k)
+            dec a
+            jp nz, ev_try
+            ret                     ; (no one)
+ev_happens:
+            ld de, 10               ; the event: random(10) + 1, none if random(4) is 1
+            call random
+            inc hl
+            ld a, l
+            ld (ev_k), a
+            ld de, 4
+            call random
+            ld a, h
+            or a
+            jp nz, ev_which
+            ld a, l
+            cp 1
+            jp nz, ev_which
+            xor a
+            ld (ev_k), a
+ev_which:
+            ld a, (ev_k)            ; $127C8 ... $13144: the event (ov_event.asm)
+            or a
+            jp z, ev_again
+            ld b, a
+            ld a, (ev_s)
+            ld c, a
+            ld a, b
+            ld b, c
+            call event
+ev_again:
+            ld bc, 15 * 256 + 20    ; his number again
+            call rand_range
+            ex de, hl
+            call ev_n_addr
+            jp st_put
+
+; HL = lord ev_s's number's place (A4 - 1D06h + 2s)
+ev_n_addr:
+            push de                 ; (DE kept: the number to put)
+            ld a, (ev_s)
+            add a, a
+            ld e, a
+            ld d, 0
+            ld hl, V_LORD_N
+            add hl, de
+            pop de
+            ret
+
 ; ------------------------------------------------------------------ $D7FE: the player's turn
 
 player_turn:
@@ -192,16 +542,13 @@ act:
             ld a, 1
             ret
 act_other:
-            cp 4                    ; Buy Army ($DA6E): then the orders again, the screen as it is
-            jp nz, act_not_yet      ; (BUY_ARMY_ON: 0 until it matches the ST's)
-            ld a, BUY_ARMY_ON
-            or a
-            jp z, act_not_yet
+            cp 4                    ; Buy Army ($DA6E): the turn over after it, as the ST's
+            jp nz, act_not_yet
             call buy_army
             ld hl, A4 - $C
             ld de, 1
             call st_put
-            xor a
+            ld a, 1
             ret
 act_not_yet:
             ld hl, A4 - $C          ; (the others: not yet) the orders again, the screen as it is
@@ -504,12 +851,12 @@ ba_3:
             call ba_unit
             jp ba_done
 ba_4:
-            call ba_treasure        ; $E008: a castle: 20 (the rest: not yet)
-            ld de, 20
-            call lt_s
-            jp nc, ba_done
-            ld hl, A4 + $1B4C
-            call ba_short
+            call castle_buy         ; $E008: a castle (20): NZ if built: the month's screen again
+            jp z, ba_done
+            call month_screen       ; $E69C
+            ld de, 0
+            ld hl, A4 - $115E       ; (the menu drawn again)
+            call st_put
 ba_done:
             call ba_treasure        ; (the coins' sound when it changed: not yet)
             ld (ba_t0), hl
@@ -538,6 +885,292 @@ ba_menu:
             call st_put
             ld a, 1
             ret
+
+; $E008: a castle for 20 crowns: NZ if one was built ($DD38: the gold; $DFA2: a
+; territory without one, as the ST finds it; $E076: where)
+castle_buy:
+            call ba_treasure
+            ld de, 20
+            call lt_s
+            jp nc, cb_gold
+            ld hl, A4 + $1B4C       ; $DD72: "not enough", for a castle
+            call ba_short
+            xor a
+            ret
+cb_gold:
+            call castle_free        ; $DFA2
+            jp nz, castle_where
+            ld de, 2                ; "... no territory" with the lord's name
+            call player_field
+            call wget
+            ld de, A4
+            add hl, de
+            ld b, h
+            ld c, l
+            ld hl, A4 + $1B5E
+            ld de, text_buf
+            call fmt_str
+            call ba_page
+            xor a
+            ret
+
+; $DFA2: as DOC.TOS has it (its test sets each territory's owner, from territory
+; 0, to 1 if it has no castle, else 0, until one hasn't): NZ if one hasn't
+castle_free:
+            xor a
+cf_terr:
+            ld (in_t), a
+            call terr_rec
+            push hl
+            inc hl
+            inc hl
+            call wget               ; the castle
+            ld a, h
+            or l
+            ld de, 0
+            jp nz, cf_owner
+            inc de
+cf_owner:
+            pop hl
+            call st_put
+            ld a, d
+            or e
+            ret nz
+            ld a, (in_t)
+            inc a
+            cp 19
+            jp c, cf_terr
+            xor a
+            ret
+
+; $E076: the territory chosen on the map, the player's without a castle (its
+; pages say why not); then $E180: built. Off the map: none (Z)
+castle_where:
+            call pick_territory     ; $4E0C(1)
+            cp $FF
+            jp nz, cw_terr
+            ld hl, A4 + $1B90       ; (none)
+            call ba_msg
+            xor a
+            ret
+cw_terr:
+            ld (cw_t), a
+            call terr_rec
+            push hl
+            call wget               ; the player's?
+            ld a, h
+            or a
+            jp nz, cw_not_his
+            ld a, (V_PLAYER + 1)
+            cp l
+            jp nz, cw_not_his
+            ld a, (cw_t)
+            or a
+            jp z, cw_not_his
+            pop hl
+            inc hl
+            inc hl
+            call wget               ; a castle already?
+            ld a, h
+            or l
+            jp z, castle_build
+            ld hl, A4 + $1BDE
+            call ba_msg
+            jp castle_where
+cw_not_his:
+            pop hl
+            ld hl, A4 + $1BBA
+            call ba_msg
+            jp castle_where
+
+; $E180: territory cw_t's castle: its gold 2 more, its garrison 10 more
+; soldiers, the treasure 20 less; drawn ($F4F6), then 80 blanks
+castle_build:
+            ld a, (cw_t)
+            call terr_rec
+            push hl
+            inc hl
+            inc hl
+            ld de, 1
+            call st_put             ; +2: the castle
+            inc hl
+            inc hl
+            push hl
+            call wget
+            inc hl
+            inc hl
+            ex de, hl
+            pop hl
+            call st_put             ; +6: the gold
+            pop hl
+            ld a, (cw_t)
+            ld hl, GARRISONS + 4
+            ld de, 10
+            call st_record
+            push hl
+            call wget
+            ld de, 10
+            add hl, de
+            ex de, hl
+            pop hl
+            call st_put
+            ld de, 1
+            ld hl, A4 - $115C
+            call st_put
+            call ba_treasure
+            ld de, -20
+            add hl, de
+            call bu_set_t
+            ld a, PIC_TACTSPR
+            call pic_slot
+            ld (ms_spr), a
+            ld a, (cw_t)
+            ld (td_t), a
+            call terr_draw
+            call show               ; ($10512(0Bh): its sound, not yet)
+            ld hl, 80               ; $4DCE(10)
+            call wait_frames
+            or 1                    ; (NZ: built)
+            ret
+
+; the string at HL (DOC.TOS's own) on the parchment ($132E6, type 1)
+ba_msg:
+            ld de, text_buf
+            ld bc, A4               ; (no %s in it)
+            call fmt_str
+            ; (on into ba_page)
+ba_page:
+            call keep_screen        ; (the screen as it is, put back after the page)
+            ld hl, text_buf
+            ld de, 0
+            ld a, 1
+            call text_page_buf
+            jp show
+
+; ------------------------------------------------------------------ $4E0C: a territory on the map
+
+; the map ($F442), the question over it (MENUSPR's (0, 39h), 9Ah x 21h at (0, 0Ah)),
+; a click: A = the territory under the pointer ($4CAA: COMMAP's colour there,
+; $4EFC), FFh none, 0 the question's own
+pick_territory:
+            call map_screen
+            call pointer_off
+            call keep_screen        ; ($47E2: what it covers)
+            ld a, PIC_MENUSPR
+            call pic_slot
+            ld (bp_slot), a
+            ld hl, $39
+            ld (bp_sy), hl
+            ld hl, 0
+            ld (bp_sx), hl
+            ld (bp_dx), hl
+            ld hl, $9A
+            ld (bp_w), hl
+            ld hl, $21
+            ld (bp_h), hl
+            ld hl, $0A
+            ld (bp_dy), hl
+            call blit_sprite
+            call present
+            call raster_clear
+            call pointer_on         ; $4D48
+            xor a                   ; $4D6A: the button down, then up
+            ld (pk_down), a
+pk_wait:
+            call ptr_step
+            call button_down
+            jp nz, pk_held
+            call right_down
+            jp nz, pk_held
+            ld a, (pk_down)
+            or a
+            jp z, pk_wait
+            jp pk_clicked
+pk_held:
+            ld a, 1
+            ld (pk_down), a
+            jp pk_wait
+pk_clicked:
+            call pointer_off        ; $4D32
+            ld hl, 0                ; the question gone ($47E2: 176 x 34 from the kept copy)
+            ld (bp_dx), hl
+            ld hl, $0A
+            ld (bp_dy), hl
+            ld hl, 176
+            ld (bp_w), hl
+            ld hl, $21
+            ld (bp_h), hl
+            call restore_rect
+            call present
+            ld a, 2                 ; COMMAP's colour under the pointer
+            call pic_slot
+            ld (bp_slot), a
+            ld hl, (ptr_x)
+            ld (bp_sx), hl
+            ld a, (ptr_y)
+            ld l, a
+            ld h, 0
+            ld (bp_sy), hl
+            call pixel_at
+            ld c, a                 ; $4EFC: the colour's territory (two colours shared, split by y)
+            ld hl, pk_colours
+pk_find:
+            ld a, (hl)
+            cp $FF
+            ret z                   ; (FFh: none)
+            cp c
+            inc hl
+            jp z, pk_found
+            inc hl
+            inc hl
+            inc hl
+            jp pk_find
+pk_found:
+            ld a, (ptr_y)
+            cp (hl)                 ; y > the line: the lower's
+            inc hl
+            ld a, (hl)
+            ret c
+            ret z
+            inc hl
+            ld a, (hl)
+            ret
+; colour, line (y up to it: the first), the first, the second
+pk_colours: db 0, $FF, $FF, $FF
+            db 5, $FF, 0, 0
+            db 6, $4A, 1, 11
+            db 7, $61, 2, 12
+            db 8, $FF, 3, 3
+            db 9, $60, 4, 13
+            db 10, $6F, 5, 14
+            db 11, $94, 6, 15
+            db 12, $FF, 7, 7
+            db 13, $82, 8, 16
+            db 14, $7E, 9, 17
+            db 15, $89, 10, 18
+            db $FF
+
+; the pointer moved, and drawn again (out of the display's way) if it has
+ptr_step:
+            call raster_next
+            ld hl, (ptr_x)
+            ld a, (ptr_y)
+            push af
+            push hl
+            call pointer_move
+            pop hl
+            pop bc
+            ld de, (ptr_x)
+            or a
+            sbc hl, de
+            jp nz, ps_moved
+            ld a, (ptr_y)
+            cp b
+            ret z
+ps_moved:
+            call raster_clear
+            call pointer_off
+            jp pointer_on
 
 ; HL = the player's treasure
 ba_treasure:
@@ -1504,6 +2137,13 @@ bu_name:    dw 0
 bu_field:   dw 0
 bu_t:       dw 0
 bu_n:       db 0
+cw_t:       db 0
+ev_s:       db 0
+tt_new:     db 0
+tt_old_col: db 0
+tt_new_col: db 0
+ev_k:       db 0
+pk_down:    db 0
 or_row:     db 0
 or_lit:     db 0
 or_lit_row: db 0

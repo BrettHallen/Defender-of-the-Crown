@@ -37,6 +37,7 @@
             jp g_glyph              ; 2015h
             jp g_restore_rect       ; 2018h
             jp g_keep_screen        ; 201Bh
+            jp g_pixel              ; 201Eh
 
 ; ------------------------------------------------------------------ $3CAE: the slots
 
@@ -614,6 +615,28 @@ rr_column:
             sbc hl, de
             jp c, rr_column
             jp bl_done
+
+; ------------------------------------------------------------------ $4CAA: a pixel
+
+; A = the colour of bp_slot's pixel (bp_sx, bp_sy)
+g_pixel:
+            ld hl, (bp_sx)
+            ld de, (bp_sy)
+            call src_col
+            ld c, a
+            ld a, (hl)
+            and c
+            cp $10
+            jp c, gx_low
+            rrca
+            rrca
+            rrca
+            rrca
+gx_low:
+            push af
+            call bl_done
+            pop af
+            ret
 
 ; ------------------------------------------------------------------ the overlay's own
 

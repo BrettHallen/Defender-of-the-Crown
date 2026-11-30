@@ -434,6 +434,162 @@ key_none:
 ; the program waits here: nothing more to do until the next interrupt (the
 ; test's model jumps to it at once)
 idle:
+            jp anim_tick
+
+; ------------------------------------------------------------------ $39D2: the catapult beside a castle
+
+; The ST's blank moves it (A4 - 140Ch set: the sieges, the castle scenes, the
+; lost ending): every 11th blank, CATPULT2's frames onto the screen at its
+; left (w A4 - 1420h). Four frames in turn (A4 - 141Eh: (0, 11h) 25h high,
+; (0, 3Ch) 29h, (0, 68h) 25h, (0, 3Ch) 29h, at (0, 3Ch)), then 40 of three
+; others in turn (A4 - 141Ch, A4 - 1418h: (43h, 29h n) 27h high at (0, 3Ah)).
+; Here the waits move it, a blank at a time, as drawing in the interrupt
+; would page the overlays under the program.
+anim_tick:
+            ld hl, (blanks)
+            ld de, (an_last)
+            or a
+            sbc hl, de
+            ret z
+            add hl, de
+            ld (an_last), hl
+            ld a, (A4 - $140C + 1)
+            or a
+            ret z
+            ld hl, A4 - $141A       ; every 11th
+            call an_get
+            ld a, d
+            or e
+            jp z, an_due
+            dec de
+            jp an_put
+an_due:
+            ld de, 10
+            call an_put
+            ld hl, A4 - $141C
+            call an_get
+            ld a, d
+            or e
+            jp nz, an_three
+            ld hl, A4 - $141E
+            call an_get
+            inc de
+            call an_put
+            ld a, d                 ; (-1 to 3: past 3, the three's turn)
+            or a
+            jp nz, an_four
+            ld a, e
+            cp 4
+            jp c, an_four
+            ld de, $FFFF
+            ld hl, A4 - $141E
+            call an_put
+            ld de, 40
+            ld hl, A4 - $141C
+            call an_put
+            jp an_three
+an_four:
+            ld a, e
+            ld hl, $11
+            ld bc, $25
+            or a
+            jp z, an_four_go
+            ld hl, $68
+            cp 2
+            jp z, an_four_go
+            ld hl, $3C
+            ld bc, $29
+an_four_go:
+            ld (bp_sy), hl
+            ld (bp_h), bc
+            ld hl, 0
+            ld (bp_sx), hl
+            ld hl, $3C
+            jp an_draw
+an_three:
+            ld hl, A4 - $141C
+            call an_get
+            dec de
+            call an_put
+            ld hl, A4 - $1418
+            call an_get
+            ld a, d
+            or a
+            jp nz, an_zero
+            ld a, e
+            cp 3
+            jp c, an_frame
+an_zero:
+            xor a
+an_frame:
+            ld e, a
+            ld d, 0
+            ld hl, A4 - $1418
+            call an_put
+            ld h, d                 ; sy = 29h n
+            ld l, e
+            add hl, hl
+            add hl, hl
+            add hl, hl
+            push hl
+            add hl, hl
+            add hl, hl
+            pop de
+            add hl, de
+            ld a, e
+            ld d, 0
+            rra
+            rra
+            rra
+            and $1F
+            ld e, a
+            add hl, de
+            ld (bp_sy), hl
+            ld hl, $43
+            ld (bp_sx), hl
+            ld hl, $27
+            ld (bp_h), hl
+            ld hl, $3A
+an_draw:
+            ld (bp_dy), hl
+            ld a, (page_up)         ; (a page up: the ST draws under it, on the castle's screen)
+            or a
+            jp nz, an_next
+            ld hl, 0
+            ld (bp_dx), hl
+            ld hl, (A4 - $1420)     ; (high byte first)
+            ld a, h
+            ld h, l
+            ld l, a
+            ld (bp_w), hl
+            ld a, 16                ; CATPULT2 (A4 - 1414h's)
+            call pic_slot
+            ld (bp_slot), a
+            call blit_sprite
+            ld a, (ptr_shown)
+            push af
+            call pointer_off
+            call present
+            pop af
+            or a
+            call nz, pointer_on
+an_next:
+            ld hl, A4 - $1418
+            call an_get
+            inc de
+            jp an_put
+; DE = the word at HL (high byte first); the word at HL = DE
+an_get:
+            ld d, (hl)
+            inc hl
+            ld e, (hl)
+            dec hl
+            ret
+an_put:
+            ld (hl), d
+            inc hl
+            ld (hl), e
+            dec hl
             ret
 
 ; ------------------------------------------------------------------ the ST's mouse button
@@ -524,6 +680,7 @@ wc_loop:
             call wf_left
             jp c, wc_over
             call vblank
+            call anim_tick
             call skip_down
             ret nz
             jp wc_loop
