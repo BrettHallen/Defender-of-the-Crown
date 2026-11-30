@@ -1,7 +1,7 @@
 # Defender of the Crown
-Analysis of Cinemaware's Defender of the Crown for the IBM PC, and a modern remake for the Mac (as was done for [The Ancient Art of War](https://github.com/BrettHallen/Ancient-Art-of-War)).<br>
+Analysis of Cinemaware's Defender of the Crown for the various platforms, and modern remakes (as was done for [The Ancient Art of War](https://github.com/BrettHallen/Ancient-Art-of-War)).<br>
 
-The remake could also be compiled for Linux and Windows but this hasn't been tested.<br>
+The original plan was simply to analyse & remake the IBM PC version for my Mac but it has since expanded to also include a remake for the ZX Spectrum Next using both the IBM PC version I'm familiar with and the Atari ST version.<br>
 
 ## Versions
 The [original files](/Original_IBM) hold two different PC versions:
