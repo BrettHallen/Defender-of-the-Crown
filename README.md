@@ -12,7 +12,7 @@ It started as a plan to analyse and remake the IBM PC version (the one I played,
 | Mac remake | macOS (C and SDL3) | IBM PC booter, EGA program | Complete | [Remake](/Remake) |
 | DOTC-IBM | ZX Spectrum Next | IBM PC booter, Tandy 1000 program | Complete | [IBM-PC_Port](/Remake_Spectrum_Next/IBM-PC_Port) |
 | DOTC-ATARI | ZX Spectrum Next | Atari ST version (`DOC.TOS`), with the Amiga's as reference | Under way | [Atari-ST_Port](/Remake_Spectrum_Next/Atari-ST_Port) |
-| CPC English | Amstrad CPC (64 KB) | Megachur's improved version of Brice Rive's source | Playable; pictures being translated | [CPC_Improved_EN](/Original_Amstrad/CPC_Improved_EN) |
+| CPC English | Amstrad CPC (64 KB) | Megachur's improved version of Brice Rive's source | Complete | [CPC_Improved_EN](/Original_Amstrad/CPC_Improved_EN) |
 
 ## [Mac remake](/Remake)
 The remake for macOS (C and SDL3), a port of the booter's EGA program, showing the game as the 1987 DOS version's CGA, the booter's CGA, EGA or Tandy 1000 did (Tab switches, `--video=cga1|cga2|ega|tandy`), with a game log (`--log`).<br>
@@ -40,7 +40,7 @@ Versions for the ZX Spectrum Next, in Z80 assembly. Each builds to its own folde
 
 ## [Amstrad CPC English translation](/Original_Amstrad)
 Brice Rive's Z80 source for Ubi Soft's 1989 Amstrad CPC port, Megachur's improved version of it (which fixes the princess bug and loads ordinary disk files), and an English translation built on Megachur's version:
-- all of the game's text and the source comments are translated, and the pictures with French words drawn into them are being changed to English (`tools/translate_pictures.py`);
+- all of the game's text and the source comments are translated, and the pictures with French words drawn into them are changed to English (`tools/translate_pictures.py`);
 - the game builds on a Mac (or Linux) with [rasm](https://github.com/EdouardBERGE/rasm) instead of WinAPE (`tools/build.sh`), into disk images for any CPC emulator;
 - an optional ZX0 build compresses the pictures so the game fits on three disk sides instead of four, with fewer disk swaps;
 - the two CPCrulez forum threads about the source are translated into English.
