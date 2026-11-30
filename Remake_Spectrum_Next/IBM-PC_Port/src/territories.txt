@@ -1,4 +1,4 @@
-10 REM Defender of the Crown: the territories' gold and vassals (TERR.DAT, read by DOTC.NEX when it starts)
+10 REM Defender of the Crown: the territories' gold and vassals (TERR.DAT, read by DOTC-IBM.NEX when it starts)
 20 CLEAR 49151: LET a=49152: LET f$="TERR.DAT"
 30 LOAD f$ CODE a
 40 BORDER 0: PAPER 0: INK 7: CLS

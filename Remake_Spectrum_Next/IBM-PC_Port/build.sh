@@ -1,7 +1,7 @@
 #!/bin/sh
 # Defender of the Crown - Spectrum Next remake: builds build/sd/ from your own
-# GAME.DAT (default: ../../Original_IBM/ega/GAME.DAT): the game's folder DOTC, with
-# DOTC.NEX and the pictures in DOTC_GFX beside it, to copy to the SD card as it is.
+# GAME.DAT (default: ../../Original_IBM/ega/GAME.DAT): the game's folder DOTC-IBM, with
+# DOTC-IBM.NEX and the pictures in DOTC_GFX beside it, to copy to the SD card as it is.
 #
 #   ./build.sh [path/to/GAME.DAT]
 #
@@ -19,7 +19,7 @@ if ! command -v zxbasm >/dev/null 2>&1; then
 fi
 mkdir -p build
 python3 tools/convert.py "$GAME_DAT" build
-# the game (DOTC.NEX), then the test build (DOTC_TEST.NEX: W, L or H held at the orders sets up an ending)
+# the game (DOTC-IBM.NEX), then the test build (DOTC-IBM-TEST.NEX: W, L or H held at the orders sets up an ending)
 nex() {
     main=$1; out=$2
     zxbasm --zxnext src/$main.asm -o build/main.bin -M build/main.map
@@ -30,9 +30,9 @@ nex() {
         zxbasm --zxnext src/ov_$name.asm -o build/ov_$name.ovl -M build/ov_$name.map
         OVERLAYS="$OVERLAYS $page:build/ov_$name.ovl"
     done
-    python3 tools/make_nex.py build/main.bin build/sd/DOTC/$out \
+    python3 tools/make_nex.py build/main.bin build/sd/DOTC-IBM/$out \
         12:build/ds.bin 16:build/bg.bin 20:build/spr_font.bin 22:build/spr_chars.bin \
         24:build/spr_portraits.bin 6:build/spr_sword.bin 15:build/spr_end.bin $OVERLAYS
 }
-nex main_test DOTC_TEST.NEX
-nex main DOTC.NEX
+nex main_test DOTC-IBM-TEST.NEX
+nex main DOTC-IBM.NEX

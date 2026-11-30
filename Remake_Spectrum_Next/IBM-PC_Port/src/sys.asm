@@ -820,7 +820,7 @@ lp_failed:
             scf
             ret
 
-; TERR.DAT, beside DOTC.NEX (TERREDIT.BAS edits it): each territory's gold a
+; TERR.DAT, beside DOTC-IBM.NEX (TERREDIT.BAS edits it): each territory's gold a
 ; month and vassals, into the territory table, which the game never changes
 ; (as the Mac remake's Territories.ini). Its 16-byte records: "DOTC
 ; TERRITORIES", then territories 1-18: the name (12 letters), 1 for a castle,

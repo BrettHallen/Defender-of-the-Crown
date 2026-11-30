@@ -1541,7 +1541,7 @@ the_end:
             ret
 
 #ifdef ENDTEST
-; The test build's (DOTC_TEST.NEX): W, L or H held as the orders come up
+; The test build's (DOTC-IBM-TEST.NEX): W, L or H held as the orders come up
 ; sets up an ending, reached once the month's orders are done: W the three
 ; Norman castles the player's (won), L a Saxon rival's (lost), H the home
 ; castle a Norman's (lost)

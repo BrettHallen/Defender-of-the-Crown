@@ -4,7 +4,7 @@ Defender of the Crown (1986) - Spectrum Next remake
 Nov 2026 using Claude Opus 5.5
 "Guided" by Brett Hallen
 
-run_nex.py: the checks without a Next. Loads DOTC.NEX as NextZXOS does and
+run_nex.py: the checks without a Next. Loads DOTC-IBM.NEX as NextZXOS does and
 runs it on a Z80 emulator (pip install z80) at its own speed, with a model of
 the Next around it:
 
@@ -15,7 +15,7 @@ the Next around it:
   - the AY, the keyboard, the raster line
   - the CTC: an interrupt every 16384 T-states (28 MHz / 256 / 64), through
     the hardware IM2 controller
-  - esxDOS's file calls (RST 08h) on the SD card's files (build/sd/DOTC)
+  - esxDOS's file calls (RST 08h) on the SD card's files (build/sd/DOTC-IBM)
 
 The program's `idle` (where it waits for the next interrupt) jumps the model's
 clock to the next interrupt; its `frame_done` (a new screen is up) records the
@@ -618,9 +618,9 @@ def music(build, L):
             out += [pr & 255, pr >> 8]
         return out + [volume[d.regs[4 + c]] for c in range(3)]
 
-    nex = build / "sd" / "DOTC" / "DOTC.NEX"
+    nex = build / "sd" / "DOTC-IBM" / "DOTC-IBM.NEX"
     for song in range(8):
-        nx = Next(nex, L, build / "sd" / "DOTC")
+        nx = Next(nex, L, build / "sd" / "DOTC-IBM")
         nx.remap(2, 12); nx.remap(3, 13); nx.remap(4, 14)       # (as the program's start leaves them)
         for c in range(3):                                      # the AY as the start-up leaves it
             nx.ay[2 * c], nx.ay[2 * c + 1] = period[0] & 255, period[0] >> 8
@@ -649,12 +649,12 @@ def music(build, L):
 
 
 def opening(build, ref_dir, L):
-    nex = build / "sd" / "DOTC" / "DOTC.NEX"
+    nex = build / "sd" / "DOTC-IBM" / "DOTC-IBM.NEX"
     out = build / "check"
     out.mkdir(exist_ok=True)
 
     # no keys: to the choice of character
-    nx = Next(nex, L, build / "sd" / "DOTC")
+    nx = Next(nex, L, build / "sd" / "DOTC-IBM")
     music_end = None
     while nx.t < 75.5 * CPU_HZ:                    # (when the opening's Tandy music ends)
         nx.run(seconds=nx.t / CPU_HZ + 0.05)
@@ -672,7 +672,7 @@ def opening(build, ref_dir, L):
           f"music's end, at {choice:.1f} s (the reference: 68.0 s, at the speaker tune's)")
 
     # S five seconds in: the rest of the opening skipped, to the choice
-    nx = Next(nex, L, build / "sd" / "DOTC")
+    nx = Next(nex, L, build / "sd" / "DOTC-IBM")
     nx.run(until=lambda: bool(nx.frames))
     start = nx.frames[0][0]
     nx.run(seconds=start + 5.0)
@@ -686,7 +686,7 @@ def opening(build, ref_dir, L):
           f"first shown within {worst * 1000:.0f} ms of its ({shown} screens shown, the reference {ref_shown})")
 
     # the choice made (6, 2, then Enter), through Sherwood
-    nx = Next(nex, L, build / "sd" / "DOTC")
+    nx = Next(nex, L, build / "sd" / "DOTC-IBM")
     ref = [f for f in read_rec(ref_dir / "sherwood.rec") if f[0] <= SHERWOOD_END]
     d = press_keys(nx, SHERWOOD_KEYS, ref)
     nx.run(seconds=SHERWOOD_END + d)
@@ -697,9 +697,9 @@ def opening(build, ref_dir, L):
 
 def first_month(build, ref_dir, L):
     """the setup and the player's first month: the status panel, the orders, Pass"""
-    nex = build / "sd" / "DOTC" / "DOTC.NEX"
+    nex = build / "sd" / "DOTC-IBM" / "DOTC-IBM.NEX"
     out = build / "check"
-    nx = Next(nex, L, build / "sd" / "DOTC")
+    nx = Next(nex, L, build / "sd" / "DOTC-IBM")
     ref = [f for f in read_rec(ref_dir / "pass.rec") if f[0] <= MONTH_END]
     state = []
     d = press_keys(nx, SHERWOOD_KEYS + MONTH_KEYS, ref,
@@ -723,9 +723,9 @@ def first_month(build, ref_dir, L):
 def months(build, ref_dir, L):
     """the computer lords' turns: Pass month after month (Enter at each menu, as the
     reference's months.rec), to the seventh Enter"""
-    nex = build / "sd" / "DOTC" / "DOTC.NEX"
+    nex = build / "sd" / "DOTC-IBM" / "DOTC-IBM.NEX"
     out = build / "check"
-    nx = Next(nex, L, build / "sd" / "DOTC")
+    nx = Next(nex, L, build / "sd" / "DOTC-IBM")
     ref = read_rec(ref_dir / "months.rec")
     end = ref[-1][0]
     state = []
@@ -760,8 +760,8 @@ def months(build, ref_dir, L):
 def buy(build, ref_dir, L):
     """Buy Home Army: 3 soldiers, a knight refused (too dear), one sold back that
     wasn't bought (refused), a soldier sold back, Continue (the reference's buy.rec)"""
-    nex = build / "sd" / "DOTC" / "DOTC.NEX"
-    nx = Next(nex, L, build / "sd" / "DOTC")
+    nex = build / "sd" / "DOTC-IBM" / "DOTC-IBM.NEX"
+    nx = Next(nex, L, build / "sd" / "DOTC-IBM")
     ref = read_rec(ref_dir / "buy.rec")
     d = press_keys(nx, SHERWOOD_KEYS + BUY_KEYS, [f for f in ref if f[0] < 1])
     nx.run(seconds=ref[-1][0] + d + 1.5)
@@ -787,8 +787,8 @@ def siege(build, ref_dir, L):
     Norman's castle): the bombardment (the keys read for a second get Enter,
     or the next of SIEGE_KEYS: the ammunition, the catapult's pull), then the
     battle (the reference's siege.rec)"""
-    nex = build / "sd" / "DOTC" / "DOTC.NEX"
-    nx = Next(nex, L, build / "sd" / "DOTC")
+    nex = build / "sd" / "DOTC-IBM" / "DOTC-IBM.NEX"
+    nx = Next(nex, L, build / "sd" / "DOTC-IBM")
     ref = read_rec(ref_dir / "siege.rec")
     nx.run(until=lambda: bool(nx.frames))
     d = nx.frames[0][0] - ref[0][0]
@@ -827,8 +827,8 @@ def tournament(build, ref_dir, L):
     Enter, as the reference's REF_POLL): the fanfare, jousting for fame, the
     knights riding in, a near miss and another pass, then the next month to
     its orders (the reference's tourn.rec)"""
-    nex = build / "sd" / "DOTC" / "DOTC.NEX"
-    nx = Next(nex, L, build / "sd" / "DOTC")
+    nex = build / "sd" / "DOTC-IBM" / "DOTC-IBM.NEX"
+    nx = Next(nex, L, build / "sd" / "DOTC-IBM")
     ref = read_rec(ref_dir / "tourn.rec")
     nx.run(until=lambda: bool(nx.frames))
     d = nx.frames[0][0] - ref[0][0]
@@ -877,8 +877,8 @@ def raid(build, ref_dir, L):
     and down from home), The Raid, the attack at night with the guards and
     the two behind, Enter (a thrust) each second until the player is captured
     and ransomed, then the next month to its orders (the reference's raid.rec)"""
-    nex = build / "sd" / "DOTC" / "DOTC.NEX"
-    nx = Next(nex, L, build / "sd" / "DOTC")
+    nex = build / "sd" / "DOTC-IBM" / "DOTC-IBM.NEX"
+    nx = Next(nex, L, build / "sd" / "DOTC-IBM")
     ref = read_rec(ref_dir / "raid.rec")
     nx.run(until=lambda: bool(nx.frames))
     d = nx.frames[0][0] - ref[0][0]
@@ -906,8 +906,8 @@ def rescue(build, ref_dir, L):
     Attack and The Defense won (Enter, a thrust, every 4th frame of a
     fight), the romance (the lady, the bedchamber, the window), her ward's
     land the player's, then the next month to its orders (rescue.rec)"""
-    nex = build / "sd" / "DOTC" / "DOTC.NEX"
-    nx = Next(nex, L, build / "sd" / "DOTC")
+    nex = build / "sd" / "DOTC-IBM" / "DOTC-IBM.NEX"
+    nx = Next(nex, L, build / "sd" / "DOTC-IBM")
     ref = read_rec(ref_dir / "rescue.rec")
     nx.run(until=lambda: bool(nx.frames))
     d = nx.frames[0][0] - ref[0][0]
@@ -942,8 +942,8 @@ DS_RAID = [("the raid", 0x8C7, 0x8C9), ("the fight", 0xAF2, 0xB32)]
 def ending(build, ref_dir, L, name, pokes, what, num):
     """the game's end: at the first orders the data segment is changed (END_POKES), then Pass, then
     Enter at each wait from 114 s (end_*.rec): the ending's dialogs, THE END, Would you like to play again?"""
-    nex = build / "sd" / "DOTC" / "DOTC.NEX"
-    nx = Next(nex, L, build / "sd" / "DOTC")
+    nex = build / "sd" / "DOTC-IBM" / "DOTC-IBM.NEX"
+    nx = Next(nex, L, build / "sd" / "DOTC-IBM")
     ref = [f for f in read_rec(ref_dir / f"end_{name}.rec") if f[0] < END_UNTIL[name]]
     nx.run(until=lambda: bool(nx.frames))
     d = nx.frames[0][0] - ref[0][0]
@@ -982,8 +982,8 @@ def conquest(build, ref_dir, L):
     """the player's orders on the map: Read Map (Lincolnshire), Seek Conquest:
     Transfer Forces (4 soldiers), then the campaign army sent into Lincolnshire,
     to the next month's orders (the reference's conq.rec)"""
-    nex = build / "sd" / "DOTC" / "DOTC.NEX"
-    nx = Next(nex, L, build / "sd" / "DOTC")
+    nex = build / "sd" / "DOTC-IBM" / "DOTC-IBM.NEX"
+    nx = Next(nex, L, build / "sd" / "DOTC-IBM")
     ref = read_rec(ref_dir / "conq.rec")
     d = press_keys(nx, SHERWOOD_KEYS + CONQ_KEYS, [f for f in ref if f[0] < 1])
     nx.run(seconds=ref[-1][0] + d + 1.5)

@@ -9,7 +9,7 @@ convert.py: turns the booter's Tandy 1000 pictures and music
 (from your own GAME.DAT) into files for the Next, so no original artwork or
 music is kept in the repository.
 
-  sd/DOTC/DOTC_GFX/CA.PIC ... CT.PIC
+  sd/DOTC-IBM/DOTC_GFX/CA.PIC ... CT.PIC
               the 20 Tandy pictures (C pictures A-T, as the Mac remake's
               PIC_SCROLL ... PIC_WINDOW), for the SD card, in four 8K pages
               (pic_file): the 160 pairs of columns, 40 to a page, each 200
@@ -678,7 +678,7 @@ def main():
     out = Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
 
-    sd = out / "sd" / "DOTC" / "DOTC_GFX"
+    sd = out / "sd" / "DOTC-IBM" / "DOTC_GFX"
     sd.mkdir(parents=True, exist_ok=True)
     (out / "preview").mkdir(exist_ok=True)
     for i in range(PICTURES):
@@ -695,7 +695,7 @@ def main():
     if len(bh) > DS_SIZE:
         raise SystemExit("BH is larger than the Next's data segment")
     (out / "ds.bin").write_bytes(bh + bytes(DS_SIZE - len(bh)))
-    terr = territories(bh)                                   # beside DOTC.NEX: TERR.DAT and its editor
+    terr = territories(bh)                                   # beside DOTC-IBM.NEX: TERR.DAT and its editor
     (sd.parent / "TERR.DAT").write_bytes(terr)
     (sd.parent / "TERRDEF.DAT").write_bytes(terr)
     import make_bas
@@ -718,7 +718,7 @@ def main():
     (out / "ay_period.bin").write_bytes(periods)
     (out / "ay_volume.bin").write_bytes(volumes)
 
-    print(f"sd/DOTC/DOTC_GFX/CA.PIC-{name}.PIC, preview/: the {PICTURES} Tandy pictures")
+    print(f"sd/DOTC-IBM/DOTC_GFX/CA.PIC-{name}.PIC, preview/: the {PICTURES} Tandy pictures")
     print(f"ds.bin: the data segment (BH, {len(bh)} bytes); spr_font.bin, spr_chars.bin: the font and name boxes; "
           f"spr_portraits.bin: the map's shapes, the castles and the portraits; spr_sword.bin: the sword fight and the battle; speaker.bin: the speaker tunes' timing")
     print(f"bg.bin: the Tandy music (BG, {len(bg)} bytes); ay_period.bin, ay_volume.bin: the AY tables")
