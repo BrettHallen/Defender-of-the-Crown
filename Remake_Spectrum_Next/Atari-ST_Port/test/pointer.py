@@ -16,7 +16,9 @@ Soldiers, and still there after two purchases.
 Then with a mouse: moved a little once Cedric is chosen (mouse_on set), the orders' menu must
 leave the pointer where it was, as the ST's.
 
-    python3 test/pointer.py [build]
+    python3 test/pointer.py [build]           the menus above
+    python3 test/pointer.py build battle      the battle's menu, round after round (apart:
+                                              five turns to reach it)
 """
 import sys
 from pathlib import Path
@@ -139,6 +141,63 @@ def run(build, lady, mouse=False, buy=False, transfer=False):
     return out
 
 
+def battle(build):
+    """the battle's menu (check 19's game: a lord attacks Cedric's army on the fifth turn, the
+    other lords given 50 crowns at each of his turns): its first round on Stand & Fight; the
+    pointer moved to Knights Charge and Enter; the next rounds still on Knights Charge"""
+    import run_nex as R
+    L = R.load_map(build / "main.map"); M = R.load_map(build / "ov_month.map")
+    BT = R.load_map(build / "ov_battle.map")
+    nx = R.Next(build / "sd/DOTC-ATARI/DOTC-ATARI.NEX", L, build / "sd/DOTC-ATARI")
+    for k in range(4):
+        nx.m.memory[L["rnd_seed"] + k] = SEED >> 8 * k & 255
+    m, A4, ev = nx.m.memory, 0x4000 + 9522, []
+
+    def br(pc):
+        o = m[L["ovl_cur"]]
+        if pc == M["menu_poll"] and o == 3:
+            ev.append("orders")
+        elif pc == BT["menu"] and o == 7:
+            ev.append("bmenu")
+        nx.m.step_over_breakpoint(); return True
+    nx.on_break = br
+    for a in (M["menu_poll"], BT["menu"]):
+        nx.m.set_breakpoint(a)
+    sec = lambda s: nx.run(seconds=nx.t / R.CPU_HZ + s)
+
+    def press():
+        nx.keys, nx.release_at = {"ENTER"}, nx.t + int(0.12 * R.CPU_HZ)
+
+    def ptr(x, y):
+        m[L["ptr_x"]], m[L["ptr_x"] + 1], m[L["ptr_y"]] = x, 0, y
+
+    def wait(name, s):
+        t0 = nx.t / R.CPU_HZ
+        while name not in ev and nx.t / R.CPU_HZ < t0 + s:
+            sec(0.05)
+        return name in ev
+    sec(10); press(); sec(4); ptr(240, 50); sec(0.5); press()
+    for k in range(5):                                   # (ptr_auto clear meanwhile: End Turn where
+        assert wait("orders", 60), "18. no orders"       # the check puts the pointer)
+        ev.clear(); sec(0.5)
+        for l in (1, 2, 4, 5, 6):
+            m[A4 - 0x1972 + 40 * l + 0x14:A4 - 0x1972 + 40 * l + 0x16] = bytes((0, 50))
+        ptr(40, 0xBE); sec(0.2); press(); sec(0.3)
+    m[L["ptr_auto"]] = 1
+    rows = []
+    for n in range(3):
+        assert wait("bmenu", 125 if n == 0 else 30), "18. no battle menu"
+        ev.remove("bmenu"); sec(0.8)
+        rows.append(m[L["ptr_y"]])
+        assert m[BT["mn_lit"]] and m[BT["mn_lit_row"]] == (0x1D if n == 0 else 0x25), \
+            f"18. the battle's menu, round {n + 1}: line {m[BT['mn_lit_row']]:X}h lit, the pointer at {m[L['ptr_y']]:X}h"
+        if n == 0:
+            m[L["ptr_y"]] = 0x28; sec(0.3)               # (the check's own move: Knights Charge)
+        press(); sec(0.2)
+    return [f"the battle's menu: its first round on Stand & Fight (pointer y {rows[0]:X}h); Knights Charge "
+            f"chosen, the next rounds on it still (y {rows[1]:X}h, {rows[2]:X}h)"]
+
+
 def main(build):
     out = run(build, False) + run(build, True) + run(build, False, True) + run(build, False, buy=True) + run(build, False, transfer=True)
     print("18. the pointer on menus' first lines:", "; ".join(out))
@@ -146,4 +205,9 @@ def main(build):
 
 
 if __name__ == "__main__":
-    print("PASS" if main(Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / "build") else "FAIL")
+    build = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent / "build"
+    if len(sys.argv) > 2 and sys.argv[2] == "battle":
+        print("18. the pointer:", "; ".join(battle(build)))
+        print("PASS")
+    else:
+        print("PASS" if main(build) else "FAIL")

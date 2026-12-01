@@ -871,9 +871,13 @@ bshow:
 ; down. -> A: 1 Stand & Fight ... 6 Wild Retreat
 menu:
             call wait_release       ; $6158
-            ld hl, $4C              ; (with the keys alone: the pointer on the first line,
-            ld c, $20               ; Stand & Fight, the one chosen if none is: Enter or fire
-            call ptr_first          ; takes it; with a mouse, as the ST's, where it was)
+            ld a, (bt_off)          ; (with the keys alone: the pointer on the first line,
+            add a, $44              ; Stand & Fight, when the battle's menu first comes up,
+            ld d, a                 ; then on the line last chosen, as long as it's on the
+            ld e, $7B               ; menu; with a mouse, as the ST's, where it was: ptr_menu)
+            ld hl, $1D1E
+            ld a, 8
+            call ptr_menu
             call pointer_on         ; $4D48
             ld hl, (blanks)
             ld (mn_start), hl

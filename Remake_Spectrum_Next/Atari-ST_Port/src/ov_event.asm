@@ -690,10 +690,11 @@ ev_2:
             ld b, 9
             jp terr_taken
 e2_other:
-            call name_1
+            call name_1             ; (D+126C: the territory's name first, then the lord's)
+            ld (fa2), hl
             ld a, (e_t)
             call terr_name
-            ld (fa2), hl
+            ld (fa1), hl
             ld hl, A4 + $126C
             jp page
 
@@ -737,10 +738,11 @@ e3_put:
             jp nc, e3_norman
 e3_plot:
             call sc_plot
-            call name_1
+            call name_1             ; (D+1380, D+13D8: the territory's name first, then the lord's)
+            ld (fa2), hl
             ld a, (e_t)
             call terr_name
-            ld (fa2), hl
+            ld (fa1), hl
             call is_player
             ld hl, A4 + $1380
             jp z, page
@@ -748,11 +750,11 @@ e3_plot:
             jp page
 e3_norman:
             call sc_long
+            ld a, (e_s)             ; (D+1434: the lord's name first, then the territory's)
+            call lord_name
+            ld (fa1), hl
             ld a, (e_t)
             call terr_name
-            ld (fa1), hl
-            ld a, (e_s)
-            call lord_name
             ld (fa2), hl
             ld hl, A4 + $1434
             jp page
@@ -814,10 +816,12 @@ e4_other:
             ld (fa1), hl
             ld hl, A4 + $1306
 e4_page:
-            push hl
+            push hl                 ; (D+12A6, D+1306: the territory's name first, then the lord's)
+            ld hl, (fa1)
+            ld (fa2), hl
             ld a, (e_t)
             call terr_name
-            ld (fa2), hl
+            ld (fa1), hl
             pop hl
             call page
             ld a, (e_o)
