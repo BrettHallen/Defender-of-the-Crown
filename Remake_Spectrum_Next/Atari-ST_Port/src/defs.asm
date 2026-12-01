@@ -17,6 +17,7 @@ BACK_PAGE   EQU BACK_BANK * 2   ; pages 50-59
 PIC_PAGE    EQU 60              ; the picture being shown, as read from the card (4 pages)
 PARCH0_PAGE EQU 64 - P0_FIRST   ; the parchments' layers (Layer 2's shape): type 0 (pages 64-71),
 PARCH1_PAGE EQU 72 - P1_FIRST   ; type 1 (72-81)
+PARCH2_PAGE EQU 92 - P2_FIRST   ; type 2 (92-99)
 CLEAN_PAGE  EQU 82              ; the picture as it is, in Layer 2's shape (10 pages)
 HI_TAB      EQU $9F00           ; 256 bytes: each byte's high nibble (show_picture), past DOC.TOS's memory
 STACK_TOP   EQU $DE00
@@ -83,6 +84,7 @@ V_KIDNAP    EQU A4 - $178               ; (the lady kidnapped: -1 none)
 
 ; the pictures the game draws from (the game's numbers)
 PIC_ALPHA   EQU 0
+PIC_COMMAP  EQU 2
 PIC_TACTSPR EQU 3
 PIC_TACTMAP EQU 4
 PIC_MENUSPR EQU 5
@@ -96,5 +98,11 @@ OV_MONTH    EQU 3                       ; ov_month.asm: the month
 OV_AI       EQU 6                       ; ov_ai.asm: the computer's lords' turns
 OV_BATTLE   EQU 7                       ; ov_battle.asm: a battle the player is in
 OV_EVENT    EQU 8                       ; ov_event.asm: the month's events
+OV_JOUST    EQU 9                       ; ov_joust.asm: tournaments
+OV_MAP      EQU 4                       ; ov_map.asm: the map's own menu
+OV_CONQ     EQU 1                       ; ov_conq.asm: Seek Conquest
+OV_SIEGE    EQU 100
+OV_RAID     EQU 101                     ; ov_raid.asm: Go Raiding                     ; ov_siege.asm: the player's own siege (past the pictures' pages)
+OV_LOVE     EQU 108                     ; ov_love.asm: the love scene (its canvases: pages 110-139)
 SLOT_PAGE   EQU 16                      ; the pictures drawn from: 4 pages each (a .PIC file as read)
 NUM_SLOTS   EQU 6

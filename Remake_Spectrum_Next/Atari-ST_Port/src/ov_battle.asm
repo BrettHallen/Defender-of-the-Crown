@@ -783,6 +783,49 @@ fg_s1_draw:
             jp fg_s1
 
 ; $1486: A = the figures for the count at HL + DE: none if 0 or less, else n / 5 + 1, 5 at most
+; mn_iv: the blanks between the menu's redraws of the men, as the ST's 1000 passes
+; take: a redraw's pass draws the men, a knight about twice a soldier's time. Its
+; headless runs (both battles: attacking and defending): with the figures drawn
+; counted soldiers + 2 knights, 10 or more: about 14 blanks (11 redraws before
+; its 150 blanks are up, the last as its button), 6-9: 13 (12), fewer: 12 (13)
+men_interval:
+            xor a
+            ld (mi_n), a
+            ld hl, (rec1)
+            ld de, 4
+            call mi_add
+            ld hl, (rec1)
+            ld de, 6
+            call mi_add2
+            ld hl, (rec2)
+            ld de, 4
+            call mi_add
+            ld hl, (rec2)
+            ld de, 6
+            call mi_add2
+            ld a, (mi_n)
+            ld hl, 14
+            cp 10
+            jp nc, mi_set
+            dec hl
+            cp 6
+            jp nc, mi_set
+            dec hl
+mi_set:
+            ld (mn_iv), hl
+            ret
+mi_add2:
+            call how_many
+            add a, a
+            jp mi_sum
+mi_add:
+            call how_many
+mi_sum:
+            ld hl, mi_n
+            add a, (hl)
+            ld (hl), a
+            ret
+
 how_many:
             add hl, de
             call wget
@@ -822,16 +865,20 @@ bshow:
 
 ; the menu's lines from (1Eh, 1Dh), 8 a line to 7Bh, 44h (+ 8 for the
 ; attacker's sixth, Wild Retreat): the line under the pointer lit (the first, the pointer
-; off the menu: $5F62 with $5F12(5, 10001)); the men again every 12 blanks
+; off the menu: $5F62 with $5F12(5, 10001)); the men again every 12-14 blanks (men_interval)
 ; and while the button is down; the button on a line chooses it (Wild
 ; Retreat only if it's still down); after 150 blanks the button is taken as
 ; down. -> A: 1 Stand & Fight ... 6 Wild Retreat
 menu:
             call wait_release       ; $6158
+            ld hl, $4C              ; (with the keys alone: the pointer on the first line,
+            ld c, $20               ; Stand & Fight, the one chosen if none is: Enter or fire
+            call ptr_first          ; takes it; with a mouse, as the ST's, where it was)
             call pointer_on         ; $4D48
             ld hl, (blanks)
             ld (mn_start), hl
             ld (mn_men_t), hl
+            call men_interval
             xor a
             ld (mn_lit), a
 mn_loop:
@@ -948,20 +995,26 @@ mn_unlight:
             xor a
             ld (mn_lit), a
 mn_men_q:
-            ld a, (mn_down)         ; the men again: the button down, or 12 blanks on
+            ld a, (mn_down)         ; the men again: the button down, or mn_iv blanks on
             or a
             jp nz, mn_men
             ld hl, (blanks)
             ld de, (mn_men_t)
             or a
             sbc hl, de
-            ld de, 12
-            or a
-            sbc hl, de
+            ld de, (mn_iv)          ; (the ST's every 1000 passes of its loop, a pass with the
+            or a                    ; men drawn the longer; its choice after 150 blanks, the
+            sbc hl, de              ; last redraw as its button: due at mn_iv, 2 mn_iv ...)
             jp c, mn_chosen
+            ld hl, (mn_men_t)
+            ld de, (mn_iv)
+            add hl, de
+            ld (mn_men_t), hl
+            jp mn_men_draw
 mn_men:
             ld hl, (blanks)
             ld (mn_men_t), hl
+mn_men_draw:
             call figures
 mn_chosen:
             ld a, (mn_item)
@@ -1218,6 +1271,10 @@ o_siege_ask:
             call blit_plane
             call present
             call wait_release       ; $6158, $4D48
+            ld hl, $5B5B            ; (the pointer on the first line: ptr_menu)
+            ld de, $72E9
+            ld a, $0C
+            call ptr_menu
             call pointer_on
             xor a
             ld (mn_lit), a
@@ -1321,7 +1378,7 @@ sa_down:
             ld a, (mn_item)
             or a
             jp z, sa_poll
-            call pointer_off        ; $4D32 ($123EE: its sound, not yet)
+            call pointer_off        ; $4D32 ($123EE: silent, the ST's does nothing)
             ld hl, $47              ; the question gone
             ld (bp_dx), hl
             ld hl, $54
@@ -1405,6 +1462,10 @@ ss_wall:
             ld de, 90
             call lt_s
             jp nc, ss_show
+            ld a, 6                 ; $10512(6), $10536(2): its sounds
+            call snd_play
+            ld a, 2
+            call snd_start
             ld hl, (pb_x)           ; n = 10 - wall / 10, 7 at most
             ld c, 10
             call divs_c
@@ -1450,6 +1511,8 @@ ss_word:
 ss_cat:
             ld hl, ss_catapult
             call pieces
+            ld a, 1                 ; $10598(1): stopped
+            call snd_end
 ss_show:
             ld a, (fading)
             or a
@@ -1570,6 +1633,8 @@ rec2:       dw 0
 bt_flags:   ds 16
 mn_start:   dw 0
 mn_men_t:   dw 0
+mn_iv:      dw 14
+mi_n:       db 0
 mn_lit:     db 0
 mn_lit_row: db 0
 mn_row:     db 0

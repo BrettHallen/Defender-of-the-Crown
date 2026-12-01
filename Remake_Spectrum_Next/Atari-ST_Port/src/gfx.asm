@@ -611,6 +611,123 @@ ctb_page:
             call bl_done
             jp mark_all
 
+; ------------------------------------------------------------------ the pointer placed
+
+; Not the ST's: with no mouse, the pointer would have to be moved to every menu
+; with the keys. With the keys alone (mouse_on clear: no mouse has moved) and
+; ptr_auto set (the test's model clears it, to stay as the ST), a menu coming
+; up puts it on its first line (it's lit at once), and a map's question on the
+; player's army's territory. With a mouse, it stays where it was, as the ST's.
+
+; ptr_auto set and no mouse: NZ (A kept: no)
+ptr_keys:
+            push bc
+            ld b, a
+            ld a, (mouse_on)
+            or a
+            ld a, (ptr_auto)
+            jp z, pk_auto
+            xor a
+pk_auto:
+            or a
+            ld a, b
+            pop bc
+            ret
+
+; the pointer to (HL, C) if ptr_keys, as the battle's menu puts it on its first line each round
+ptr_first:
+            call ptr_keys
+            ret z
+            jp ptr_put
+
+; a menu from (L, H) to (E, D), rows of A: the pointer to its first line's
+; middle, unless it's on the menu already; A, BC, DE, HL kept
+ptr_menu:
+            push af
+            push bc
+            push de
+            push hl
+            ld b, a
+            call ptr_keys
+            jp z, pm_done
+            ld a, (ptr_x + 1)
+            or a
+            jp nz, pm_place
+            ld a, (ptr_x)
+            cp l
+            jp c, pm_place
+            ld c, a
+            ld a, e
+            cp c
+            jp c, pm_place
+            ld a, (ptr_y)
+            cp h
+            jp c, pm_place
+            ld c, a
+            ld a, d
+            cp c
+            jp nc, pm_done
+pm_place:
+            ld a, b
+            srl a
+            add a, h
+            ld c, a
+            ld a, e
+            sub l
+            srl a
+            add a, l
+            ld l, a
+            ld h, 0
+            call ptr_put
+pm_done:
+            pop hl
+            pop de
+            pop bc
+            pop af
+            ret
+
+; the pointer onto territory A's spot (+14h, +16h: its castle's place), if ptr_keys
+ptr_terr:
+            call ptr_keys
+            ret z
+            or a
+            ret z
+            cp 19
+            ret nc
+            call terr_rec
+            ld de, $14
+            add hl, de
+            ld d, (hl)
+            inc hl
+            ld e, (hl)
+            inc hl
+            inc hl
+            ld c, (hl)
+            ex de, hl
+            inc hl
+            inc hl
+            inc c
+            inc c
+            ; (on into ptr_put)
+; the pointer to (HL, C), drawn again there if it was shown
+ptr_put:
+            push hl
+            push bc
+            ld a, (ptr_shown)
+            push af
+            call pointer_off
+            pop af
+            pop bc
+            pop hl
+            ld (ptr_x), hl
+            ld b, a
+            ld a, c
+            ld (ptr_y), a
+            ld a, b
+            or a
+            ret z
+            jp pointer_on
+
 ; ------------------------------------------------------------------ the mouse's pointer
 
 ; DOC.TOS's own (its line-A sprite at $3878: a dagger, its point at 1, 1):
@@ -1054,6 +1171,10 @@ co_top:
 ; WAIT for line HL at H 40 (320 pixels: the blanking after Layer 2's right
 ; edge, 288), then MOVE A into NextReg 17h
 co_change:
+            push hl
+            ld hl, bob              ; (less the gallop's row)
+            sub (hl)
+            pop hl
             ld c, a
             ld a, h
             and 1
@@ -1072,8 +1193,65 @@ stretch_off:
             xor a
             ld (stretched), a
             nextreg $62, $00
-            nextreg $17, 0
+            ld a, (bob)
+            neg
+            nextreg $17, a
             ret
+
+; the joust's gallop ($1554E's second buffer: the picture a row lower, the
+; knights not): A = 1 the picture shown a row lower, 0 as it is
+set_bob:
+            ld (bob), a
+            ld a, (stretched)
+            or a
+            jp nz, stretch_on
+            ld a, (bob)
+            neg
+            nextreg $17, a
+            ret
+
+; meanwhile the row above the picture (shown when it is a row lower): A = 1
+; the clean copy's first row copied there, 0 colour 0 again
+bob_line:
+            ld (bl_copy), a
+            ld hl, 0
+bl_col:
+            push hl
+            ld a, (bl_copy)         ; (from the clean copy: the screen may not have it yet)
+            or a
+            jp z, bl_put
+            ld d, CLEAN_PAGE
+            ld e, 0
+            call l2_addr
+            ld a, (hl)
+bl_put:
+            pop hl
+            push hl
+            push af
+            ld d, SCREEN_PAGE       ; (the back page's too: present copies whole columns)
+            ld e, -1
+            call l2_addr
+            pop af
+            ld (hl), a
+            pop hl
+            push hl
+            push af
+            ld d, BACK_PAGE
+            ld e, -1
+            call l2_addr
+            pop af
+            ld (hl), a
+            pop hl
+            inc hl
+            ld a, h
+            cp 320 >> 8
+            jp nz, bl_col
+            ld a, l
+            cp 320 & $FF
+            jp nz, bl_col
+            ret
+bob:        db 0
+bl_copy:    db 0
 
 ; V: one or the other
 stretch_toggle:

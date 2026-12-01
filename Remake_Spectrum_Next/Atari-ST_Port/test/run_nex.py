@@ -40,7 +40,8 @@ esxDOS's file calls on build/sd/DOTC-ATARI). The checks:
      the menu lit under the pointer (moved there by the PS/2 mouse) and gone
      after End Turn (its button) as the ST's, and the next month begun
   6. Buy Army: a soldier, five (the right button: Space), a knight not
-     afforded (the ST's page), the switch to selling, a soldier sold,
+     afforded (nothing bought: the ST shows a page, the Next, as the IBM PC
+     version, nothing), the switch to selling, a soldier sold,
      Continue (the turn over): each step's screen, the treasure and the
      home's garrison as the ST's (after Continue, the next month's screen
      waits for the other lords' turns; the headless ST's samples end at once:
@@ -114,11 +115,15 @@ class Next:
         for s in range(8):
             self._load(s)
         self.m.pc, self.m.sp = pc, sp
+        if "ptr_auto" in labels:         # (the pointer left where it is on a menu, as the ST's)
+            self.m.memory[labels["ptr_auto"]] = 0
         self.reg = {0x05: 0, 0x08: 0, 0x09: 0, 0x11: 0, 0x12: 9, 0x14: 0xE3, 0x43: 0, 0x70: 0}
         self.sel = 0
         self.t = 0                       # T-states since the start
         self.next_int = None             # the CTC's next interrupt (once it is set going)
         self.ctc0_start, self.ctc1, self.ctc1_base = None, [], 0
+        self.next_int2, self.ctc2_period, self.ctc2_tc = None, None, False  # CTC 2: the sounds' rate
+        self.dac = []                    # the DAC's writes (port DFh): (T-state, value)
         self.no_clock = False            # a Next without a real-time clock
         self.ctc = []
         self.ints = 0
@@ -349,6 +354,18 @@ class Next:
             if len(self.ctc1) >= 2 and self.ctc1[-2] & 0x04:
                 assert self.ctc1[-2:] == [0x45, 0] and self.ctc0_start is not None
                 self.ctc1_base = (self.t - self.ctc0_start) // T_INT
+        elif port == 0x1A3B:             # CTC 2: the sounds (timer, its interrupt at its rate)
+            if self.ctc2_tc:
+                self.ctc2_tc = False
+                self.ctc2_period = self.ctc2_pre * (v or 256)
+                self.next_int2 = self.t + self.ctc2_period
+            elif v & 0x04:
+                assert v & 0xC0 == 0x80, "CTC 2: a timer with its interrupt"
+                self.ctc2_tc, self.ctc2_pre = True, 256 if v & 0x20 else 16
+            elif v & 0x02:
+                self.next_int2 = None
+        elif port & 0xFF == 0xDF:        # the DAC (Specdrum)
+            self.dac.append((self.t, v))
         elif port == 0x183B:             # CTC 0: going once its time constant is written
             self.ctc.append(v)
             if len(self.ctc) >= 2 and self.ctc[-2] & 0x04 and self.ctc[-2] & 0x80:
@@ -414,12 +431,12 @@ class Next:
         m.f = (m.f | 1) if fail else (m.f & ~1)
 
     # ---- running
-    def interrupt(self):
+    def interrupt(self, vec=0x06):
         m = self.m
         m.sp = (m.sp - 2) & 0xFFFF
         m.memory[m.sp] = m.pc & 0xFF
         m.memory[(m.sp + 1) & 0xFFFF] = m.pc >> 8
-        v = (m.i << 8) | 0x06
+        v = (m.i << 8) | vec
         m.pc = m.memory[v] | m.memory[v + 1] << 8
         m.iff1 = m.iff2 = 0
         self.ints += 1
@@ -452,8 +469,15 @@ class Next:
                 self.next_int += T_INT * ((self.t - self.next_int) // T_INT + 1)
                 self.interrupt()
                 continue
+            if self.next_int2 is not None and self.t >= self.next_int2 and m.iff1 and not m.int_disabled:
+                p = self.ctc2_period        # CTC 2 (the sounds): its vector, 0Ah
+                self.next_int2 += p * ((self.t - self.next_int2) // p + 1)
+                self.interrupt(0x0A)
+                continue
             assert not (m.iff1 and self.next_int is None), "interrupts on before the CTC is set going"
             budget = max(1, self.next_int - self.t) if m.iff1 and self.next_int is not None else 4096
+            if m.iff1 and self.next_int2 is not None:
+                budget = max(1, min(budget, self.next_int2 - self.t))
             m.ticks_to_stop = budget
             ev = m.run()
             self.t += budget - m.ticks_to_stop
@@ -475,7 +499,7 @@ class Next:
             elif pc == L["idle"]:
                 self.ret()
                 if m.iff1 and self.next_int is not None and self.t < self.next_int:   # nothing to do until the next interrupt
-                    self.t = self.next_int
+                    self.t = self.next_int if self.next_int2 is None else max(self.t, min(self.next_int, self.next_int2))
             elif pc == L["frame_done"]:
                 self.record()
                 self.ret()
@@ -517,8 +541,9 @@ class Next:
         for c in self.pal[:256]:
             r, g, b = c >> 6, (c >> 3) & 7, c & 7
             cols.append(bytes(((r * 255 + 3) // 7, (g * 255 + 3) // 7, (b * 255 + 3) // 7)))
+        top = TOP if self.reg.get(0x62, 0) & 0xC0 else (TOP + self.reg.get(0x17, 0)) & 255   # (the scroll, unstretched)
         for x in range(W):
-            col = data[x * 256 + TOP:x * 256 + TOP + H]
+            col = bytes(data[x * 256 + (top + y) % 256] for y in range(H)) if top != TOP else data[x * 256 + TOP:x * 256 + TOP + H]
             for y in range(H):
                 o = (y * W + x) * 3
                 rgb[o:o + 3] = cols[col[y]]
@@ -732,6 +757,16 @@ def opening(build, L, image):
     nx.on_break = None
     print(f"   the pointer: moved from x {x0} to {x1}, drawn {moved} times, each on raster lines 228-275 "
           f"(lines {min(lines)}-{max(lines)}); standing still, not drawn again; on the screen as the ST's")
+    stops = []                                      # music_stop's calls (Sherwood's tune stopped)
+
+    def at_stop(pc):
+        if pc != L["music_stop"]:
+            return False
+        stops.append(nx.t / CPU_HZ)
+        nx.m.step_over_breakpoint()
+        return True
+    nx.on_break = at_stop
+    nx.m.set_breakpoint(L["music_stop"])
     # Cedric (top right): the pointer there, the button
     nx.m.memory[L["ptr_x"]], nx.m.memory[L["ptr_x"] + 1], nx.m.memory[L["ptr_y"]] = 240, 0, 50
     n = len(nx.frames)
@@ -753,8 +788,13 @@ def opening(build, L, image):
     times = [t for t, s in nx.frames[n:n + len(after)]]
     for k, (got_s, st_s) in enumerate(((times[1] - times[0], 1.5), (times[4] - times[3], 17.0), (times[6] - times[5], 18.0))):
         assert abs(got_s - st_s) <= 0.05, f"3. after the choice: shown for {got_s:.2f} s, the ST's {st_s:.2f}"
-    nx.run(seconds=nx.t / CPU_HZ + 0.2)
-    assert nx.m.memory[L["ym_playing"]] == 0, "3. Sherwood's tune still playing after it"
+    # its tune stopped as its last page goes (with this seed a lord then calls a tournament at once,
+    # with its own tune, so the stop is looked for, not the silence after it)
+    nx.m.clear_breakpoint(L["music_stop"])
+    nx.on_break = None
+    t_last = nx.frames[n + len(after) - 1][0]
+    assert any(t_last - 0.1 <= t <= t_last + 0.1 for t in stops), \
+        f"3. Sherwood's tune not stopped as its last page went ({t_last:.2f} s; stops at {[round(t, 2) for t in stops]})"
     print(f"   Cedric chosen: his welcome for {times[1] - times[0]:.2f} s (the ST's 1.50), Sherwood's pages "
           f"for {times[4] - times[3]:.2f} and {times[6] - times[5]:.2f} s (the ST's 17.00 and 18.00): "
           f"{len(after)} screens as the ST's; its tune stopped after")
@@ -765,6 +805,7 @@ def opening(build, L, image):
     nx.run(until=lambda: nx.frames[-1][1] == names or nx.t > 40 * CPU_HZ)
     assert nx.frames[-1][1] == names, "3. the button during the credits: no choice of character"
     t_cut = nx.frames[-1][0] - nx.frames[0][0]
+    assert nx.m.memory[L["ym_playing"]] == 0, "3. the opening's tune still playing after it was cut short"
     nx.m.memory[L["ptr_x"]], nx.m.memory[L["ptr_x"] + 1], nx.m.memory[L["ptr_y"]] = 40, 0, 150
     n = len(nx.frames)
     nx.run(seconds=nx.t / CPU_HZ + 0.5)
@@ -772,7 +813,7 @@ def opening(build, L, image):
     nx.run(seconds=nx.t / CPU_HZ + 6)
     assert nx.m.memory[L["character"]] == 2, "3. Geoffrey wasn't chosen"
     assert all(s != rgb(*G.pic(13)[:2]) for t, s in nx.frames[n:]), "3. Sherwood shown after the opening was cut short"
-    print(f"   the button during the credits: the choice at {t_cut:.1f} s; Geoffrey chosen, no Sherwood")
+    print(f"   the button during the credits: the choice at {t_cut:.1f} s, its tune stopped; Geoffrey chosen, no Sherwood")
 
 
 # DOC.TOS's tables after a new game's setup: (offset from A4, bytes)
@@ -893,9 +934,10 @@ def month(build, L, image):
 
 
 # Buy Army's clicks (x, y, button: 1 the left, 2 the right) and how long after each to look (s):
-# the order; a soldier; 5 soldiers; a knight (not enough: the ST's page, while it's up); the switch
+# the order; a soldier; 5 soldiers; a knight (not enough: on the ST a page, the screen looked at
+# once it's gone; the Next, as the IBM PC version, buys nothing and shows nothing); the switch
 # to selling; a soldier sold; Continue (the orders again)
-BUY_STEPS = [(40, 0xAB, 1, 2.4), (30, 0x9A, 1, 2.4), (30, 0x9A, 2, 2.4), (30, 0xA3, 1, 1.0),
+BUY_STEPS = [(40, 0xAB, 1, 2.4), (30, 0x9A, 1, 2.4), (30, 0x9A, 2, 2.4), (30, 0xA3, 1, 6.0),
              (30, 0x8D, 1, 2.4), (30, 0x9A, 1, 2.4), (30, 0xBE, 1, 2.4)]
 
 
@@ -948,19 +990,20 @@ def buy_army(build, L, image, st_side=None, skip_at=22.0):
         mem = b"".join(bytes(nx.page(12 + p)) for p in range(3))
         got = [int.from_bytes(mem[B + f:B + f + 2], "big", signed=True) for f in fields]
         scr, vals = want[k]
+        if (bx, by) == (30, 0xBE):                            # Continue: the garrison (the treasure: the next
+            got, vals = got[1:], vals[1:]                     # month's income, once the other lords are done)
         assert got == vals, f"6. Buy Army, step {k + 1}: treasure, soldiers, knights, catapults {got}, the ST's {vals}"
         if (bx, by) == (30, 0xBE):                            # Continue: the turn over, the next month's
             break                                             # (its screen: after the other lords' turns, not yet)
-        if nx.screen() != scr:
-            bad = sum(1 for i in range(0, len(scr), 3) if nx.screen()[i:i + 3] != scr[i:i + 3])
+        shown = nx.screen()
+        if shown != scr:
+            bad = sum(1 for i in range(0, len(scr), 3) if shown[i:i + 3] != scr[i:i + 3])
             raise AssertionError(f"6. Buy Army, step {k + 1}: {bad} pixels differ")
-        if k == 3:
-            nx.run(seconds=nx.t / CPU_HZ + 1.5)               # (the page gone)
         if PROGRESS:
             print(f"   step {k + 1} as the ST's", flush=True)
     print(f"6. Buy Army: {len(BUY_STEPS)} steps (a soldier, five with the right button, a knight not afforded "
-          f"and the ST's page, selling, Continue): every screen, the treasure and the garrison as the ST's "
-          f"(after Continue, the turn over: the treasure and the garrison)")
+          f"(nothing bought, no page), selling, Continue): every screen, the treasure and the garrison as the ST's "
+          f"(after Continue, the turn over: the garrison)")
 
 
 CASTLE_T = 9                                                  # Leicester: given to the player, no castle

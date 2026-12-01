@@ -157,7 +157,8 @@ dc_lo:
 dc_hi:
             pop de
             pop hl
-            ld d, BACK_PAGE
+            ld a, (dst_base)        ; (the back page; the love scene's canvases)
+            ld d, a
             jp l2_addr
 
 ; ------------------------------------------------------------------ $48D0, $4A84

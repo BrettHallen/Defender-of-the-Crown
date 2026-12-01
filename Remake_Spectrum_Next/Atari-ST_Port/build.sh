@@ -30,10 +30,10 @@ fi
 zxbasm --zxnext src/main.asm -o build/main.bin -M build/main.map
 python3 tools/syms.py build/main.map build/main_syms.asm      # the program's labels, for the overlays
 OVERLAYS=""
-for ov in gfx:2 month:3 ai:6 battle:7 event:8; do                                     # each overlay and its page (src/defs.asm OV_...)
+for ov in gfx:2 month:3 ai:6 battle:7 event:8 joust:9 map:4 conq:1 siege:100 raid:101 love:108; do                                     # each overlay and its page (src/defs.asm OV_...)
     name=${ov%%:*}; page=${ov##*:}
     zxbasm --zxnext src/ov_$name.asm -o build/ov_$name.ovl -M build/ov_$name.map
     OVERLAYS="$OVERLAYS $page:build/ov_$name.ovl"
 done
 python3 tools/make_nex.py build/main.bin build/sd/DOTC-ATARI/DOTC-ATARI.NEX \
-    12:build/st_mem.bin 64:build/parch0.bin 72:build/parch1.bin $OVERLAYS
+    12:build/st_mem.bin 102:build/sounds.bin 64:build/parch0.bin 72:build/parch1.bin 92:build/parch2.bin $OVERLAYS

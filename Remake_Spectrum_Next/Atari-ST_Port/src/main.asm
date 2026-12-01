@@ -101,6 +101,10 @@ hi_fill:
             call get_reg
             or $02
             nextreg $08, a
+            ld a, $08               ; NextReg 08h bit 3: the DACs (Specdrum's port DFh: the sounds)
+            call get_reg
+            or $08
+            nextreg $08, a
             ld a, $09               ; NextReg 09h bit 5: AY 0 in mono, as the ST's one sound chip
             call get_reg
             or $20
@@ -182,6 +186,8 @@ hi_fill:
             call terr_load          ; the territories' gold and vassals, if changed (TERR.DAT)
             call opening
             ld (opening_cut), a
+            or a                    ; (cut short: its tune stopped too; the ST's plays on)
+            call nz, music_stop
             ld hl, A4 - $141E       ; $36F0: the catapult's (anim_tick) state
             ld (hl), $FF
             inc hl
@@ -284,6 +290,7 @@ get_reg:
 #include "opening.asm"
 #include "game.asm"
 #include "ym.asm"
+#include "snd.asm"
 
 ; ------------------------------------------------------------------ the overlays
 
@@ -343,6 +350,38 @@ terr_taken:                         ; $12538: territory A to lord B (9: none), f
             call ovl_go
             db OV_MONTH
             dw $2006
+map_draw:                           ; $F442: the map
+            call ovl_go
+            db OV_MONTH
+            dw $2009
+pick_on_map:                        ; $4E26: the map's question, a click -> A: the territory (FFh none, 0 the question)
+            call ovl_go
+            db OV_MONTH
+            dw $200C
+seek_conquest:                      ; $3054: the player's Seek Conquest -> A: 1 the turn over
+            call ovl_go
+            db OV_CONQ
+            dw $2000
+player_attack:                      ; $235A for the player: A = the territory (his army there) -> A: the result
+            call ovl_go
+            db OV_AI
+            dw $2003
+map_redraw:                         ; $F442(0): the map's territories again over the screen as it is (else the map)
+            call ovl_go
+            db OV_MONTH
+            dw $2012
+map_menu:                           ; $F1C8: the map's own menu, until Continue
+            call ovl_go
+            db OV_MAP
+            dw $2000
+colour_terr:                        ; $4EFC: COMMAP's colour A -> A: its territory (by the pointer's y; FFh none)
+            call ovl_go
+            db OV_MONTH
+            dw $200F
+tournament:                         ; $1496E: lord A calls a tournament -> A: 1 held
+            call ovl_go
+            db OV_JOUST
+            dw $2000
 ai_turn:                            ; $F72C: side A's turn (a computer's lord)
             call ovl_go
             db OV_AI
@@ -355,6 +394,30 @@ siege_ask:                          ; $1125C: territory A besieged by lord B: th
             call ovl_go
             db OV_BATTLE
             dw $2003
+go_raid:                            ; $AFC4: Go Raiding -> A: 1 the turn over
+            call ovl_go
+            db OV_RAID
+            dw $2000
+lady_offer:                         ; $AD58: a lady held: the offer to rescue her -> A: 1 the turn over
+            call ovl_go
+            db OV_RAID
+            dw $2003
+castle_scene:                       ; $12482(A): SCASTLE for a Saxon lord A, NCASTLE (ov_event's)
+            call ovl_go
+            db OV_EVENT
+            dw $2009
+love_scene:                         ; $1409A(A): the love scene with lady A
+            call ovl_go
+            db OV_LOVE
+            dw $2000
+robin_page:                         ; $D550(A): Robin in Sherwood (ov_conq's)
+            call ovl_go
+            db OV_CONQ
+            dw $2003
+player_siege:                       ; $119D2: the player's siege (pb_a the player, pb_d, pb_t) -> pb_x: the wall
+            call ovl_go
+            db OV_SIEGE
+            dw $2000
 siege_scene:                        ; $11E4C: the siege of the player's castle (pb_a, pb_d, pb_x: the wall)
             call ovl_go
             db OV_BATTLE
@@ -470,7 +533,9 @@ hw_pal:     ds 32               ; the colours shown
 cyc_flag:   db 0                ; the colours cycled now ($140A)
 cyc_count:  db 0                ; blanks to the next move ($1338)
 an_last:    dw 0                ; anim_tick's blank
-page_up:    db 0                ; a parchment page up (text_page_buf)
+ptr_auto:   db 1                ; the pointer put on a menu's first line (ptr_menu)
+dst_base:   db BACK_PAGE        ; the pages ov_gfx draws on (the back page's first)
+page_up:    db 0                ; the big parchment page up (text_page_buf, type 0)
 cc_saved:   dw 0
 fd_more:    db 0
 pal_late:   db 0                ; 1: set_palette with the next present
@@ -561,7 +626,7 @@ code_end:
 
             org $DF00
 vectors:    dw other_isr, other_isr, other_isr, ctc_isr     ; line, UART 0 Rx, UART 1 Rx, CTC 0
-            dw other_isr, other_isr, other_isr, other_isr   ; CTC 1-4
+            dw other_isr, snd_isr, other_isr, other_isr     ; CTC 1-4 (2: the sounds)
             dw other_isr, other_isr, other_isr, other_isr   ; CTC 5-7, ULA
             dw other_isr, other_isr, other_isr, other_isr   ; UART 0 Tx, UART 1 Tx, (spare)
 vectors_end:

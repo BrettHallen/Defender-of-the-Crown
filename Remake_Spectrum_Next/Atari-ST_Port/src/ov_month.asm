@@ -7,10 +7,9 @@
 ; ($3782, $D76A), the player's turn ($D7FE), its screen ($E69C: the map,
 ; $F442, with the territories in their lords' colours, and the status panel)
 ; and its orders ($A93E, $AAF4), as DOC.TOS has them (its addresses in the
-; comments). The text on the panel is DOC.TOS's own, from its data.
-;
-; Not yet: the computer's lords' turns ($F72C), the month's events ($10286),
-; the orders but End Turn ($AAF4), the coins' sound in the treasure's count.
+; comments). The text on the panel is DOC.TOS's own, from its data. The other
+; lords' turns are ov_ai's, the events ov_event's, the orders' own work the
+; other overlays'.
 
 #include "defs.asm"
 #include "../build/main_syms.asm"
@@ -19,6 +18,10 @@
             jp o_month_loop         ; 2000h: month_loop
             jp o_terr_redraw        ; 2003h: terr_redraw
             jp o_terr_taken         ; 2006h: terr_taken
+            jp map_screen           ; 2009h: map_draw ($F442)
+            jp pick_map             ; 200Ch: pick_map ($4E26: the question, a click -> A)
+            jp o_colour_terr        ; 200Fh: colour_terr ($4EFC)
+            jp o_map_redraw         ; 2012h: map_redraw ($F442(0))
 
 ; $12538: territory A to lord B (9: to none): the map drawn again ($F442), the
 ; territory flashed in its new colour and its old, twice, 8 blanks each, then
@@ -56,7 +59,11 @@ tt_lord:
             call tt_colour
 tt_set:
             ld (tt_new_col), a
+            ld a, (td_t)            ; (map_screen counts the territories in td_t)
+            ld (tt_t), a
             call map_screen         ; $F442(1)
+            ld a, (tt_t)
+            ld (td_t), a
             ld a, PIC_TACTSPR
             call pic_slot
             ld (ms_spr), a
@@ -391,7 +398,7 @@ in_next:
 ; he's away from home, at least 1; then from the side whose turn it is, the
 ; first whose rand_range(1, his number) is 1, at home), the event (1-10, or
 ; none), then his number again: rand_range(15, 20). The events themselves:
-; not yet (their random numbers too)
+; ov_event's (event)
 events:
             ld a, 1                 ; $101D6: the numbers
 ev_number:
@@ -525,9 +532,17 @@ ev_n_addr:
 ; ------------------------------------------------------------------ $D7FE: the player's turn
 
 player_turn:
-            ld hl, A4 - $C          ; ($AD58: a lady kidnapped: not yet) the screen to be drawn
+            ld hl, A4 - $C          ; the screen to be drawn
             ld de, 0
             call st_put
+            call lady_offer         ; $AD58: a lady held: the offer -> A: 1 the turn over
+            push af
+            ld hl, A4 - $C
+            ld de, 0
+            call st_put
+            pop af
+            or a
+            ret nz
 pt_order:
             call orders
             call act
@@ -542,16 +557,104 @@ act:
             ld a, 1
             ret
 act_other:
+            cp 2                    ; Seek Conquest ($3054): its result (the month's screen again)
+            jp nz, act_joust
+            jp seek_conquest
+act_joust:
+            cp 1                    ; Hold Joust ($14A86): the tournament, the player's own
+            jp nz, act_buy
+            ld a, (V_PLAYER + 1)
+            call tournament
+            or a
+            ret nz                  ; (held: the turn over)
+            ld hl, A4 - $C          ; (not: the orders again, the screen as it is)
+            ld de, 1
+            call st_put
+            xor a
+            ret
+act_buy:
             cp 4                    ; Buy Army ($DA6E): the turn over after it, as the ST's
-            jp nz, act_not_yet
+            jp nz, act_restart
             call buy_army
             ld hl, A4 - $C
             ld de, 1
             call st_put
             ld a, 1
             ret
+act_restart:
+            cp 3                    ; Go Raiding ($AFC4): its result (the month's screen again)
+            jp z, go_raid
+            cp 8                    ; Restart Game ($3472): line 1 the game over (A4 - 132Ah,
+            jp nz, act_not_yet      ; - 132Ch set), a new one from the choice of character;
+            call restart_q          ; line 2 the orders again (A4 - 132Ah cleared)
+            push af
+            ld hl, A4 - $C          ; (the screen as it is)
+            ld de, 1
+            call st_put
+            pop af
+            ld de, 0
+            cp 1
+            jp nz, ar_put
+            inc de
+            ld hl, A4 - $132C
+            call st_put
+ar_put:
+            ld hl, A4 - $132A
+            call st_put
+            ld a, e
+            ret
+
+; $34F4: the question over the map: TACTMAP's (61h, 53h) 7Ah x 2Eh kept; STATUS's
+; (B7h, 85h) 7Ah x 2Dh there; $5F62(6Eh, 67h, CCh, 7Ch, 0Bh, 5) until the button on
+; a line; the place back -> A: the line (1 restart, 2 go on)
+restart_q:
+            call pointer_off
+            call keep_screen
+            ld a, PIC_STATUS
+            call pic_slot
+            ld (bp_slot), a
+            ld hl, $B7
+            ld (bp_sx), hl
+            ld hl, $85
+            ld (bp_sy), hl
+            ld hl, $7A
+            ld (bp_w), hl
+            ld hl, $2D
+            ld (bp_h), hl
+            ld hl, $61
+            ld (bp_dx), hl
+            ld hl, $53
+            ld (bp_dy), hl
+            call blit_sprite
+            call present
+            call wait_release       ; $6158, $4D48
+            call raster_clear
+            call pointer_on
+            ld a, $0B
+            ld (mp_rh), a
+            ld hl, $676E            ; $5F62(6Eh, 67h, CCh, 7Ch, 0Bh, 5)
+            ld de, $7CCC
+            xor a
+            call menu_poll
+            push af
+            ld a, 9
+            ld (mp_rh), a
+            call pointer_off        ; $4D32
+            ld hl, $61              ; the place back
+            ld (bp_dx), hl
+            ld hl, $53
+            ld (bp_dy), hl
+            ld hl, $7B
+            ld (bp_w), hl
+            ld hl, $2E
+            ld (bp_h), hl
+            call restore_rect
+            call present
+            pop af
+            ret
+
 act_not_yet:
-            ld hl, A4 - $C          ; (the others: not yet) the orders again, the screen as it is
+            ld hl, A4 - $C          ; (none other: the orders again, the screen as it is)
             ld de, 1
             call st_put
             xor a
@@ -618,6 +721,10 @@ orders:
 ; buying's menu, its Buy / Sell switch too -> A: the item; A4-1432h the
 ; button (1 the left, 2 the right)
 menu_poll:
+            push af                 ; (the pointer on its first line: ptr_menu)
+            ld a, (mp_rh)
+            call ptr_menu
+            pop af
             ld (mp_x0), hl
             ld (mp_x1), de
             ld (mp_buy), a
@@ -720,7 +827,8 @@ or_xor:
             call xor_rect
             jp show
 
-; A: the item under the pointer (x0-x1, y0-y1, 9 a row), or_row its row's top
+; A: the item under the pointer (x0-x1, y0-y1, mp_rh a row: 9 but for Restart Game's
+; question), or_row its row's top
 or_item:
             ld hl, (ptr_x)
             ld a, (mp_x0)
@@ -748,20 +856,36 @@ or_item:
             cp d
             jp nc, oi_none
             ld b, 0
+            ld a, (mp_rh)
+            ld c, a
+            ld a, (ptr_y)
+            sub e
 oi_row:
-            cp 9
+            cp c
             jp c, oi_got
-            sub 9
+            sub c
             inc b
             jp oi_row
 oi_got:
-            ld a, b                 ; the row's top: y0 + 9n
-            add a, a
-            add a, a
-            add a, a
-            add a, b
-            add a, e
+            ld a, e                 ; the row's top: y0 + mp_rh * n
+            inc b
+oi_top:
+            dec b
+            jp z, oi_top_done
+            add a, c
+            jp oi_top
+oi_top_done:
             ld (or_row), a
+            ld a, (ptr_y)           ; (its number again)
+            sub e
+            ld b, 0
+oi_n:
+            cp c
+            jp c, oi_n_done
+            sub c
+            inc b
+            jp oi_n
+oi_n_done:
             ld a, b
             inc a
             ret
@@ -773,7 +897,7 @@ oi_none:
 
 ; soldiers (1 crown), knights (8), catapults (15) for the home castle's
 ; garrison, bought, or sold back (no more than were there when the buying
-; began); castles (20): not yet (the map's choice of a territory, $4E0C)
+; began); castles (20): a territory chosen on the map ($4E0C), built there
 buy_army:
             ld de, 6                ; the home's garrison
             call player_field
@@ -858,7 +982,16 @@ ba_4:
             ld hl, A4 - $115E       ; (the menu drawn again)
             call st_put
 ba_done:
-            call ba_treasure        ; (the coins' sound when it changed: not yet)
+            call ba_treasure        ; the treasure changed: the coins' sound, to its end ($10512(5))
+            push hl
+            ld de, (ba_t0)
+            or a
+            sbc hl, de
+            jp z, ba_same
+            ld a, 5
+            call snd_play
+ba_same:
+            pop hl
             ld (ba_t0), hl
             ; (the treasure and the army again, cleared in colour 9)
             ld hl, $69
@@ -893,10 +1026,8 @@ castle_buy:
             ld de, 20
             call lt_s
             jp nc, cb_gold
-            ld hl, A4 + $1B4C       ; $DD72: "not enough", for a castle
-            call ba_short
-            xor a
-            ret
+            xor a                   ; (not enough: none, as in the IBM PC version; the
+            ret                     ; ST shows $DD72's page, "not enough", here)
 cb_gold:
             call castle_free        ; $DFA2
             jp nz, castle_where
@@ -1027,7 +1158,9 @@ castle_build:
             ld a, (cw_t)
             ld (td_t), a
             call terr_draw
-            call show               ; ($10512(0Bh): its sound, not yet)
+            call show
+            ld a, $0B               ; $10512(0Bh): its sound
+            call snd_play
             ld hl, 80               ; $4DCE(10)
             call wait_frames
             or 1                    ; (NZ: built)
@@ -1054,6 +1187,28 @@ ba_page:
 ; $4EFC), FFh none, 0 the question's own
 pick_territory:
             call map_screen
+pick_map:                        ; ($4E26: on the map as it is)
+            ld a, (V_PLAYER + 1)    ; (the pointer on his army's territory, else his home's: ptr_terr)
+            call lord_rec
+            ld de, 8
+            add hl, de
+            ld a, (hl)
+            inc hl
+            or a
+            jp nz, pm_home
+            ld a, (hl)
+            or a
+            jp z, pm_home
+            cp 19
+            jp c, pm_terr
+pm_home:
+            ld a, (V_PLAYER + 1)
+            call lord_rec
+            ld de, 7
+            add hl, de
+            ld a, (hl)
+pm_terr:
+            call ptr_terr
             call pointer_off
             call keep_screen        ; ($47E2: what it covers)
             ld a, PIC_MENUSPR
@@ -1112,6 +1267,7 @@ pk_clicked:
             ld h, 0
             ld (bp_sy), hl
             call pixel_at
+o_colour_terr:
             ld c, a                 ; $4EFC: the colour's territory (two colours shared, split by y)
             ld hl, pk_colours
 pk_find:
@@ -1243,8 +1399,8 @@ bu_div_sub:
             jp bu_div_sub
 bu_buy:
             or a
-            jp z, bu_short          ; ($123E6: its sound, not yet) none: "not enough"
-            ld (bu_n), a            ; ($123F6: its sound, not yet)
+            jp z, bu_short          ; ($123E6: silent, the ST's does nothing) none: "not enough"
+            ld (bu_n), a            ; ($123F6: silent, the ST's does nothing)
             call bu_cost
             ld hl, (bu_t)
             or a
@@ -1258,8 +1414,8 @@ bu_buy:
             add hl, de
             jp bu_set_field
 bu_short:
-            ld hl, (bu_name)
-            jp ba_short
+            ret                     ; (not enough: nothing bought, as in the IBM PC version;
+                                    ; the ST shows $DD72's page, "not enough", here)
 bu_sell:
             ld hl, (bu_field)       ; selling: 5 (right), 1 (left), of those bought
             call wget
@@ -1276,7 +1432,7 @@ bu_sell:
             jp z, bs_need
             ld b, 1
             cp 1
-            ret nz                  ; ($123E6: its sound, not yet)
+            ret nz                  ; ($123E6: silent, the ST's does nothing)
 bs_need:
             ld a, h                 ; spare >= B?
             bit 7, a
@@ -1323,20 +1479,6 @@ bc_add:
             djnz bc_add
             ex de, hl
             ret
-
-; $DD72: "not enough" for the thing named at HL (DOC.TOS's own words), on the parchment
-ba_short:
-            ld b, h
-            ld c, l
-            ld hl, A4 + $1B0C
-            ld de, text_buf
-            call fmt_str
-            call keep_screen        ; (the screen as it is, put back after the page)
-            ld hl, text_buf
-            ld de, 0
-            ld a, 1
-            call text_page_buf
-            jp show
 
 ; the string at HL to DE, its %s the string at BC
 fmt_str:
@@ -1862,11 +2004,15 @@ ms_count:
             pop hl
             call number
             call show
+            ld a, 5                 ; $10536(5): the coins' sound, again for each
+            call snd_start
             jp ms_count
 ms_counted:
             ld hl, (ms_treas)
             call number
             call show
+            ld a, 1                 ; $10598(1): stopped
+            call snd_end
             xor a
             ld (digit_mode), a
             ld hl, V_MONTH
@@ -1968,6 +2114,8 @@ ca_no:
 ; ------------------------------------------------------------------ $F442: the map
 
 map_screen:
+            ld a, (ptr_shown)       ; ($4D32 ... $4D48: the pointer as it was after)
+            ld (ms_ptr), a
             call pointer_off
             ld a, PIC_TACTMAP
             ld (cur_pic), a
@@ -1989,7 +2137,26 @@ map_terr:
             ld a, 1                 ; shown, its colours with it ($420E)
             ld (pal_late), a
             call present
+            ld a, (ms_ptr)
+            or a
+            ret z
             jp pointer_on
+
+; $F442(0): with the map already the picture shown, its territories drawn again
+; over the screen as it is (what was drawn on it stays, as on the ST); else the
+; map as map_screen draws it
+o_map_redraw:
+            ld a, (cur_pic)
+            cp PIC_TACTMAP
+            jp nz, map_screen
+            ld a, (ptr_shown)
+            ld (ms_ptr), a
+            call pointer_off
+            ld a, PIC_TACTSPR
+            call pic_slot
+            ld (ms_spr), a
+            ld a, 1
+            jp map_terr
 
 ; $F4F6: territory td_t in its lord's colour (TACTSPR's plane 1 for its shape),
 ; the player where he is and at home, a castle (not a lord's home's)
@@ -2123,6 +2290,7 @@ in_l:       db 0
 in_t:       db 0
 in_sum:     dw 0
 or_n:       db 0
+mp_rh:      db 9                ; the menu's rows' height
 mp_x0:      db 0
 mp_y0:      db 0
 mp_x1:      db 0
@@ -2140,6 +2308,8 @@ bu_n:       db 0
 cw_t:       db 0
 ev_s:       db 0
 tt_new:     db 0
+ms_ptr:     db 0
+tt_t:       db 0
 tt_old_col: db 0
 tt_new_col: db 0
 ev_k:       db 0

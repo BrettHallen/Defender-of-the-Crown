@@ -215,6 +215,8 @@ class HeadlessST:
             if a & 1 == 0: self.hw_pal[(a - 0xFF8240) // 2] = val & 0x777
     def io_read(self, addr):
         a = addr & 0xFFFFFF
+        if a == 0xFFFC00: return 1 if getattr(self, 'ikbd', None) else 0     # the keyboard ACIA: a byte waiting
+        if a == 0xFFFC02: return self.ikbd.pop(0) if getattr(self, 'ikbd', None) else 0
         if a == 0xFF8800: return self.ym[self.ym_sel]
         if a == 0xFF820A: return 0x02                                   # 50 Hz
         if 0xFF8240 <= a < 0xFF8260: return self.hw_pal[(a - 0xFF8240) // 2]
@@ -374,6 +376,11 @@ class HeadlessST:
         self.cpu.set_pc_changed_callback(self._keep[-1])
 
     # ---- the mouse: as the program's own packet handler leaves it
+    def key(self, *codes):
+        """bytes from the keyboard (IKBD), read by the game's own polling ($3B2C, $61CE: 74h the
+        mouse's left button as a key, 75h its right)"""
+        self.ikbd = getattr(self, 'ikbd', []) + list(codes)
+
     def set_mouse(self, x=None, y=None, buttons=None):
         if x is not None: self.ww(-0x128A, x)
         if y is not None: self.ww(-0x128C, y)

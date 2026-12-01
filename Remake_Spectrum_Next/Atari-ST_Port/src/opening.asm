@@ -283,7 +283,12 @@ text_page_buf:
             ret z
             ld a, (fading)          ; (no fading for the page)
             ld (tp_fading), a
-            ld a, 1                 ; (the page up: anim_tick draws nothing under it)
+            ld a, (tp_type)         ; (the big page up, type 0: anim_tick draws nothing under it;
+            or a                    ; the strip, type 1, leaves the picture above it in view, and
+            ld a, 1                 ; the ST draws on it)
+            jp z, tp_up
+            xor a
+tp_up:
             ld (page_up), a
             xor a
             ld (fading), a
@@ -379,9 +384,16 @@ dhc_next:
             djnz dhc_bit
             ret
 
-; the parchment's layers (PARCH0/1_PAGE: Layer 2's shape, 1-3 the top layer) on the
+; the parchment's layers (PARCH0/1/2_PAGE: Layer 2's shape, 1-3 the top layer) on the
 ; back page, each in its colour (tp_cols)
 parchment:
+            ld a, (tp_type)
+            cp 2
+            ld hl, P2_X0
+            ld de, P2_X1
+            ld bc, P2_Y0 * 256 + P2_Y1
+            ld a, PARCH2_PAGE
+            jp z, pa_have
             ld a, (tp_type)
             or a
             ld hl, P0_X0

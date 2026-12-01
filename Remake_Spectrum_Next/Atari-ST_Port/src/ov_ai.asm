@@ -9,14 +9,15 @@
 ; muster his home's men and spend his gold ($FB2A, $F78A: soldiers, knights,
 ; catapults, castles $FA0E, $E180), and his income ($5ACC).
 ;
-; Not yet: the attack ($09EA's search, $FE68, $235A), $FAAA, a joust
-; ($1496E), $D262: for now each ends the lord's turn (with its choice noted).
+; Then his attack ($09EA's search, $FE68, $235A: the battles and sieges), his
+; army home ($FAAA), a tournament ($1496E, ov_joust's) or a raid ($D262).
 
 #include "defs.asm"
 #include "../build/main_syms.asm"
 
             org $2000
             jp o_ai_turn            ; 2000h: ai_turn (A: the side)
+            jp o_player_attack      ; 2003h: player_attack (A: the territory) -> A: $235A's result
 
 ; ------------------------------------------------------------------ helpers
 
@@ -328,7 +329,7 @@ ch_muster:
             call muster             ; $FB2A
             ld (ch_done), a
 ch_joust:
-            ld a, (ch_done)         ; more than 10 crowns, not a joust last, random(10) < 3: a joust (not yet)
+            ld a, (ch_done)         ; more than 10 crowns, not a joust last, random(10) < 3: a joust
             or a
             jp nz, ch_norman
             ld de, $14
@@ -350,9 +351,11 @@ ch_joust:
             jp nc, ch_norman
             ld a, 1
             ld (ch_act), a
+            ld a, (ai_s)            ; $1496E(s): held or not
+            call tournament
             ld (ch_done), a
 ch_norman:
-            ld a, (ch_done)         ; a Norman ($5BAA: 4-6), not that last: $D262 (not yet)
+            ld a, (ch_done)         ; a Norman ($5BAA: 4-6), not that last: $D262
             or a
             jp nz, ch_rest
             ld a, (ai_s)
@@ -679,7 +682,9 @@ castle_build:
             ld de, -20
             call spd_add_t
             ld a, (cb_t)
-            call terr_redraw        ; ($10512(0Bh): its sound, not yet)
+            call terr_redraw
+            ld a, $0B               ; $10512(0Bh): its sound
+            call snd_play
             ld hl, 80
             jp wait_frames
 
@@ -1082,12 +1087,18 @@ attack:
             ld e, a
             ld d, 0
             call st_put
+; $235A from its start (the army already there): the defender, the hate, the battle
+attack_at:
+            ld hl, 0                ; (Robin's men: none)
+            ld (rb_n), hl
             ld a, (at_t)            ; the defender: its owner
             call terr_rec
             call wget
             ld a, l
             ld (bt_d), a
             ld b, a
+            ld a, 1
+            ld (bt_res), a
             ld a, (ai_s)
             cp b
             ret z                   ; (his own: 1)
@@ -1096,16 +1107,59 @@ attack:
             ld a, b
             cp $FF
             call z, take_open       ; $295E
+            ld a, (V_PLAYER + 1)    ; the player attacking a Saxon (or no one: -1 < 4, as the
+            ld b, a                 ; ST's $5B92 has it): each Saxon lord but him hates him
+            ld a, (ai_s)            ; 5 more (a castle) or 3 ($54D8)
+            cp b
+            jp nz, at_hate
+            ld a, (bt_d)
+            cp 4
+            jp c, at_saxons
+            cp $FF
+            jp nz, at_hate
+at_saxons:
+            ld a, (at_t)
+            call terr_rec
+            inc hl
+            inc hl
+            call wget
+            ld a, h
+            or l
+            ld a, 3
+            jp z, at_sx_n
+            ld a, 5
+at_sx_n:
+            ld (at_sx_c), a
+            ld a, 1
+at_sx:
+            ld (at_sx_i), a
+            ld b, a
+            ld a, (V_PLAYER + 1)
+            cp b
+            jp z, at_sx_next
+            ld a, (at_sx_c)
+            ld c, a
+            ld a, (ai_s)
+            call hate_more
+at_sx_next:
+            ld a, (at_sx_i)
+            inc a
+            cp 4
+            jp c, at_sx
+            jp at_hated
+at_hate:
             ld a, (bt_d)            ; $54D8: the defender hates him 2 more
             ld b, a
             ld a, (ai_s)
             ld c, 2
             call hate_more
+at_hated:
             ld a, (bt_res)
             cp $FF
             jp nz, bt_after
             ld hl, 0                ; (the wall: none)
             ld (fb_x), hl
+            call robin_joins        ; $25E0
             ld a, (at_t)            ; a castle: a siege first ($113C8 -> $120D0)
             call terr_rec
             inc hl
@@ -1121,8 +1175,14 @@ attack:
             ld de, 0
             call st_put
 bt_field:
-            call involved           ; the player's own army or home: his battle ($16EE)
+            ld a, (V_PLAYER + 1)    ; the player attacking, or his own army or home: his
+            ld b, a                 ; battle ($16EE)
+            ld a, (ai_s)
+            cp b
+            jp z, bt_field_pl
+            call involved
             jp z, bt_field_ai
+bt_field_pl:
             ld a, (ai_s)
             ld (pb_a), a
             ld a, (bt_d)
@@ -1139,7 +1199,145 @@ bt_res_a:
             ld (bt_res), a
 bt_after:
             call aftermath          ; $2846
-            jp messages             ; $2CB0
+            call messages           ; $2CB0
+            ld hl, (rb_n)           ; Robin's men gone again: half of them from the player's
+            ld a, h                 ; army (5 soldiers left at least)
+            or l
+            ret z
+            srl h
+            rr l
+            ex de, hl
+            ld a, (V_PLAYER + 1)
+            call aa_rec
+            ld bc, 4
+            add hl, bc
+            push hl
+            call wget
+            or a
+            sbc hl, de
+            ld de, 5
+            call lt_s
+            jp nc, rl_put
+            ld hl, 5
+rl_put:
+            ex de, hl
+            pop hl
+            jp st_put
+
+; $235A for the player (Seek Conquest's $220E, his army already there: $0564):
+; A = the territory -> A: 1 his own, 2 taken, 3 his army gone, ... (bt_res)
+o_player_attack:
+            ld (at_t), a
+            ld a, (V_PLAYER + 1)
+            ld (ai_s), a
+            call attack_at
+            ld a, (bt_res)
+            ret
+
+; $25E0: the player attacking with Robin's help (A4 - 1CAh, $D534): Robin's men
+; ($D630: the defenders' soldiers there and half again, less the player's
+; soldiers, 2-50) join his army, with D+1C72's page (rb_n: how many)
+robin_joins:
+            ld a, (V_PLAYER + 1)
+            ld b, a
+            ld a, (ai_s)
+            cp b
+            ret nz
+            ld hl, (A4 - $1CA)
+            ld a, h
+            or l
+            ret z
+            ld a, (at_t)            ; the garrison's soldiers
+            ld hl, GARRISONS + 4
+            ld de, 10
+            call st_record
+            call wget
+            ld (rb_n), hl
+            ld a, (bt_d)            ; and the defender's army's, if it is there
+            call aa_rec
+            push hl
+            call wget
+            ld a, (at_t)
+            cp l
+            pop hl
+            jp nz, rj_half
+            ld de, 4
+            add hl, de
+            call wget
+            ld de, (rb_n)
+            add hl, de
+            ld (rb_n), hl
+rj_half:
+            ld hl, (rb_n)           ; n + n / 2 - the player's soldiers
+            ld c, 2
+            call divs_c
+            ld de, (rb_n)
+            add hl, de
+            push hl
+            ld a, (V_PLAYER + 1)
+            call aa_rec
+            ld de, 4
+            add hl, de
+            call wget
+            ex de, hl
+            pop hl
+            or a
+            sbc hl, de
+            ex de, hl               ; (2 to 50)
+            ld hl, 50
+            call lt_s
+            jp nc, rj_lo
+            ld de, 50
+rj_lo:
+            ex de, hl
+            ld de, 2
+            call lt_s
+            jp nc, rj_n
+            ld hl, 2
+rj_n:
+            ld (rb_n), hl
+            call men_str            ; ($AC34)
+            ld (fa1), hl
+            ld hl, A4 + $1C72
+            call page
+            ld a, (V_PLAYER + 1)    ; the player's army's soldiers + n
+            call aa_rec
+            ld de, 4
+            add hl, de
+            push hl
+            call wget
+            ld de, (rb_n)
+            add hl, de
+            ex de, hl
+            pop hl
+            jp st_put
+
+; HL = n's string ($AC34): "%d " and the men (A4 + 26h; 1: A4 + 2Ah)
+men_str:
+            push hl
+            ld de, num_buf
+            call dec_str
+            ld a, ' '
+            ld (de), a
+            inc de
+            pop bc
+            ld hl, A4 + $26
+            ld a, b
+            or a
+            jp nz, mn_copy
+            ld a, c
+            cp 1
+            jp nz, mn_copy
+            ld hl, A4 + $2A
+mn_copy:
+            ld a, (hl)
+            ld (de), a
+            inc hl
+            inc de
+            or a
+            jp nz, mn_copy
+            ld hl, num_buf
+            ret
 
 ; NZ if the defender is the player and at_t is his home or where his army is
 involved:
@@ -1239,8 +1437,13 @@ take_open:
             ld a, (ai_s)
             call aa_rec
             call gone               ; $0534
+            jp z, to_held
+            call to_player          ; (the player's army gone: D+1CA6)
+            ld hl, A4 + $1CA6
+            call z, page
             ld a, 3
-            jp nz, to_res
+            jp to_res
+to_held:
             ld a, (at_t)
             ld hl, GARRISONS + 4
             ld de, 10
@@ -1253,9 +1456,28 @@ take_open:
             ex de, hl
             pop hl
             call st_put
+            ld hl, (to_r)           ; the player's: his losses (D+1CDC), if any
+            ld a, h
+            or l
+            jp z, to_taken
+            call to_player
+            jp nz, to_taken
+            ld hl, (to_r)
+            call men_str
+            ld (fa1), hl
+            ld hl, A4 + $1CDC
+            call page
+to_taken:
             ld a, 2
 to_res:
             ld (bt_res), a
+            ret
+; Z if the attacker is the player
+to_player:
+            ld a, (V_PLAYER + 1)
+            ld b, a
+            ld a, (ai_s)
+            cp b
             ret
 
 ; $21B6: DE men lost from the army or garrison at HL: soldiers first, then knights
@@ -1761,7 +1983,9 @@ oh_next:
             ret
 
 ; $2AF6: the garrison gone. His home: his army gone too, his lands the
-; winner's (a page says so); else the other armies there home, and it taken
+; winner's (a page says so: D+1DAC; none if they're the player's; D+1D0A if
+; the player won it, holding land without a castle); else the other armies
+; there home, and it taken
 won:
             ld a, (bt_d)
             call lord_rec
@@ -1781,13 +2005,39 @@ won:
             call st_put
             call st_put
             call st_put
-            ld a, (V_PLAYER + 1)    ; (the player's home: not yet)
+            ld a, (V_PLAYER + 1)    ; the player's home: no page (the game's over then)
             ld b, a
             ld a, (bt_d)
             cp b
-            ret z
-            ld hl, A4 + $1DAC       ; the page: the loser's name, the winner's
+            jp z, wn_all
+            ld a, (ai_s)            ; the player the winner, with land without a castle
+            cp b                    ; ($15164): A4 - 1164h set, every lord hates him
+            jp nz, wn_page          ; the more ($54D8(l, player, 1)), D+1D0A (the
+            call no_castle          ; loser's name), type 0
+            jp z, wn_page
+            ld hl, A4 - $1164
+            ld de, 1
+            call st_put
+            ld a, 1
+wn_hate:
+            ld (wn_t), a
+            ld b, a
+            ld a, (V_PLAYER + 1)
+            ld c, 1
+            call hate_more          ; (none for himself)
+            ld a, (wn_t)
+            inc a
+            cp 7
+            jp c, wn_hate
             ld a, (bt_d)
+            call lord_name
+            ld (fa1), hl
+            ld hl, A4 + $1D0A
+            xor a
+            call page_type
+            jp wn_all
+wn_page:
+            ld a, (bt_d)            ; the page: the loser's name, the winner's
             call lord_name
             ld (fa1), hl
             ld a, (ai_s)
@@ -1795,6 +2045,7 @@ won:
             ld (fa2), hl
             ld hl, A4 + $1DAC
             call page
+wn_all:
             ld a, 1                 ; $5B48: his lands the winner's
 wn_lands:
             ld (wn_t), a
@@ -1815,6 +2066,37 @@ wn_next:
             cp 19
             jp c, wn_lands
             jp wn_take
+; $15164(player): NZ if he holds a territory without a castle (+2: 0)
+no_castle:
+            ld a, 1
+nc_loop:
+            ld (wn_n), a
+            call terr_rec
+            push hl
+            call wget
+            ld a, h
+            or a
+            pop hl
+            jp nz, nc_next
+            ld a, (V_PLAYER + 1)
+            cp l
+            jp nz, nc_next
+            inc hl
+            inc hl
+            call wget
+            ld a, h
+            or l
+            jp z, nc_yes
+nc_next:
+            ld a, (wn_n)
+            inc a
+            cp 19
+            jp c, nc_loop
+            xor a
+            ret
+nc_yes:
+            or 1
+            ret
 wn_other:
             ld a, (bt_d)            ; his army there: the garrison's catapults gone
             call lord_rec
@@ -1957,6 +2239,22 @@ siege:
             ret z
 sg_go:
             call defend             ; $11004
+            ld a, (V_PLAYER + 1)    ; the player's own: $119D2 (ov_siege)
+            ld b, a
+            ld a, (ai_s)
+            cp b
+            jp nz, sg_computer
+            ld (pb_a), a
+            ld a, (bt_d)
+            ld (pb_d), a
+            ld a, (at_t)
+            ld (pb_t), a
+            call player_siege
+            ld hl, (pb_x)
+            ld (fb_x), hl
+            xor a
+            ret
+sg_computer:
             ld a, 8                 ; $1147C
             ld (sg_ammo + 1), a
             ld a, 3
@@ -2113,7 +2411,7 @@ sl_some:
 
 ; $11004 (the computer's side): the defender's army there joins the garrison;
 ; or, the castle his home (one of 1, 5, 8, 11, 13, 15) and his army next to
-; it, it comes in ($0564) and joins it (the player's choice there: not yet)
+; it, it comes in ($0564) and joins it (the player's army: he's asked, $1125C)
 defend:
             ld a, 1                 ; (the player asked, unless it's his home)
             ld (df_ask), a
@@ -2610,7 +2908,13 @@ sh_home:    dw 0
 oh_not:     db 0
 oh_l:       db 0
 wn_t:       db 0
-fa1:        dw 0
+wn_n:       db 0
+fa1:        dw 0                ; (fa1-fa3 together: page reads them in turn)
+fa2:        dw 0
+fa3:        dw 0
+rb_n:       dw 0
+at_sx_c:    db 0
+at_sx_i:    db 0
 rr_t:       db 0
 fb_x:       dw 0
 sg_ammo:    ds 4
@@ -2625,8 +2929,6 @@ rr_lady:    dw 0
 rr_n:       dw 0
 pg_type:    db 0
 num_buf:    ds 32
-fa2:        dw 0
-fa3:        dw 0
 
 
 ai_s:       db 0

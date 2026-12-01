@@ -26,8 +26,8 @@ convert.py: everything the Next needs, from your own Atari ST disk image
   - the parchment (PARCH's first three planes, as DOC.TOS's text_page paints
     them, $132E6 and $4A84): for each page type, a Layer 2 image (a column
     of 256 bytes, 32 to an 8K page) of which layer is on top at each pixel
-    (1-3; 0 none): build/parch0.bin (type 0: pages 1-8 of it) and
-    build/parch1.bin (type 1: pages 0-9); build/st_defs.asm their places
+    (1-3; 0 none): build/parch0.bin (type 0: pages 1-8 of it),
+    build/parch1.bin (type 1: pages 0-9) and build/parch2.bin (type 2: pages 0-7); build/st_defs.asm their places
 
 Usage: python3 convert.py IMAGE.ST BUILD-FOLDER
 """
@@ -204,6 +204,57 @@ def decrypt_music(d):
     return b"".join(struct.pack(">I", struct.unpack_from(">I", d, i)[0] ^ MUSIC_KEY) for i in range(0, 0xCD00, 4))
 
 
+# ------------------------------------------------------------------ the digitised sounds
+
+SOUNDS_FROM = 0x1BF4                    # the driver's samples (bytes: each the index of a level), from here
+SOUND_LEVELS = 0x1C6                    # 8 bytes a level (256 of them, by byte + 80h): the YM's registers
+                                        # 8, 9 and 10 and their volumes, as its interrupt writes them
+YM_LEVELS = [0, 0.0106, 0.0150, 0.0222, 0.0320, 0.0466, 0.0665, 0.1039, 0.1237, 0.1986, 0.2803,
+             0.3548, 0.4702, 0.6030, 0.7714, 1.0]      # the YM2149's 16 volumes, as output (relative)
+SOUND_TABLE = 0xA66                     # 8 bytes a sample: its start and end (from SOUNDS_FROM)
+SOUND_RATES = 0x137                     # a byte a sample: its rate (the MFP's Timer A, from 12Eh's pairs)
+SOUND_LOOPS = 0x143                     # a byte a sample: 1 if it plays again from its start until stopped
+SOUNDS = 12
+SOUNDS_PAGE = 102                       # the Next's 8K pages from here (src/defs.asm)
+RATES = [(7680, 228), (9600, 182), (19819, 88)]     # Hz, and the CTC's time constant (28 MHz / 16 / it)
+
+
+def sound_dac(music):
+    """the DAC's value for each sample byte: the ST's interrupt turns byte b into the volumes of
+    the YM's three channels (SOUND_LEVELS' entry (b + 80h) & FFh), and the sound is their sum.
+    Those sums (falling as b rises: the bytes are unsigned, quiet at 127-128) are scaled to the
+    DAC's 8 bits, byte 128's level its middle (80h)"""
+    lv = []
+    for b in range(256):
+        e = music[SOUND_LEVELS + 8 * ((b + 0x80) & 0xFF):][:6]
+        lv.append(sum(YM_LEVELS[v & 15] for v in (e[1], e[3], e[5])))
+    mid = lv[128]
+    k = 127 / max(max(lv) - mid, mid - min(lv))
+    return bytes(max(0, min(255, round(0x80 + (v - mid) * k))) for v in lv)
+
+
+def sounds(music, build):
+    """the samples as the Next's DAC's bytes (sound_dac; sounds.bin, from page SOUNDS_PAGE), and
+    sounds_tab.asm: each one's page, address in its page, length, the CTC's time constant, its loop,
+    and how many 60 Hz blanks it lasts (and two more)"""
+    ends = [struct.unpack_from(">II", music, SOUND_TABLE + 8 * n) for n in range(SOUNDS)]
+    top = max(e for s, e in ends)
+    dac = sound_dac(music)
+    blob = bytes(dac[b] for b in music[SOUNDS_FROM:SOUNDS_FROM + top])
+    (build / "sounds.bin").write_bytes(blob)
+    lines = ["; the digitised sounds (tools/convert.py): page, address, length, CTC time constant,",
+             "; loop, blanks (60 Hz)", "snd_table:"]
+    for n, (s, e) in enumerate(ends):
+        hz, tc = RATES[music[SOUND_RATES + n]]
+        loop = music[SOUND_LOOPS + n]
+        blanks = -(-(e - s) * 60 // hz) + 2        # (+2: its start part way through a blank; the player's
+                                                    # own end comes first, this only a stop by time)
+        lines.append("            db %d\n            dw $%04X, %d\n            db %d, %d\n            dw %d" %
+                     (SOUNDS_PAGE + s // 8192, s % 8192, e - s, tc, loop, blanks))
+    (build / "sounds_tab.asm").write_text("\n".join(lines) + "\n")
+    return len(blob)
+
+
 # ------------------------------------------------------------------ the parchment and the font
 
 def stencil_count(w, sx):
@@ -347,6 +398,7 @@ def main():
     music = decrypt_music(files["MUSIC.DAT"])
     (build / "music_driver.bin").write_bytes(music)             # (the whole driver: the test's reference runs it)
     (build / "music.bin").write_bytes(music[MUSIC_FROM:MUSIC_TO])
+    sounds(music, build)
     names = b"".join(n.encode().ljust(8, b"\0") for n in PICTURES)
     (build / "pic_names.bin").write_bytes(names)
 
@@ -372,7 +424,7 @@ def main():
     defs = ["; DOC.TOS's memory and the parchment (tools/convert.py)",
             f"ST_BSS      EQU {B}               ; the BSS's length: A4 is 4000h + this",
             f"ST_A4       EQU $4000 + {B}"]
-    for t, pages in ((0, range(1, 9)), (1, range(0, 10))):
+    for t, pages in ((0, range(1, 9)), (1, range(0, 10)), (2, range(0, 8))):
         g = [bss_word(-0x10C6 + 2 * (t * 8 + k)) for k in range(8)]
         top = parchment(pics["PARCH"], g)
         xs = [x for x, y in top]; ys = [y for x, y in top]

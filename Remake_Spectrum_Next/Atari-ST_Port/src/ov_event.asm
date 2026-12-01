@@ -15,6 +15,10 @@
             jp o_event              ; 2000h: event (A: 1-10, B: the lord)
             jp o_lost               ; 2003h: ending_lost ($13C94)
             jp o_won                ; 2006h: ending_won ($13DE0)
+            jp o_castle             ; 2009h: castle_scene ($12482(A))
+o_castle:
+            ld (e_s), a             ; $12482(A): SCASTLE for a Saxon, NCASTLE
+            jp sc_castle
 
 ; ------------------------------------------------------------------ helpers (as ov_ai's)
 
