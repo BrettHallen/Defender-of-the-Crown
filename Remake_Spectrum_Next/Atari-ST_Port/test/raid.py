@@ -155,11 +155,14 @@ def nx_part(build):
             shot()
         elif o == 3 and pc == M["month_screen"]:
             ev.append("month")
+        elif pc == L["ai_turn"] and k[0] > 0 and not tune:  # the first lord's turn after it: tune 2
+            tune.append(nx.m.memory[L["ym_playing"]])        # stopped (not the ST's: it plays on)
         elif DEBUG and o == 101 and pc == RD["f1_steps"] and k[0] < 4:
             print("  steps: pass", k[0], "f_b", nx.m.memory[RD["f_b"]], "body", nx.m.memory[RD["f_vars"] + 8], "keys", nx.keys, "t", nx.t, "release", nx.release_at)
         nx.m.step_over_breakpoint(); return True
     nx.on_break = br
-    for a in (L["pick_on_map"], RD["f1_show"], RD["g2_show"], M["month_screen"]) + ((RD["f1_steps"],) if DEBUG else ()):
+    tune = []
+    for a in (L["pick_on_map"], RD["f1_show"], RD["g2_show"], M["month_screen"], L["ai_turn"]) + ((RD["f1_steps"],) if DEBUG else ()):
         nx.m.set_breakpoint(a)
     sec(10); press(); sec(4); ptr(240, 50); sec(0.5); press(); sec(3)
     ev.clear()
@@ -217,7 +220,8 @@ def nx_part(build):
     pickle.dump(shots, open("/tmp/raid_nx.pkl", "wb"))
     if DEBUG:
         pickle.dump(log, open("/tmp/raid_nx_log.pkl", "wb"))
-    return not miss and not bad
+    print("the raid's tune stopped after it" if tune == [0] else "THE RAID'S TUNE STILL PLAYING %s" % tune)
+    return not miss and not bad and tune == [0]
 
 
 if __name__ == "__main__":

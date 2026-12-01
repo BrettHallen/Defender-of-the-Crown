@@ -534,6 +534,8 @@ cyc_flag:   db 0                ; the colours cycled now ($140A)
 cyc_count:  db 0                ; blanks to the next move ($1338)
 an_last:    dw 0                ; anim_tick's blank
 ptr_auto:   db 1                ; the pointer put on a menu's first line (ptr_menu)
+pm_last:    dw 0, 0             ; the last menu it was put on: (x0, y0), (x1, y1)
+pm_rh:      db 0                ; its rows' height
 dst_base:   db BACK_PAGE        ; the pages ov_gfx draws on (the back page's first)
 page_up:    db 0                ; the big parchment page up (text_page_buf, type 0)
 cc_saved:   dw 0

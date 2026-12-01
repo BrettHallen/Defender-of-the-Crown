@@ -44,6 +44,7 @@ o_raid:
             ret
 or_go:
             call raid               ; $B014
+            call music_stop         ; (its tune stopped: the ST's plays on over the map)
             ld a, 1
             ret
 
@@ -532,6 +533,7 @@ of_go:
             ld de, 1
             call st_put
             call raid
+            call music_stop         ; (its tune stopped, as after Go Raiding)
             ld a, 1
             jp of_end
 of_no:

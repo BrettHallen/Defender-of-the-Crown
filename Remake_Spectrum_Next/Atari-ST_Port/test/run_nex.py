@@ -697,8 +697,8 @@ def opening(build, L, image):
     OPENING_TIMES = opening_times(G)
     nex = build / "sd" / "DOTC-ATARI" / "DOTC-ATARI.NEX"
     nx = Next(nex, L, build / "sd" / "DOTC-ATARI")
-    nx.run(until=lambda: len(nx.frames) >= len(want) + 1 or nx.t > 120 * CPU_HZ)
-    got = nx.frames
+    nx.run(until=lambda: len(nx.shown()) >= len(want) + 1 or nx.t > 120 * CPU_HZ)
+    got = nx.shown()                                # (the Next's own credit page left out)
     t0 = got[0][0]
     worst = 0
     for k, (name, scr) in enumerate(want):

@@ -837,7 +837,7 @@ as_box:     dw $91, $79, $AE, $2E, $47, $53
 ; on the page of type 2)
 see_robin:
             ld (sr_n), a
-            ld a, 1                 ; $123CC: tune 1 (left playing: $123DE does nothing)
+            ld a, 1                 ; $123CC: tune 1 (stopped after the page: the ST's plays on)
             call ym_start
             ld a, 13
             ld hl, no_pieces
@@ -888,7 +888,8 @@ sr_no:
             call fmt_add
 sr_page:
             ld a, 2
-            jp show_buf             ; ($123DE: nothing, on the ST)
+            call show_buf           ; ($123DE: nothing, on the ST, whose tune plays on over
+            jp music_stop           ; the map; stopped here, as after the tournament)
 no_pieces:  db 0
 
 ; ------------------------------------------------------------------ helpers
@@ -1061,13 +1062,6 @@ pl_place:                           ; the pointer on the first line (ptr_menu)
             ld l, a
             ld a, (pl_y0)
             ld h, a
-            ld a, (pl_hdr)          ; (Transfer Men's first line: the arrow; its second)
-            or a
-            jp z, pp_first
-            ld a, (pl_rh)
-            add a, h
-            ld h, a
-pp_first:
             ld a, (pl_x1)
             ld e, a
             ld a, (pl_y1)

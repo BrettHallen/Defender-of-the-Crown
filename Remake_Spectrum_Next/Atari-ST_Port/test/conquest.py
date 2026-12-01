@@ -97,7 +97,7 @@ def nx_part(build):
             nx.mouse[1] = my - dy * k // 10
             sec(0.02); shot()
         sec(0.1)
-    shots, waits, screens = set(), [], [0]
+    shots, waits, screens, robin = set(), [], [0], []
 
     def shot():
         try:
@@ -109,6 +109,8 @@ def nx_part(build):
         o = nx.m.memory[L["ovl_cur"]]
         if (o == 1 and pc == C["poll"]) or (o == 4 and pc == MP["poll"]):
             waits.append("menu")
+            if len(waits) == 2:                         # the campaign's menu again, after Robin:
+                robin.append(nx.m.memory[L["ym_playing"]])   # his tune stopped (not the ST's)
         elif pc == L["pick_on_map"]:
             waits.append("map")
         elif o == 3 and pc == M["month_screen"]:
@@ -129,7 +131,10 @@ def nx_part(build):
             sec(1); shot(); move(*STEPS[k][1]); sec(0.2); shot(); press(); k += 1
     sec(3); shot()
     miss = [j for j, img in enumerate(keep) if img not in shots]
-    print("steps", k, "the ST's held screens:", len(keep), "not on the Next:", miss)
+    print("steps", k, "the ST's held screens:", len(keep), "not on the Next:", miss,
+          "Robin's tune stopped after his page" if robin == [0] else "ROBIN'S TUNE STILL PLAYING")
+    if robin != [0]:
+        miss.append("Robin's tune")
     A4 = 0x4000 + B
     mem = bytearray(nx.m.memory[A4 - B:A4]); ref = bytearray(ref); bad = 0
     for n, (o, l) in TABLES.items():

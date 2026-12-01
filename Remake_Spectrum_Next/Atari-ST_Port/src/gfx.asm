@@ -641,15 +641,31 @@ ptr_first:
             jp ptr_put
 
 ; a menu from (L, H) to (E, D), rows of A: the pointer to its first line's
-; middle, unless it's on the menu already; A, BC, DE, HL kept
+; middle; but the same menu again (the last placed, as after a purchase in Buy
+; Army) with the pointer still on it: where it is; A, BC, DE, HL kept
 ptr_menu:
             push af
             push bc
             push de
             push hl
-            ld b, a
+            ld (pm_rh), a
             call ptr_keys
             jp z, pm_done
+            push hl                 ; the same menu as the last?
+            ld bc, (pm_last)
+            or a
+            sbc hl, bc
+            pop hl
+            jp nz, pm_new
+            push hl
+            push de
+            ex de, hl
+            ld bc, (pm_last + 2)
+            or a
+            sbc hl, bc
+            pop de
+            pop hl
+            jp nz, pm_new
             ld a, (ptr_x + 1)
             or a
             jp nz, pm_place
@@ -667,8 +683,11 @@ ptr_menu:
             ld a, d
             cp c
             jp nc, pm_done
+pm_new:
+            ld (pm_last), hl
+            ld (pm_last + 2), de
 pm_place:
-            ld a, b
+            ld a, (pm_rh)
             srl a
             add a, h
             ld c, a

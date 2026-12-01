@@ -9,6 +9,10 @@ to choose Seek Conquest:
   - Move Army: on the map, the pointer on his army's territory (here his home: his army's there);
   - and a lady held at Norfolk's castle at his turn's start (as check 17): the question's
     first line, rescue her, lit.
+Transfer Men chosen with the pointer on its line: its panel on Soldiers (not the arrow's
+line, nor Knights), and still there after two transfers.
+Buy Army chosen with the pointer on its line (inside the menu that comes up): the pointer on
+Soldiers, and still there after two purchases.
 Then with a mouse: moved a little once Cedric is chosen (mouse_on set), the orders' menu must
 leave the pointer where it was, as the ST's.
 
@@ -21,7 +25,7 @@ sys.path[:0] = [str(HERE), str(HERE.parent / "tools")]
 SEED = 0x12345678
 
 
-def run(build, lady, mouse=False):
+def run(build, lady, mouse=False, buy=False, transfer=False):
     import run_nex as R
     L = R.load_map(build / "main.map")
     M, C, RD = (R.load_map(build / f"ov_{n}.map") for n in ("month", "conq", "raid"))
@@ -91,6 +95,17 @@ def run(build, lady, mouse=False):
         return out
     wait("menu")
     x, y = ptr()
+    if buy:                                              # Buy Army (its line under the pointer):
+        nx.m.memory[L["ptr_y"]] = 0xAB                   # its menu on Soldiers (not where the order
+        sec(0.3); press()                                # was), and there after each purchase
+        for n in range(3):
+            wait("menu")
+            x, y = ptr()
+            assert 6 <= x <= 0x55 and 0x98 <= y < 0xA1, f"18. Buy Army ({n}): the pointer at {x, y}"
+            if n < 2:
+                press()
+        out.append(f"Buy Army: the pointer on Soldiers ({x:X}h, {y:X}h), and there after two purchases")
+        return out
     assert 0x0C <= x <= 0x4F and 0x8E <= y < 0x97, f"18. the orders: the pointer at {x, y}"
     assert nx.m.memory[M["or_lit"]], "18. the orders: Hold Joust not lit"
     out.append(f"the orders: the pointer at ({x:X}h, {y:X}h), Hold Joust lit")
@@ -101,6 +116,17 @@ def run(build, lady, mouse=False):
     assert 0x18 <= x <= 0x7E and 0x08 <= y < 0x10, f"18. Seek Conquest's menu: the pointer at {x, y}"
     assert nx.m.memory[C["pl_lit"]], "18. Seek Conquest's menu: Move Army not lit"
     out.append(f"Seek Conquest: the pointer at ({x:X}h, {y:X}h), Move Army lit")
+    if transfer:                                         # Transfer Men: its panel on Soldiers (the
+        nx.m.memory[L["ptr_y"]] = 0x13                   # arrow's line above), there after each
+        sec(0.3); press()                                # transfer
+        for n in range(3):
+            wait("conq")
+            x, y = ptr()
+            assert 0x1D <= x <= 0x7E and 0x10 <= y < 0x18, f"18. Transfer Men ({n}): the pointer at {x, y}"
+            if n < 2:
+                press()
+        out[-1:] = [out[-1], f"Transfer Men: the pointer on Soldiers ({x:X}h, {y:X}h), and there after two transfers"]
+        return out
     press()
     wait("map")
     x, y = ptr()
@@ -114,7 +140,7 @@ def run(build, lady, mouse=False):
 
 
 def main(build):
-    out = run(build, False) + run(build, True) + run(build, False, True)
+    out = run(build, False) + run(build, True) + run(build, False, True) + run(build, False, buy=True) + run(build, False, transfer=True)
     print("18. the pointer on menus' first lines:", "; ".join(out))
     return True
 

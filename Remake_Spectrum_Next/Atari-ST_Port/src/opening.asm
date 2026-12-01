@@ -51,7 +51,23 @@ opening:
             ld a, PIC_SAXLONG       ; (the 300 blanks, and 0.43 s to draw)
             ld hl, 300 + 26
             call show_pic
-            ld ix, op_pages
+            ld ix, op_pages         ; the original's credits
+            call op_run
+            or a
+            ret nz
+ng_credit:                          ; the Next's own credit page (not the ST's), before the cast
+            ld hl, pg_credit
+            ld de, 60
+            xor a
+            call text_page
+            ld a, (skipped)
+            or a
+            jp nz, op_cut
+ng_credit_end:
+            ld ix, op_pages_2       ; the cast and the story
+            ; (on into op_run)
+; the pages listed at IX -> A: 0 all of them, 1 cut short
+op_run:
 op_page:
             ld l, (ix + 0)          ; the page's strings, and its time after the last screen
             ld h, (ix + 1)
@@ -784,7 +800,10 @@ gl_next:
 ; each page: its strings (offsets in DOC.TOS's data, ending 0)
 pg_card:    dw $1ECE, $1EFE, $1F2E, 0
 ; (the drawing times in blanks: the recording's 59, 78, 79, 77, 78, 75, 87, 75 at 60 Hz)
-op_pages:   dw pg_1, 59, pg_2, 78, pg_3, 79, pg_4, 77, pg_5, 78, pg_6, 75, pg_7, 87, pg_8, 75, 0
+op_pages:   dw pg_1, 59, pg_2, 78, pg_3, 79, 0
+op_pages_2: dw pg_4, 77, pg_5, 78, pg_6, 75, pg_7, 87, pg_8, 75, 0
+pg_credit:  dw cr_text - A4, 0      ; (the Next's own: its text here, not in DOC.TOS's data)
+cr_text:    db "ZX Spectrum Next remake", 10, 10, "using Claude Opus 5.5,", 10, 10, "Dec 2026", 0
 pg_1:       dw $1F50, $1F86, 0
 pg_2:       dw $1FB4, $1FE2, 0
 pg_3:       dw $2038, $20A6, 0
